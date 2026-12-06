@@ -118,6 +118,9 @@ BINARY_SCHEMA = T.StructType([
     T.StructField("length", T.LongType()), T.StructField("content", T.BinaryType())])
 
 stream = (spark.readStream.format("binaryFile").schema(BINARY_SCHEMA).option("pathGlobFilter", "*.json")
+          # One poll round is ~55 files (~150 MB). Process a round at a time so the first run over a big backlog
+          # does not try to hold everything in memory at once (that crashed the serverless session).
+          .option("maxFilesPerTrigger", 55)
           .option("recursiveFileLookup", "true").load(RAW)
           .select(F.col("content").cast("string").alias("body"), F.col("path")))
 
