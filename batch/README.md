@@ -38,10 +38,25 @@ Rules worth knowing:
 - Employer resolution: crosswalk > target list > the normalized name itself. A USCIS name equal to a DOL name inherits the DOL employer.
 - Bad values become null instead of failing the job. Databricks serverless runs in ANSI mode, so every cast is guarded.
 
+## 3. Load into Cloud SQL: `batch/load_cloudsql.py`
+
+Reads `silver/` and writes the 7 tables in foreign-key order. Apply `sql/cloudsql/01_schema.sql` once first. The connection comes from `CLOUDSQL_*` in `.env`; see `sql/cloudsql/README.md` for how to reach the instance.
+
+```bash
+python -m batch.load_cloudsql --dry-run                  # read gs://<GCS_BUCKET>/silver/ and print row counts
+python -m batch.load_cloudsql                            # load everything (about 100 MB, downloaded to a temp folder)
+python -m batch.load_cloudsql --silver path/to/silver    # from a local copy
+```
+
+- `occupation`, `employer` and `job_board` are upserted, never emptied, because `job_posting` (refreshed every 15 minutes by `ingestion/cloudsql/upsert_job_postings.py`) points at them. Rows that left silver are deleted at the end, except the ones a live posting still uses.
+- `employer_alias`, `lca_filing`, `uscis_outcome` and `prevailing_wage` are emptied and refilled, one transaction per table. Readers see the old rows until the commit, and a failed load rolls back.
+- Before writing, it checks that every silver column exists in the table and fits its length. After writing, it fails if a row count differs from silver, and prints the 3-employer trace counts.
+
 ## Tests
 
 ```bash
 python -m pytest batch/tests/test_crosswalk.py                                      # no Spark needed
 JAVA_HOME=$(/usr/libexec/java_home -v 17) python -m pytest batch/tests/test_clean.py # needs pyspark 3.5 + Java 17
+python -m pytest batch/tests/test_load_cloudsql.py                                 # MySQL part: see the file header
 ```
 `pyspark` is not in `requirements.txt` (Databricks provides it). For local tests: `pip install pyspark==3.5.3 setuptools`.

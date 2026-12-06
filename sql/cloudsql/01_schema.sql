@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS job_posting (
   job_id                  VARCHAR(64)  NOT NULL,      -- platform job id
   employer_id             VARCHAR(255) NULL,
   title                   VARCHAR(512) NULL,
-  location_raw            VARCHAR(512) NULL,
+  location_raw            TEXT         NULL,          -- free text; some boards list many offices (649 chars seen)
   salary_min              DOUBLE       NULL,          -- null if the posting shows no range
   salary_max              DOUBLE       NULL,
   mentions_no_sponsorship BOOLEAN      NULL,

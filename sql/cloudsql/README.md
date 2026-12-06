@@ -33,5 +33,9 @@ Safe to re-run: every statement is `CREATE ... IF NOT EXISTS`, nothing is droppe
   mysql -h 127.0.0.1 -u "$CLOUDSQL_USER" -p < sql/cloudsql/01_schema.sql
   ```
 
+## Load the batch tables
+
+`python -m batch.load_cloudsql` writes every table except `job_posting` from `gs://<bucket>/silver/`. With the Auth Proxy running as above, set `CLOUDSQL_HOST=127.0.0.1` in `.env`. Over the public IP with SSL, set `CLOUDSQL_SSL_CA` to the server CA file instead. See [batch/README.md](../../batch/README.md) section 3.
+
 To try it locally without GCP: `docker run -d --rm --name mysql-test -e MYSQL_ROOT_PASSWORD=test mysql:8.0`, then
 `docker exec -i mysql-test mysql -uroot -ptest < sql/cloudsql/01_schema.sql`.
