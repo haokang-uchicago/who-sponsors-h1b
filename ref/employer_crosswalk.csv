@@ -1,0 +1,24 @@
+employer_id,employer_name_canonical,dol_name_normalized,uscis_name_normalized,uscis_tax_id_last4,platform,slug,match_method
+carta,"Carta (eShares, Inc.)",eshares,,,greenhouse,carta,manual
+carta,"Carta (eShares, Inc.)",,eshares inc d b a carta,9657,greenhouse,carta,manual
+carta,"Carta (eShares, Inc.)",,eshares inc dba carta,9657,greenhouse,carta,manual
+chime,"Chime Financial, Inc.",chime financial,,,greenhouse,chime,manual
+chime,"Chime Financial, Inc.",,chime financial,5388,greenhouse,chime,manual
+coupa,"Coupa Software, Inc.",coupa software,,,lever,coupa,manual
+coupa,"Coupa Software, Inc.",,coupa software,9448,lever,coupa,manual
+elastic,"Elastic (Elasticsearch, Inc.)",elasticsearch,,,greenhouse,elastic,manual
+elastic,"Elastic (Elasticsearch, Inc.)",,elasticsearch,1163,greenhouse,elastic,manual
+epicgames,"Epic Games, Inc.",epic games,,,greenhouse,epicgames,manual
+epicgames,"Epic Games, Inc.",,epic games,3991,greenhouse,epicgames,manual
+instacart,Instacart (Maplebear Inc.),maplebear,,,greenhouse,instacart,manual
+instacart,Instacart (Maplebear Inc.),,maplebear inc d b a instacart,3335,greenhouse,instacart,manual
+lucidmotors,"Lucid Motors (Lucid USA, Inc.)",lucid,,,greenhouse,lucidmotors,manual
+lucidmotors,"Lucid Motors (Lucid USA, Inc.)",,lucid,8465,greenhouse,lucidmotors,manual
+palantir,Palantir Technologies Inc.,palantir technologies,,,lever,palantir,manual
+palantir,Palantir Technologies Inc.,,palantir technologies,1851,lever,palantir,manual
+riotgames,"Riot Games, Inc.",riot games,,,greenhouse,riotgames,manual
+riotgames,"Riot Games, Inc.",,riot games,8564,greenhouse,riotgames,manual
+scaleai,"Scale AI, Inc.",scale ai,,,greenhouse,scaleai,manual
+scaleai,"Scale AI, Inc.",,scale ai,6208,greenhouse,scaleai,manual
+upstart,"Upstart Network, Inc.",upstart network,,,greenhouse,upstart,manual
+upstart,"Upstart Network, Inc.",,upstart network,0612,greenhouse,upstart,manual

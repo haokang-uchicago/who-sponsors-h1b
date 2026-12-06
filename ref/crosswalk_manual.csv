@@ -1,1 +1,24 @@
 employer_id,employer_name_canonical,source,raw_name,tax_id_last4,match_method,note
+carta,"Carta (eShares, Inc.)",dol,"eShares, Inc.",,manual,FEIN 45-5639657; legal name of Carta
+carta,"Carta (eShares, Inc.)",uscis,ESHARES INC DBA CARTA,9657,manual,last4 of DOL FEIN
+carta,"Carta (eShares, Inc.)",uscis,ESHARES INC D/B/A CARTA,9657,manual,last4 of DOL FEIN
+chime,"Chime Financial, Inc.",dol,"Chime Financial, Inc.",,manual,FEIN 46-0925388
+chime,"Chime Financial, Inc.",uscis,CHIME FINANCIAL INC,5388,manual,last4 of DOL FEIN
+coupa,"Coupa Software, Inc.",dol,"Coupa Software, Inc.",,manual,FEIN 20-4429448
+coupa,"Coupa Software, Inc.",uscis,COUPA SOFTWARE INC,9448,manual,last4 of DOL FEIN
+elastic,"Elastic (Elasticsearch, Inc.)",dol,"Elasticsearch, Inc.",,manual,FEIN 80-0841163
+elastic,"Elastic (Elasticsearch, Inc.)",uscis,ELASTICSEARCH INC,1163,manual,last4 of DOL FEIN
+epicgames,"Epic Games, Inc.",dol,"Epic Games, Inc.",,manual,FEIN 52-1853991
+epicgames,"Epic Games, Inc.",uscis,EPIC GAMES INC,3991,manual,last4 of DOL FEIN
+instacart,Instacart (Maplebear Inc.),dol,Maplebear Inc.,,manual,FEIN 46-0723335; legal name of Instacart
+instacart,Instacart (Maplebear Inc.),uscis,MAPLEBEAR INC D/B/A INSTACART,3335,manual,last4 of DOL FEIN
+lucidmotors,"Lucid Motors (Lucid USA, Inc.)",dol,"Lucid USA, Inc.",,manual,"FEIN 26-1618465; Lucid Motors US entity (Newark CA). normalize() gives 'lucid', which also covers Lucid Group USA (FEIN 85-2854921, Newark CA, same company). Not Lucid Software (Lucidchart)"
+lucidmotors,"Lucid Motors (Lucid USA, Inc.)",uscis,LUCID USA INC,8465,manual,"last4 of DOL FEIN. KNOWN ISSUE: normalized 'lucid' also covers LUCID HOLDINGS INC/LLC (tax 8992, New Orleans LA, unrelated), 35 of 790 approvals. Needs a tax-ID-aware join to split"
+palantir,Palantir Technologies Inc.,dol,PALANTIR TECHNOLOGIES INC.,,manual,FEIN 68-0551851. Not Palantir.net
+palantir,Palantir Technologies Inc.,uscis,PALANTIR TECHNOLOGIES INC,1851,manual,last4 of DOL FEIN
+riotgames,"Riot Games, Inc.",dol,"Riot Games, Inc.",,manual,FEIN 20-5278564
+riotgames,"Riot Games, Inc.",uscis,RIOT GAMES INC,8564,manual,last4 of DOL FEIN
+scaleai,"Scale AI, Inc.",dol,"Scale AI, Inc.",,manual,FEIN 81-2516208
+scaleai,"Scale AI, Inc.",uscis,SCALE AI INC,6208,manual,last4 of DOL FEIN
+upstart,"Upstart Network, Inc.",dol,"Upstart Network, Inc.",,manual,FEIN 45-4660612. Not Upstart Education
+upstart,"Upstart Network, Inc.",uscis,UPSTART NETWORK INC,0612,manual,last4 of DOL FEIN
