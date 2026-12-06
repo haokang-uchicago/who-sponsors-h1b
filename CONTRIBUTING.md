@@ -9,7 +9,9 @@ We use **one personal branch per person** and a shared, always-working `main`.
 | Junyisun Cai | `junyisun` | `snowflake/` |
 | Hao Kang | `hao` | `app/`, `mcp_server/`, repo admin |
 
-Shared files (`docs/`, `README.md`, `requirements.txt`, `.env.example`) can be edited by anyone. Keep those edits small and mention them in your PR.
+Your own docs (e.g. `snowflake/README.md`, `docs/dq_summary.md`) and the `ref/` files your stage produces count as your folder.
+
+**Shared files** affect everyone: `docs/data_contracts.md`, `README.md`, `CONTRIBUTING.md`, `requirements.txt`, `.env.example`, `.gitignore`. Anyone can edit them, but keep those edits small and get a review (rule 5).
 
 ## The rules
 
@@ -17,7 +19,10 @@ Shared files (`docs/`, `README.md`, `requirements.txt`, `.env.example`) can be e
 2. **Merge into `main` at least once a day**, before the daily stand-up, by opening a PR from your branch. Small, frequent merges beat one big merge on integration day.
 3. **Sync `main` into your branch at the start of every work session**, so you are building on everyone's latest code.
 4. **`main` must always run.** Unfinished or broken work stays on your branch until it works.
-5. **Hao reviews and merges PRs.** If Hao is unavailable, any teammate can review and merge.
+5. **Merging into `main`:**
+   - **PR touches only your own folder** → merge it yourself once it works and the tests pass. No review needed.
+   - **PR touches a shared file** → one teammate (normally Hao) reviews before merging. If Hao is unavailable, any teammate can review.
+   - **PR changes a data contract** (rule 7) → the owner of every affected downstream stage approves.
 6. **Never commit data or secrets.** Data lives in GCS; credentials live in your local `.env`. The `.gitignore` blocks common cases, but check `git status` before every commit.
 7. **Changing a data contract?** Post in the group chat first, then update `docs/data_contracts.md` in the same PR as the code change.
 
