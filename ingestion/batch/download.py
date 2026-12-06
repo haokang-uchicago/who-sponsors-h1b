@@ -4,10 +4,12 @@
   python -m ingestion.batch.download --source dol_lca --fy 2026        # all quarters of FY2026
   python -m ingestion.batch.download --source uscis_hub
   python -m ingestion.batch.download --source dol_lca --fy 2026 --q 3 --url <real link>
-Skips files already present in the bucket. Downloads stream to a temp file (LCA files are large).
+Skips files already present in the bucket. Downloads stream to a temp file that is deleted after upload, so only ONE file is on disk at a time.
+Safety: a file over MAX_FILE_GB, or one that would leave under KEEP_FREE_GB free, is refused.
 """
 import argparse
 import os
+import shutil
 import sys
 import tempfile
 
@@ -19,9 +21,20 @@ from ingestion.common import Store
 HEADERS = {"User-Agent": "Mozilla/5.0 (who-sponsors class project)"}  # dol.gov rejects bare clients
 
 
+MAX_FILE_GB = 5      # refuse any single file bigger than this
+KEEP_FREE_GB = 20    # never let a download leave less than this free on disk
+
+
 def download_to(url, path):
     with requests.get(url, headers=HEADERS, stream=True, timeout=60) as r:
         r.raise_for_status()
+        size = int(r.headers.get("Content-Length", 0))
+        free = shutil.disk_usage(os.path.dirname(path)).free
+        if size > MAX_FILE_GB * 1e9:
+            raise requests.RequestException(f"file is {size / 1e9:.1f} GB, over the {MAX_FILE_GB} GB limit")
+        if size and free - size < KEEP_FREE_GB * 1e9:
+            raise requests.RequestException(
+                f"not enough disk: file {size / 1e9:.1f} GB, free {free / 1e9:.1f} GB, keeping {KEEP_FREE_GB} GB free")
         with open(path, "wb") as f:
             for chunk in r.iter_content(1 << 20):
                 f.write(chunk)
