@@ -1,0 +1,37 @@
+# Cloud SQL (MySQL 8.0) operational store (Stage 2)
+
+Contract: [docs/data_contracts.md](../../docs/data_contracts.md) section 4. Schema: [01_schema.sql](01_schema.sql).
+
+## Tables
+
+| Table | Grain | Written by |
+|---|---|---|
+| `occupation` | one SOC code (6-digit) | batch |
+| `employer` | one `employer_id` (our key, same as Snowflake `DIM_EMPLOYER.employer_id`) | batch, from the crosswalk |
+| `employer_alias` | one normalized spelling per source (`dol` / `uscis`) → one employer | batch, from the crosswalk |
+| `job_board` | one polled board (`platform`, `slug`) | batch, from `ref/target_employers.csv` |
+| `job_posting` | one currently open posting (`source`, `slug`, `job_id`); closed ones are deleted | **`ingestion/cloudsql/upsert_job_postings.py` (Xinyao)**, every 15 min |
+| `lca_filing` | one DOL LCA case | batch |
+| `uscis_outcome` | employer × fiscal year × state (same grain as Snowflake `FACT_USCIS_OUTCOME`) | batch |
+| `prevailing_wage` | OFLC area × SOC × wage year, annualized | batch |
+
+Load order (foreign keys): `occupation` → `employer` → `employer_alias`, `job_board` → the rest.
+`employer` and `job_board` must be loaded (from `ref/target_employers.csv`) before `upsert_job_postings.py` runs, or its sync fails the foreign keys. Reload them whenever that file changes.
+
+Conventions: wages are annual USD (hour × 2080, week × 52, bi-weekly × 26, month × 12), timestamps are UTC
+`DATETIME`, SOC codes are `NN-NNNN` (strip the `.00`), names in `*_normalized` come from `normalize()` in
+`ingestion/coverage_check/check_coverage.py`.
+
+## Apply the schema
+
+Safe to re-run: every statement is `CREATE ... IF NOT EXISTS`, nothing is dropped.
+
+- **Cloud SQL Studio** (GCP console → the instance → Cloud SQL Studio): paste `01_schema.sql` and run.
+- **From your machine** with the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/mysql/sql-proxy):
+  ```bash
+  cloud-sql-proxy <PROJECT>:<REGION>:<INSTANCE> --port 3306 &
+  mysql -h 127.0.0.1 -u "$CLOUDSQL_USER" -p < sql/cloudsql/01_schema.sql
+  ```
+
+To try it locally without GCP: `docker run -d --rm --name mysql-test -e MYSQL_ROOT_PASSWORD=test mysql:8.0`, then
+`docker exec -i mysql-test mysql -uroot -ptest < sql/cloudsql/01_schema.sql`.
