@@ -12,9 +12,9 @@ _LCA = "https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data
 _USCIS = "https://www.uscis.gov/sites/default/files/document/data/h1b_datahubexport-{fy}.csv"
 _OFLC = "https://flag.dol.gov/sites/default/files/wage-data/ALC_Export_{year}.zip"  # verify!
 
-MVP_LCA = [(2024, 1), (2024, 2), (2024, 3), (2024, 4),
-           (2025, 1), (2025, 2), (2025, 3), (2025, 4),
-           (2026, 1), (2026, 2), (2026, 3)]
+# FY2025 Q1 - FY2026 Q4: two full fiscal years. FY2024 is a stretch goal (not available yet).
+MVP_LCA = [(2025, 1), (2025, 2), (2025, 3), (2025, 4),
+           (2026, 1), (2026, 2), (2026, 3), (2026, 4)]
 MVP_USCIS = [2021, 2022, 2023]  # latest years the USCIS page publishes (checked 2026-12-06); FY2024+ not listed
 
 
