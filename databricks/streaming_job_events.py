@@ -112,7 +112,12 @@ def handle_batch(batch_df, batch_id):
     spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE + "_tmp").write.mode("overwrite").parquet(STATE)
 
 # COMMAND ----------
-stream = (spark.readStream.format("binaryFile").option("pathGlobFilter", "*.json")
+# The streaming binaryFile source cannot infer its schema; it has to be given explicitly.
+BINARY_SCHEMA = T.StructType([
+    T.StructField("path", T.StringType()), T.StructField("modificationTime", T.TimestampType()),
+    T.StructField("length", T.LongType()), T.StructField("content", T.BinaryType())])
+
+stream = (spark.readStream.format("binaryFile").schema(BINARY_SCHEMA).option("pathGlobFilter", "*.json")
           .option("recursiveFileLookup", "true").load(RAW)
           .select(F.col("content").cast("string").alias("body"), F.col("path")))
 
