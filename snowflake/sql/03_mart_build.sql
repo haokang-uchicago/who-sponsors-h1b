@@ -51,8 +51,8 @@ INSERT OVERWRITE INTO REF_TITLE_SOC_RULE VALUES
   (50, 'mechanical engineer', '17-2141', 'Mechanical Engineers'),
   (60, 'data analyst|business intelligence|bi analyst|analytics manager', '15-2051', 'Data Scientists (incl. BI analysts, 15-2051.01)'),
   (70, 'software|developer|swe|sre|site reliability|devops|machine learning engineer|ml engineer|frontend|backend|full stack|fullstack|mobile engineer|ios|android', '15-1252', 'Software Developers'),
-  (75, 'solutions architect|technical architect|cloud architect|systems architect|enterprise architect|solutions engineer|sales engineer|forward deployed|deployment strategist', '15-1299', 'Computer Occupations, All Other (incl. computer systems engineers/architects)'),
-  (80, 'product manager|product management|program manager|project manager|technical program', '15-1299', 'Computer Occupations, All Other (incl. IT project managers)'),
+  (75, 'solutions architect|technical architect|cloud architect|systems architect|enterprise architect|solutions engineer|sales engineer|presales|forward deployed|deployment strategist', '15-1299', 'Computer Occupations, All Other (incl. computer systems engineers/architects)'),
+  (80, 'product manager|product management|program manager|programme manager|project manager|technical program', '15-1299', 'Computer Occupations, All Other (incl. IT project managers)'),
   (85, 'product designer|ux designer|ui designer|user experience', '15-1255', 'Web and Digital Interface Designers'),
   (90, 'accountant|accounting|financial analyst', '13-2011', 'Accountants and Auditors'),
   (92, 'account executive|account manager|account director|sales|business development|customer success|partner manager', '41-3091', 'Sales Representatives of Services (rarely H-1B)'),
@@ -266,7 +266,10 @@ FROM e
 LEFT JOIN BR_BOARD bb ON bb.platform = LOWER(e.SOURCE) AND bb.slug = LOWER(e.SLUG)
 LEFT JOIN POSTING_GEO pg ON pg.LOCATION_RAW = e.LOCATION_RAW
 LEFT JOIN US_STATES s ON s.code = pg.state
-LEFT JOIN REF_TITLE_SOC_RULE r ON REGEXP_LIKE(e.TITLE, '.*(' || r.pattern || ').*', 'is')
+-- Whole words only (so 'swe' does not match 'Sweden', 'sales' not 'Salesforce', 'asic' not 'Basic');
+-- a plural or -ing/-ure ending is allowed ('engineering', 'architecture').
+LEFT JOIN REF_TITLE_SOC_RULE r
+  ON REGEXP_LIKE(LOWER(e.TITLE), '(.*[^a-z0-9])?(' || r.pattern || ')(s|es|ing|ure)?([^a-z0-9].*)?', 's')
 QUALIFY ROW_NUMBER() OVER (PARTITION BY e.EVENT_ID ORDER BY r.priority NULLS LAST) = 1;
 
 -- ---------- LCA_LOAD_SUMMARY: our counts per quarterly file, in DOL's metric names ----------
