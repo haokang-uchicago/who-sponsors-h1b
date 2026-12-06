@@ -4,7 +4,7 @@ Draft text for the slides (3 slides) and the report section. Numbers come from `
 
 ## Slide 1: What I built
 - **Goal:** get every upstream source into one bucket, in a layout the other three stages can read without asking me.
-- **Batch landing:** DOL LCA FY2025 Q1 - FY2026 Q4 (8 quarters, ~1.0M rows), USCIS Employer Data Hub FY2021-23 (~154K rows), OFLC wage year 2025-26 (449K rows).
+- **Batch landing:** DOL LCA FY2025 Q1 - FY2026 Q4 (8 quarters, 1,150,411 rows), USCIS Employer Data Hub FY2021-23 (~154K rows), OFLC wage year 2025-26 (449K rows).
   Raw files kept as published (`raw/`), then converted to all-string parquet (`bronze/`) so no value is lost before cleaning.
 - **Live job postings:** a poller hits the Greenhouse/Lever public APIs for 55 employers every 15 minutes and stores each response as JSON (`raw/jobs/`).
 - **Streaming:** a Spark Structured Streaming job turns those snapshots into OPENED / CLOSED / CHANGED events (`silver/job_posting_event/`).
