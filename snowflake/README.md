@@ -60,7 +60,7 @@ Account setup is in `sql/00_setup.sql`. Snowflake requires MFA for password logi
 - **Wages** are annualized: Year ×1, Month ×12, Bi-Weekly ×26, Week ×52, Hour ×2080.
 - **Employer resolution** (`BRIDGE_EMPLOYER_ALIAS`), first rule that applies: (1) the hand-checked crosswalk from the batch stage (`ref/employer_crosswalk.csv`, used automatically once it exists); (2) `ref/target_employers.csv`, so a polled board and its DOL filings share one `employer_id` (boards with no `employer_name` are matched on their `employer_id`); (3) the normalized name, using the same `normalize()` as the coverage check. A USCIS name that equals a DOL name inherits the DOL id. Spellings normalize() cannot merge (e.g. "Cognizant ... US Corp" vs "Cognizant ... U.S. Corporation", "The University of Chicago" vs "University of Chicago") stay separate until the crosswalk covers them.
 - **Surrogate keys** are `HASH(natural key)`, so they are stable across rebuilds.
-- **Title → SOC** for postings uses keyword rules in `REF_TITLE_SOC_RULE` (first match by priority). `occupation_key` stays null when nothing matches.
+- **Title → SOC** for postings uses keyword rules in `REF_TITLE_SOC_RULE` (first match by priority). Keywords match whole words, with an optional plural or -ing/-ure ending, so `swe` does not match "Sweden" and `sales` does not match "Salesforce". `occupation_key` stays null when nothing matches.
 - **Sponsorship history** in the views = certified H-1B LCAs (`visa_class = 'H-1B'`, Certified or Certified - Withdrawn). Other visa classes (H-1B1, E-3) are kept in `FACT_LCA` for reconciliation but not served.
 
 ## Serving views (stable columns for `app/` and `mcp_server/`)
