@@ -22,6 +22,10 @@ python -m ingestion.coverage_check.make_target_employers coverage_results.csv --
 ```
 Writes `ref/target_employers.csv` (`employer_id, platform, slug`). Upload it to `gs://<bucket>/ref/`.
 
+> **PROVISIONAL:** the committed `ref/target_employers.csv` (37 employers) is a hand-picked list of well-known tech
+> sponsors whose boards were checked live and returned jobs. It is NOT ranked by LCA counts. Replace it with the output
+> of the real coverage check (needs the DOL LCA file) before relying on it.
+
 ## 3. Poll job boards every 15 minutes
 ```bash
 python -m ingestion.poller.poll_jobs --targets ref/target_employers.csv
