@@ -4,6 +4,11 @@ Team decisions and the reasons behind them, so everyone has the same information
 
 ---
 
+### 2026-12-06: Owners merge their own PRs; only shared files need review
+- **Decision:** A PR that touches only the author's own folder (see the table in [CONTRIBUTING.md](../CONTRIBUTING.md)) can be merged by the author once it works and its tests pass. A PR that touches a shared file (`docs/data_contracts.md`, `README.md`, `CONTRIBUTING.md`, `requirements.txt`, `.env.example`, `.gitignore`) needs one teammate's review, normally Hao. A data contract change needs approval from every affected downstream owner. This replaces "Hao reviews and merges every PR."
+- **Why:** With one week left, routing every PR through one person makes that person a bottleneck. Stages live in separate folders, so a stage-only change rarely affects anyone else. Shared files and contracts do, so they still get a second pair of eyes.
+- **Note:** Refreshing data (e.g. reloading posting events into Snowflake) is not a code change and needs no approval. Just tell the team before a demo.
+
 ### 2026-12-06: LCA MVP is FY2025 Q1 - FY2026 Q4 (two full fiscal years); FY2024 is stretch
 - **Decision:** The DOL LCA MVP covers FY2025 Q1 through FY2026 Q4 (8 quarters). FY2024 moves to stretch.
 - **Why:** FY2024 files were not available to us, FY2026 Q4 is now published, and two full fiscal years are enough for the MVP. Row counts match DOL Selected Statistics per Junyisun's check.
@@ -15,7 +20,7 @@ Team decisions and the reasons behind them, so everyone has the same information
 - **Impact:** Batch cleaning and the Snowflake `FACT_USCIS_OUTCOME` load FY2021-2023. If USCIS later publishes FY2024+, add them to `ingestion/batch/sources.py`.
 
 ### 2026-12-05: One personal branch per person, merged into `main` daily
-- **Decision:** Branches `xinyao`, `tingting`, `junyisun`, `hao`. Everyone pushes only to their own branch and opens a PR into `main` at least once a day, before stand-up. Hao reviews and merges.
+- **Decision:** Branches `xinyao`, `tingting`, `junyisun`, `hao`. Everyone pushes only to their own branch and opens a PR into `main` at least once a day, before stand-up. (Review rule updated 2026-12-06, see above.)
 - **Why:** Each person owns different folders, so conflicts will be rare, and one branch per person is simpler than one branch per task for a one-week project. Merging daily rather than at the end prevents a painful big merge on integration day (Day 5), and downstream stages need upstream code by Day 4.
 - **Details:** [CONTRIBUTING.md](../CONTRIBUTING.md)
 

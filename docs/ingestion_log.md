@@ -40,7 +40,12 @@ Counts are from the scripts' own output. Update this file as steps complete.
 
 LCA row counts match DOL Selected Statistics per the warehouse owner's expected counts. FY2025 Q1 has 97 columns (one fewer than the other quarters): batch and warehouse loads must align columns by name, not position.
 
-**Job board polling:** the poller and event logic were tested live on 6 Greenhouse boards (2 polls each). First poll produced OPENED for every posting; the second produced no spurious events. Not yet scheduled.
+**Job board polling:** the poller and event logic were tested live on 6 Greenhouse boards (2 polls each). First poll produced OPENED for every posting; the second produced no spurious events. Poller now runs every 15 min on a GCE e2-micro VM (cron).
+
+**Streaming job (Databricks serverless)**
+- `databricks/streaming_job_events.py` run end to end over the full backlog: 12,629 OPENED, 2 CLOSED, 3 CHANGED events across 55 boards; `silver/job_posting_state` holds 12,627 open jobs (= OPENED - CLOSED).
+- Scheduled as the Databricks Job `job_posting_events`, every 15 minutes, serverless, max 1 concurrent run. First scheduled-style run succeeded in 49 s.
+- Output: `gs://who-sponsors-raw/silver/job_posting_event/event_date=*/part-*.parquet` (columns per `docs/data_contracts.md` section 2).
 
 **Coverage check and polling list**
 - Ran on LCA FY2026 Q3, top 300 sponsors: 9 of the top 100 (31 of the top 300) have a findable Greenhouse/Lever board; the 9 cover about 3.6% of the top 100's LCA filings (2,310 of 63,789).
@@ -48,5 +53,5 @@ LCA row counts match DOL Selected Statistics per the warehouse owner's expected 
 
 ## Not done yet
 - LCA FY2024 (stretch): not available yet.
-- Poller scheduling (every 15 min), Databricks streaming job run, Snowflake and Cloud SQL writes.
+- Snowflake and Cloud SQL writes (other stages).
 - USCIS FY2024+ is not published on the Data Hub page; see `docs/DECISIONS.md`.
