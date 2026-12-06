@@ -114,3 +114,14 @@ def test_target_employers_without_name_match_on_id():
                        "slug": ["coinbase", "scaleai", "stripe"], "employer_name": ["", None, "Stripe, LLC"]})
     out, _ = ls.prepare(df, "target_employers", "ref/target_employers.csv")
     assert list(out["EMPLOYER_NAME_NORM"]) == ["coinbase", "scale ai", "stripe"]
+
+
+def test_spark_timestamps_and_column_order_from_streaming():
+    # the streaming job writes polled_at/updated_at as timestamps and may order columns differently
+    df = pd.DataFrame({"polled_at": pd.to_datetime(["2026-12-07T14:15:00Z"]), "event_id": ["e1"],
+                       "salary_min": [float("nan")], "mentions_no_sponsorship": [False]})
+    out, missing = ls.prepare(df, "job_events", "silver/job_posting_event/event_date=2026-12-07/part-0.parquet")
+    assert out.loc[0, "POLLED_AT"] == "2026-12-07 14:15:00+00:00"   # Snowflake TRY_TO_TIMESTAMP_TZ parses this
+    assert out.loc[0, "EVENT_ID"] == "e1" and out.loc[0, "SALARY_MIN"] is None
+    assert out.loc[0, "MENTIONS_NO_SPONSORSHIP"] == "False"
+    assert "TITLE" in missing

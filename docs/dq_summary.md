@@ -3,7 +3,7 @@
 **Owner:** Junyisun Cai. **Run:** 2026-12-05, `python snowflake/warehouse.py dq`. Result: **104 checks pass, 4 warn, 0 fail.**
 Live results: `SELECT * FROM WHO_SPONSORS.MART.V_DQ_CHECKS_LATEST` and `MART.V_DQ_RECONCILIATION`. Check definitions: [snowflake/README.md](../snowflake/README.md).
 
-**Data in this run:** DOL LCA FY2025 Q1 – FY2026 Q4 (8 quarterly files, 1,150,411 rows; loaded from local copies of the same DOL files while the bronze conversion finishes); USCIS Employer Data Hub FY2021–2023 and OFLC wages 2025-26 from GCS bronze; one live poll of the 55 target boards (12,628 postings). Rerun on bronze with `python snowflake/warehouse.py all --bronze`.
+**Data in this run:** all from GCS bronze: DOL LCA FY2025 Q1 – FY2026 Q4 (8 quarterly files, 1,150,411 rows), USCIS Employer Data Hub FY2021–2023, OFLC wages 2025-26. Job postings: one poll of the 55 target boards (12,628 postings, all `OPENED`), until the streaming job writes `silver/job_posting_event/` in GCS.
 
 ## 1. Reconciliation with DOL's published Selected Statistics
 
