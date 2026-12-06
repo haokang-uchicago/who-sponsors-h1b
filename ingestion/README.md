@@ -20,7 +20,7 @@ from the publisher page and pass `--url`. The OFLC URL in particular needs check
 ```bash
 pip install pandas openpyxl requests
 python ingestion/coverage_check/check_coverage.py <LCA file>.xlsx --top 300 [--overrides overrides.csv]
-python -m ingestion.coverage_check.make_target_employers coverage_results.csv --max 100
+python -m ingestion.coverage_check.make_target_employers coverage_results.csv --max 100 --extra ref/extra_employers.csv
 ```
 Writes `ref/target_employers.csv` (`employer_id, platform, slug`). Upload it to `gs://<bucket>/ref/`.
 
