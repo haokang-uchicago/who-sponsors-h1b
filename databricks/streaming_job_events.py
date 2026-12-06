@@ -41,10 +41,14 @@ EVENT_SCHEMA = T.StructType([
 
 # COMMAND ----------
 def read_state():
+    df = spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE)
     try:
-        return spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE)
-    except Exception:  # first run: no state yet
+        # Spark Connect (serverless) resolves paths lazily: a missing folder only raises on the first action,
+        # not on .parquet(), so probe it here. First run has no state yet -> start empty.
+        df.limit(1).collect()
+    except Exception:
         return spark.createDataFrame([], JOB_STATE_SCHEMA)
+    return df
 
 
 def process_board(pdf: pd.DataFrame) -> pd.DataFrame:
