@@ -51,7 +51,9 @@ def process_board(pdf: pd.DataFrame) -> pd.DataFrame:
     """Runs once per (source, slug). pdf has one row per poll file (kind='poll') plus the board's
     previous state rows (kind='state'). Emits events; state is rewritten separately."""
     source, slug = pdf["source"].iloc[0], pdf["slug"].iloc[0]
-    prev = {r.job_id: r._asdict() for r in pdf[pdf.kind == "state"].itertuples()}
+    # pandas turns nulls into NaN; NaN != None would make every unchanged job look CHANGED, so convert back.
+    prev = {r.job_id: {k: (None if pd.isna(v) else v) for k, v in r._asdict().items()}
+            for r in pdf[pdf.kind == "state"].itertuples()}
     polls = []
     for r in pdf[pdf.kind == "poll"].itertuples():
         polls.append((r.polled_at, source, slug, parse_poll(json.loads(r.body))))
@@ -77,7 +79,7 @@ def handle_batch(batch_df, batch_id):
              .withColumn("polled_at", F.get_json_object("body", "$.polled_at"))
              .withColumn("kind", F.lit("poll"))
              .select("source", "slug", "polled_at", "body", "kind"))
-    if polls.rdd.isEmpty():
+    if polls.isEmpty():   # DataFrame API: .rdd is not available on serverless compute
         return
     state = read_state().withColumn("kind", F.lit("state"))
     boards = polls.select("source", "slug").distinct()
@@ -92,17 +94,22 @@ def handle_batch(batch_df, batch_id):
                                    else F.lit(None).cast("double" if c != "mentions_no_sponsorship" else "boolean"))
         return df.select(*cols)
     combined = pad(polls).unionByName(pad(state_rows))
-    events = combined.groupBy("source", "slug").applyInPandas(process_board, EVENT_SCHEMA).cache()
-    # Write state first-to-temp then overwrite to avoid reading and writing the same path in one job.
-    new_state = next_state(events, read_state()).cache()
-    new_state.write.mode("overwrite").parquet(STATE + "_tmp")
-    spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE + "_tmp").write.mode("overwrite").parquet(STATE)
-    # Contract section 2: polled_at and updated_at are timestamps (kept as ISO strings inside the pandas step).
+    # Serverless compute has no .cache(), so materialise this batch's events once and re-read them.
+    # (Recomputing from `combined` after STATE is overwritten would see the new state and emit wrong events.)
+    tmp_events = f"{BASE}/_tmp/job_posting_event/"
+    (combined.groupBy("source", "slug").applyInPandas(process_board, EVENT_SCHEMA)
+             .write.mode("overwrite").parquet(tmp_events))
+    events = spark.read.schema(EVENT_SCHEMA).parquet(tmp_events)
+
+    # 1) append events. Contract section 2: polled_at and updated_at are timestamps (ISO strings inside pandas).
     (events.withColumn("event_date", F.to_date("polled_at"))
            .withColumn("polled_at", F.to_timestamp("polled_at"))
            .withColumn("updated_at", F.to_timestamp("updated_at"))
            .write.mode("append").partitionBy("event_date").parquet(EVENTS_OUT))
-    events.unpersist(); new_state.unpersist()
+
+    # 2) update state: write to a temp path first, then overwrite (cannot read and overwrite one path in a job).
+    next_state(events, read_state()).write.mode("overwrite").parquet(STATE + "_tmp")
+    spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE + "_tmp").write.mode("overwrite").parquet(STATE)
 
 # COMMAND ----------
 stream = (spark.readStream.format("binaryFile").option("pathGlobFilter", "*.json")
