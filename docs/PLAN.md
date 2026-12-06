@@ -1,114 +1,114 @@
-# Who Sponsors? 一周分工计划书
+# Who Sponsors? One-Week Work Plan
 
-> 时间：Day 1 = 12/5（周六）… Day 7 = 12/11（周五）提交。如果实际截止日不同，整体平移即可。
-> 原则：**先打通一条最小的端到端链路，再加数据量和功能。** 第 5 天晚上必须能从原始数据一路跑到 App 上看到结果。
+> Timeline: Day 1 = Sat 12/5 … Day 7 = Fri 12/11 (submission). If the actual deadline differs, shift everything accordingly.
+> Principle: **get a thin end-to-end pipeline working first, then add data volume and features.** By the evening of Day 5 we must be able to go from raw files all the way to results in the app.
+> Tasks are tracked as GitHub Issues, grouped by milestone (M1–M4) and labeled by stage.
 
 ---
 
-## 1. 分工（每人负责一个 pipeline stage，最后也各自讲这一段）
+## 1. Ownership (each member owns and presents one pipeline stage)
 
-| 成员 | GitHub | Stage | 负责的东西 | 交付物 |
+| Member | GitHub | Stage | Responsibilities | Deliverables |
 |---|---|---|---|---|
-| **Hao Kang** | `haokang-uchicago` | ① 采集 & 流处理 + 项目统筹 | GCP 项目/GCS bucket；DOL/USCIS/OFLC 文件下载并转 parquet 进 GCS；跑 `check_coverage.py` 定出要轮询的公司名单；Greenhouse/Lever 每 15 分钟轮询器；Spark Structured Streaming 生成 OPENED/CLOSED/CHANGED 事件；管 repo、合并 PR、每日站会 | `ingestion/`、`databricks/streaming_*`、`ref/target_employers.csv` |
-| **Xinyao Huang** | `xh8866-art` | ② 业务库 & 批处理 | Cloud SQL (MySQL) 建库建表；Databricks PySpark 批处理清洗 LCA/USCIS/工资数据（年薪统一、wage level、SOC、地点标准化）；**雇主名匹配 crosswalk**（项目最难的部分）；写入 Cloud SQL | `databricks/batch_*`、`sql/cloudsql/`、`ref/employer_crosswalk.csv` |
-| **Junyisun Cai** | `Joey-Suncai` | ③ 数仓 & 数据质量 | Snowflake 建库、STAGING→MART 星型模型（3 张事实表 + 5 张维度表）；从 GCS/Databricks 装载；数据质量检查（空值、重复、行数、和 DOL Selected Statistics 对账）；三个对外 serving view | `snowflake/`、`MART.V_*` 视图、DQ 报告 |
-| **Tingting Wang** | `TeresaWww` | ④ 分析 & 展示 | Streamlit App（雇主查询、在招职位 + 历史担保记录、工资档位/抽签权重计算）；MCP server（给 Claude 用的 3–4 个 tool）；数据洞察图表；**最终 slides 和报告的主笔与汇总** | `app/`、`mcp_server/`、slides、报告 |
+| **Hao Kang** | `haokang-uchicago` | 1. Ingestion & streaming + coordination | GCP project and GCS bucket; download DOL / USCIS / OFLC files and convert to parquet in GCS; run `check_coverage.py` to pick the employers we poll; Greenhouse/Lever poller every 15 minutes; Spark Structured Streaming that emits OPENED / CLOSED / CHANGED events; repo admin, PR merges, daily stand-up | `ingestion/`, `databricks/streaming_*`, `ref/target_employers.csv` |
+| **Xinyao Huang** | `xh8866-art` | 2. Operational store & batch processing | Cloud SQL (MySQL) schema; Databricks PySpark batch cleaning of LCA / USCIS / wage data (annualized wages, wage level, SOC, location normalization); **employer name crosswalk** (the hardest part of the project); load into Cloud SQL | `databricks/batch_*`, `sql/cloudsql/`, `ref/employer_crosswalk.csv` |
+| **Junyisun Cai** | `Joey-Suncai` | 3. Warehouse & data quality | Snowflake database, STAGING → MART star schema (3 facts + 5 dimensions); loads from GCS/Databricks; data quality checks (nulls, duplicates, row counts, reconciliation with DOL Selected Statistics); three serving views | `snowflake/`, `MART.V_*` views, DQ report |
+| **Tingting Wang** | `TeresaWww` | 4. Analytics & serving | Streamlit app (employer profile, open roles with sponsorship history, wage level / lottery weight); MCP server (3–4 tools for Claude); insight charts; **lead editor of the final slides and report** | `app/`, `mcp_server/`, slides, report |
 
-> GitHub 用户名和人的对应是按名字推断的，如有不对请直接改这张表。
-> 统筹不等于多干活：Hao 的采集部分在 Day 3 之后会变轻，届时帮最落后的那一段。
+> Coordination does not mean extra workload: ingestion gets lighter after Day 3, and Hao then helps whichever stage is furthest behind.
 
-### 为什么这样分
-- 每一段之间只通过 [`data_contracts.md`](data_contracts.md) 里约定的**表结构/文件路径**交接。下游不用等上游：**Day 1–3 先用假数据/样例数据开发**，Day 4 换成真数据。
-- 雇主名匹配最难、最容易拖，单独交给批处理那一段，并且 Day 2 就开始。
+### Why this split
+- Stages hand off only through the **table schemas and file paths** in [`data_contracts.md`](data_contracts.md). Downstream does not wait for upstream: **Days 1–3 are built against sample/mock data**, and Day 4 switches to real data.
+- Employer name matching is the riskiest piece, so it sits with batch processing and starts on Day 2.
 
 ---
 
-## 2. MVP vs 加分项（时间不够先砍加分项）
+## 2. MVP vs. stretch (cut stretch goals first if time runs short)
 
-| | MVP（必须做完） | 加分项（有时间再做） |
+| | MVP (must ship) | Stretch (if time allows) |
 |---|---|---|
-| DOL LCA | FY2024–FY2026 Q3 | 扩到 proposal 写的 FY2020–FY2026（7 年） |
-| USCIS | FY2024–FY2026 | 更早年份 |
-| 轮询公司 | coverage check 选出的 Top 50–100 家（Greenhouse + Lever） | 更多公司、手动补 slug |
-| 雇主匹配 | normalize 自动匹配 + 前 100 家人工核对 | fuzzy matching |
-| 流处理 | Structured Streaming（`trigger(availableNow=True)` 定时跑也算） | 连续 trigger |
-| App | 3 个页面：雇主画像 / 在招职位 + 担保历史 / 数据质量 | 抽签权重计算器、地图 |
-| MCP | 3 个 tool：查雇主、查在招职位、查某职位某城市的担保情况 | 更多 tool |
+| DOL LCA | FY2024 – FY2026 Q3 | Full FY2020 – FY2026 (7 years, as in the proposal) |
+| USCIS | FY2024 – FY2026 | Earlier years |
+| Polled employers | Top 50–100 from the coverage check (Greenhouse + Lever) | More employers, hand-found slugs |
+| Employer matching | `normalize()` auto-match + manual check of top 100 | Fuzzy matching |
+| Streaming | Structured Streaming (`trigger(availableNow=True)` on a schedule counts) | Continuous trigger |
+| App | 3 pages: employer profile / open roles + sponsorship history / data quality | Lottery weight calculator, map |
+| MCP | 3 tools: look up employer, list open roles, sponsorship for a role in a city | More tools |
 
 ---
 
-## 3. 每日安排
+## 3. Daily schedule
 
-### Day 1（12/5 周六）启动 & 定接口　🎯 今晚结束前：账号全通、接口冻结
-| 谁 | 做什么 |
+### Day 1 (Sat 12/5) Kickoff & interfaces — 🎯 by tonight: all accounts working, contracts frozen
+| Who | Task |
 |---|---|
-| 全员 | 30 分钟启动会：过一遍本计划和 `data_contracts.md`，有异议当场改；接受 GitHub 邀请；clone repo，装 `requirements.txt` |
-| Hao | 建 GCP 项目 + bucket，给三人加权限；开始下载 DOL LCA FY2024–26（文件大，先下） |
-| Xinyao | 开 Cloud SQL 实例；Databricks workspace 确认能读 GCS |
-| Junyisun | 开 Snowflake 账号/仓库，建 `WHO_SPONSORS` 库和 `STAGING`/`MART` schema，把连接信息发群里（私聊，不进 git） |
-| Tingting | Streamlit 骨架（3 个空页面）+ 用假数据画出页面布局；想好要讲的 3 个核心问题 |
+| All | 30-min kickoff: walk through this plan and `data_contracts.md`, fix disagreements on the spot; accept the GitHub invite; clone the repo, install `requirements.txt` |
+| Hao | Create GCP project + bucket, grant access to all three; start downloading DOL LCA FY2024–26 (large files, start early) |
+| Xinyao | Spin up the Cloud SQL instance; confirm Databricks can read from GCS |
+| Junyisun | Set up Snowflake account/warehouse, create `WHO_SPONSORS` with `STAGING` / `MART` schemas; share connection info privately (never in git) |
+| Tingting | Streamlit skeleton (3 empty pages) with mock-data layouts; draft the 3 core questions the demo will answer |
 
-### Day 2（12/6 周日）原始数据落地　🎯 M1：所有原始数据在 GCS 上
-| 谁 | 做什么 |
+### Day 2 (Sun 12/6) Raw data landed — 🎯 M1: all raw data in GCS
+| Who | Task |
 |---|---|
-| Hao | 三类历史文件全部上 GCS `raw/`，转 parquet 到 `bronze/`；跑 `check_coverage.py` 产出 `ref/target_employers.csv` |
-| Xinyao | Cloud SQL DDL；从 bronze 读一小份样例数据开始写清洗逻辑；**开始雇主名 crosswalk** |
-| Junyisun | 星型模型 DDL（全部表 + 3 个 view 的空壳）；造一份小样例数据装进去，让 Tingting 能连 |
-| Tingting | App 连上 Junyisun 的样例 view；MCP server 骨架跑通一个 hello-world tool |
+| Hao | All three historical sources in GCS `raw/`, converted to parquet in `bronze/`; run `check_coverage.py` and produce `ref/target_employers.csv` |
+| Xinyao | Cloud SQL DDL; start cleaning logic on a sample from bronze; **start the employer crosswalk** |
+| Junyisun | Star schema DDL (all tables + shells of the 3 views); load a small sample so Tingting can connect |
+| Tingting | Connect the app to the sample views; MCP server skeleton with one working hello-world tool |
 
-### Day 3（12/7 周一）各段跑通　
-| 谁 | 做什么 |
+### Day 3 (Mon 12/7) Each stage runs
+| Who | Task |
 |---|---|
-| Hao | 轮询器每 15 分钟写 `raw/jobs/`（Cloud Scheduler / Databricks Job / 一台 VM 的 cron 任选其一）；开始写 Structured Streaming 事件逻辑 |
-| Xinyao | 批处理清洗完整跑完 FY2024–26；crosswalk v1，前 100 家人工核对 |
-| Junyisun | 从 GCS/Databricks 装载 STAGING；写 DQ 检查 SQL（行数、空值、主键重复、年份分布） |
-| Tingting | 三个页面按 view 结构写完查询逻辑；MCP 三个 tool 接到样例 view |
+| Hao | Poller writing to `raw/jobs/` every 15 min (Cloud Scheduler / Databricks Job / VM cron, pick one); start the Structured Streaming event logic |
+| Xinyao | Full batch cleaning for FY2024–26; crosswalk v1 with the top 100 checked by hand |
+| Junyisun | Load STAGING from GCS/Databricks; write DQ checks (row counts, nulls, PK duplicates, year distribution) |
+| Tingting | Query logic for all three pages against the view schemas; 3 MCP tools wired to sample views |
 
-### Day 4（12/8 周二）换成真数据　🎯 M2：每一段都在真数据上独立跑通
-| 谁 | 做什么 |
+### Day 4 (Tue 12/8) Switch to real data — 🎯 M2: each stage runs on real data
+| Who | Task |
 |---|---|
-| Hao | Streaming 产出 `job_posting_event`，写到 Snowflake / Cloud SQL `job_posting` |
-| Xinyao | 清洗结果 + crosswalk 写入 Cloud SQL；把清洗后的数据交给 Junyisun（parquet 在 GCS） |
-| Junyisun | MART 星型模型全量装载；三个 serving view 出真数；对账 DOL Selected Statistics |
-| Tingting | 切到真 view，发现数据问题第一时间在群里 @对应负责人 |
+| Hao | Streaming produces `job_posting_event`, written to Snowflake and Cloud SQL `job_posting` |
+| Xinyao | Cleaned data + crosswalk loaded into Cloud SQL; hand cleaned parquet in GCS to Junyisun |
+| Junyisun | Full MART load; three serving views return real numbers; reconcile against DOL Selected Statistics |
+| Tingting | Switch to real views; flag any data issue to the owning stage immediately |
 
-### Day 5（12/9 周三）端到端集成日　🎯 M3：完整 demo 能跑
-| 谁 | 做什么 |
+### Day 5 (Wed 12/9) Integration day — 🎯 M3: full demo runs
+| Who | Task |
 |---|---|
-| 全员 | 下午集中联调：挑 3 家公司（例如 Stripe、Databricks、一家大咨询公司），从 raw 一路追到 App，每一步数字对得上 |
-| Hao | 写一键运行说明（README runbook），整理 Databricks job 调度 |
-| Xinyao / Junyisun | 修联调中发现的匹配和数据质量问题 |
-| Tingting | MCP 接 Claude Desktop 实测；开始搭 slides 框架 |
+| All | Afternoon integration session: pick 3 employers (e.g. Stripe, Databricks, a large consulting firm) and trace them from raw to app; numbers must match at every step |
+| Hao | README runbook (how to run everything); tidy Databricks job scheduling |
+| Xinyao / Junyisun | Fix matching and data quality issues found during integration |
+| Tingting | Test the MCP server in Claude Desktop; start the slide deck skeleton |
 
-### Day 6（12/10 周四）分析 & 文档
-| 谁 | 做什么 |
+### Day 6 (Thu 12/10) Analysis & documentation
+| Who | Task |
 |---|---|
-| 每人 | 写自己那段的 slides（2–3 页：做了什么、难点、怎么解决、数据量）和报告对应章节 |
-| Junyisun | DQ 结果整理成一页（对账表 + 发现的问题） |
-| Tingting | 3 个核心洞察图表（例如：Top 担保雇主的 wage level 分布、在招职位中有担保历史的比例、各城市对比）；汇总报告 |
-| Hao | code review、清理 repo、确认所有 secret 没进 git |
+| Everyone | 2–3 slides on your own stage (what you built, what was hard, how you solved it, data volume) and the matching report section |
+| Junyisun | One-page DQ summary (reconciliation table + issues found) |
+| Tingting | 3 key insight charts (e.g. wage-level mix of top sponsors, share of open roles with sponsorship history, city comparison); assemble the report |
+| Hao | Code review, repo cleanup, confirm no secrets were ever committed |
 
-### Day 7（12/11 周五）彩排 & 提交
-| 谁 | 做什么 |
+### Day 7 (Fri 12/11) Rehearsal & submission
+| Who | Task |
 |---|---|
-| 全员 | 上午完整彩排一次并计时；录一段 demo 视频作为现场演示失败时的备份 |
-| 全员 | 12:00 代码冻结 → 打 tag `v1.0` → 提交 |
+| All | Morning: full timed rehearsal; record a demo video as backup in case the live demo fails |
+| All | 12:00 code freeze → tag `v1.0` → submit |
 
 ---
 
-## 4. 协作规则
-- **每日站会** 15 分钟（建议每晚 10 点，线上）：昨天做完什么 / 今天做什么 / 卡在哪。
-- **分支**：`<名字>/<任务>`，例如 `xinyao/crosswalk`；PR 合进 `main`，至少一人 review（Hao 兜底）。
-- **数据和密钥绝不进 git**：数据在 GCS，密钥放 `.env`（模板见 `.env.example`）。
-- **改接口先说**：改 `data_contracts.md` 里的任何东西，先在群里说，再在同一个 PR 里改文件。
-- **卡住超过 2 小时就喊**，不要自己闷着。
+## 4. Working agreements
+- **Daily stand-up**, 15 min (suggested 10 pm, online): done yesterday / doing today / blocked on.
+- **Branches**: `<name>/<topic>`, e.g. `xinyao/crosswalk`. PR into `main` with at least one reviewer (Hao as fallback).
+- **No data or secrets in git**: data lives in GCS, secrets in `.env` (template: `.env.example`).
+- **Announce contract changes**: before changing anything in `data_contracts.md`, post in the group chat, then update the file in the same PR.
+- **Stuck for more than 2 hours? Ask.**
 
-## 5. 主要风险 & 预案
-| 风险 | 预案 |
+## 5. Risks & mitigations
+| Risk | Mitigation |
 |---|---|
-| LCA Excel 太大、读得慢 | Hao 只读一次，转 parquet 放 GCS，其他人都读 parquet |
-| 雇主名匹配做不准 | MVP 只保证前 100 家人工核对正确，其余标 `match_method` 如实说明 |
-| 很多大雇主不用 Greenhouse/Lever | Day 2 跑 coverage check 拿到真实覆盖率，在报告里如实写成发现，而不是缺陷 |
-| 云服务额度 / 权限问题 | Day 1 当天把所有账号打通；每个服务都留一份本地小样例能跑 demo |
-| Databricks 免费版不支持长时间流任务 | 用 `trigger(availableNow=True)` + 定时 job，每 15 分钟一个 micro-batch，仍是 Structured Streaming |
-| 有人临时有事 | 每段都有人能接手：Hao↔Xinyao（Spark），Junyisun↔Tingting（SQL/展示） |
+| LCA Excel files are huge and slow to read | Hao reads them once, converts to parquet in GCS; everyone else reads parquet |
+| Employer matching is inaccurate | MVP guarantees only the top 100 are hand-verified; the rest are tagged with `match_method` and disclosed |
+| Many large sponsors don't use Greenhouse/Lever | Run the coverage check on Day 2 and report the real coverage as a finding, not a defect |
+| Cloud credits / permission issues | Get every account working on Day 1; keep a small local sample per service so the demo can run offline |
+| Databricks free tier can't run long streaming jobs | `trigger(availableNow=True)` + scheduled job, one micro-batch every 15 min, still Structured Streaming |
+| Someone becomes unavailable | Each stage has a backup: Hao ↔ Xinyao (Spark), Junyisun ↔ Tingting (SQL / serving) |
