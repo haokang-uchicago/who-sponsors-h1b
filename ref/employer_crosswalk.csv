@@ -1,24 +1,612 @@
 employer_id,employer_name_canonical,dol_name_normalized,uscis_name_normalized,uscis_tax_id_last4,platform,slug,match_method
+accenture,Accenture,accenture,,,,,manual
+accenture,Accenture,,accenture,2904,,,manual
+accenture,Accenture,,accenture,9204,,,manual
+accenture,Accenture,,accenture,7324,,,manual
+accenture,Accenture,,accenture,3016,,,manual
+adobe,Adobe,adobe,,,,,manual
+adobe,Adobe,,adobe,9522,,,manual
+adobe,Adobe,,adobe,1952,,,manual
+amazon,Amazon,amazon advertising,,,,,manual
+amazon,Amazon,amazon capital services,,,,,manual
+amazon,Amazon,amazon com ca,,,,,manual
+amazon,Amazon,amazon com services,,,,,manual
+amazon,Amazon,amazon data services,,,,,manual
+amazon,Amazon,amazon development center,,,,,manual
+amazon,Amazon,amazon development center u s,,,,,manual
+amazon,Amazon,amazon fresh,,,,,manual
+amazon,Amazon,amazon fulfillment center,,,,,manual
+amazon,Amazon,amazon kuiper manufacturing enterprises,,,,,manual
+amazon,Amazon,amazon media venture,,,,,manual
+amazon,Amazon,amazon payments,,,,,manual
+amazon,Amazon,amazon retail,,,,,manual
+amazon,Amazon,amazon services,,,,,manual
+amazon,Amazon,amazon studios,,,,,manual
+amazon,Amazon,amazon web services,,,,,manual
+amazon,Amazon,amazon web services puerto rico,,,,,manual
+amazon,Amazon,,amazon advertising,9823,,,manual
+amazon,Amazon,,amazon capital services,8644,,,manual
+amazon,Amazon,,amazon com ca,9241,,,manual
+amazon,Amazon,,amazon com services,4687,,,manual
+amazon,Amazon,,amazon com services,6860,,,manual
+amazon,Amazon,,amazon com services,6100,,,manual
+amazon,Amazon,,amazon com services,4468,,,manual
+amazon,Amazon,,amazon com services,4678,,,manual
+amazon,Amazon,,amazon com services,5687,,,manual
+amazon,Amazon,,amazon com services,6687,,,manual
+amazon,Amazon,,amazon com services,1406,,,manual
+amazon,Amazon,,amazon com services,4467,,,manual
+amazon,Amazon,,amazon com services,4587,,,manual
+amazon,Amazon,,amazon com services,4667,,,manual
+amazon,Amazon,,amazon com services,4684,,,manual
+amazon,Amazon,,amazon com services,4697,,,manual
+amazon,Amazon,,amazon com services,4267,,,manual
+amazon,Amazon,,amazon com services,4387,,,manual
+amazon,Amazon,,amazon com services,4689,,,manual
+amazon,Amazon,,amazon com services,4887,,,manual
+amazon,Amazon,,amazon com services,4987,,,manual
+amazon,Amazon,,amazon com services,9860,,,manual
+amazon,Amazon,,amazon com services,8319,,,manual
+amazon,Amazon,,amazon com services llc f k a amaz,0000,,,manual
+amazon,Amazon,,amazon com services llc f k a amazon com services,4464,,,manual
+amazon,Amazon,,amazon com services llc f k a amazon com services,4587,,,manual
+amazon,Amazon,,amazon com svcs llc f k a amazon,4468,,,manual
+amazon,Amazon,,amazon data services,6543,,,manual
+amazon,Amazon,,amazon development center,4306,,,manual
+amazon,Amazon,,amazon development center,4484,,,manual
+amazon,Amazon,,amazon development center,6860,,,manual
+amazon,Amazon,,amazon development center,6100,,,manual
+amazon,Amazon,,amazon mechanical turk,4202,,,manual
+amazon,Amazon,,amazon media venture,4334,,,manual
+amazon,Amazon,,amazon payments,6165,,,manual
+amazon,Amazon,,amazon payments,8068,,,manual
+amazon,Amazon,,amazon registry services,3537,,,manual
+amazon,Amazon,,amazon retail,2399,,,manual
+amazon,Amazon,,amazon robotics,3087,,,manual
+amazon,Amazon,,amazon services,4687,,,manual
+amazon,Amazon,,amazon studios,8501,,,manual
+amazon,Amazon,,amazon web services,8068,,,manual
+amazon,Amazon,,amazon web services,3806,,,manual
+amazon,Amazon,,amazon web services,0806,,,manual
+amazon,Amazon,,amazon web services,5061,,,manual
+amazon,Amazon,,amazon web services,6100,,,manual
+amazon,Amazon,,amazon web services,8026,,,manual
+amazon,Amazon,,amazon web services,8038,,,manual
+amazon,Amazon,,amazon web services,8058,,,manual
+amazon,Amazon,,amazon web services,8063,,,manual
+amazon,Amazon,,amazon web services,8069,,,manual
+amazon,Amazon,,amazon web services,8806,,,manual
+amazon,Amazon,,amazon web services,8906,,,manual
+amd,AMD (Advanced Micro Devices),advanced micro devices,,,,,manual
+amd,AMD (Advanced Micro Devices),,advanced micro devices,2300,,,manual
+amd,AMD (Advanced Micro Devices),,advanced micro devices,2230,,,manual
+amd,AMD (Advanced Micro Devices),,advanced micro devices,2330,,,manual
+american_express,American Express,american express tavel related services,,,,,manual
+american_express,American Express,american express travel related services,,,,,manual
+american_express,American Express,,american express travel related,3497,,,manual
+american_express,American Express,,american express travel related services,3497,,,manual
+apple,Apple,apple,,,,,manual
+apple,Apple,,apple,4110,,,manual
+apple,Apple,,apple,4100,,,manual
+applied_materials,Applied Materials,applied materials,,,,,manual
+applied_materials,Applied Materials,,applied materials,5526,,,manual
+asml,ASML,asml,,,,,manual
+asml,ASML,,asml,0621,,,manual
+asml,ASML,,asml,8140,,,manual
+att,AT&T,at and t mobility services,,,,,manual
+att,AT&T,at and t services,,,,,manual
+att,AT&T,,at and t mobility services,7265,,,manual
+att,AT&T,,at and t services,2655,,,manual
+att,AT&T,,at and t services,2665,,,manual
+att,AT&T,,at and t services,3655,,,manual
+bank_of_america,Bank of America,bank of america,,,,,manual
+bank_of_america,Bank of America,,bank of america,7665,,,manual
+bank_of_america,Bank of America,,bank of america,6609,,,manual
+bank_of_america,Bank of America,,bank of america,0000,,,manual
+barclays,Barclays,barclays bank,,,,,manual
+barclays,Barclays,barclays capital,,,,,manual
+barclays,Barclays,barclays services,,,,,manual
+barclays,Barclays,,barclays bank,2190,,,manual
+barclays,Barclays,,barclays capital,1656,,,manual
+barclays,Barclays,,barclays services,4398,,,manual
+barclays,Barclays,,barclays services,7971,,,manual
+barclays,Barclays,,barclays services,1398,,,manual
+barclays,Barclays,,barclays services,4698,,,manual
+bcg,Boston Consulting Group (BCG),boston consulting,,,,,manual
+bcg,Boston Consulting Group (BCG),the boston consulting,,,,,manual
+bcg,Boston Consulting Group (BCG),,the boston consulting,2614,,,manual
+blackrock,BlackRock,blackrock financial management,,,,,manual
+blackrock,BlackRock,blackrock institutional services,,,,,manual
+blackrock,BlackRock,blackrock investment management,,,,,manual
+blackrock,BlackRock,,blackrock financial management,6691,,,manual
+blackrock,BlackRock,,blackrock financial management,8536,,,manual
+blackrock,BlackRock,,blackrock institutional services,0151,,,manual
+blackrock,BlackRock,,blackrock institutional svcs,0151,,,manual
+blackrock,BlackRock,,blackrock investment management,9476,,,manual
+blackrock,BlackRock,,blackrock investment mgt,9476,,,manual
+bytedance,ByteDance,bytedance,,,,,manual
+bytedance,ByteDance,,bytedance,5210,,,manual
+capgemini,Capgemini,capgemini america,,,,,manual
+capgemini,Capgemini,,capgemini america,5929,,,manual
+capgemini,Capgemini,,capgemini america,0354,,,manual
+capgemini,Capgemini,,capgemini america,2929,,,manual
+capgemini,Capgemini,,capgemini america,5592,,,manual
+capgemini,Capgemini,,capgemini america,5939,,,manual
+capgemini,Capgemini,,capgemini america,6929,,,manual
+capgemini,Capgemini,,capgemini america,8929,,,manual
+capital_one,Capital One,capital one national association,,,,,manual
+capital_one,Capital One,capital one services,,,,,manual
+capital_one,Capital One,,capital one national association,0640,,,manual
+capital_one,Capital One,,capital one services,0389,,,manual
+capital_one,Capital One,,capital one services,0329,,,manual
+capital_one,Capital One,,capital one services,0338,,,manual
+capital_one,Capital One,,capital one services,0369,,,manual
 carta,"Carta (eShares, Inc.)",eshares,,,greenhouse,carta,manual
 carta,"Carta (eShares, Inc.)",,eshares inc d b a carta,9657,greenhouse,carta,manual
 carta,"Carta (eShares, Inc.)",,eshares inc dba carta,9657,greenhouse,carta,manual
+cgi,CGI,cgi technologies and solutions,,,,,manual
+cgi,CGI,,cgi technologies and solutions,6778,,,manual
+cgi,CGI,,cgi technologies and solutions,6776,,,manual
+cgi,CGI,,cgi technologies and solutions,6678,,,manual
+charles_schwab,Charles Schwab,charles schwab and,,,,,manual
+charles_schwab,Charles Schwab,,charles schwab and,7782,,,manual
+charles_schwab,Charles Schwab,,charles schwab and,7762,,,manual
+charles_schwab,Charles Schwab,,charles schwab and,1182,,,manual
+charles_schwab,Charles Schwab,,charles schwab and,7321,,,manual
+charter_communications,Charter Communications,charter communications,,,,,manual
+charter_communications,Charter Communications,,charter communications,6755,,,manual
+charter_communications,Charter Communications,,charter communications,8755,,,manual
+charter_communications,Charter Communications,,charter communications,9755,,,manual
 chime,"Chime Financial, Inc.",chime financial,,,greenhouse,chime,manual
 chime,"Chime Financial, Inc.",,chime financial,5388,greenhouse,chime,manual
+cisco,Cisco,cisco systems,,,,,manual
+cisco,Cisco,cisco systems capital,,,,,manual
+cisco,Cisco,,cisco systems,9951,,,manual
+cisco,Cisco,,cisco systems,5995,,,manual
+cisco,Cisco,,cisco systems,0621,,,manual
+cisco,Cisco,,cisco systems,6400,,,manual
+cisco,Cisco,,cisco systems,9915,,,manual
+cisco,Cisco,,cisco systems,9950,,,manual
+cisco,Cisco,,cisco systems capital,0621,,,manual
+citi,Citi (Citibank),citibank,,,,,manual
+citi,Citi (Citibank),,citibank,6470,,,manual
+citi,Citi (Citibank),,citibank,4470,,,manual
+citi,Citi (Citibank),,citibank,6471,,,manual
+citi,Citi (Citibank),,citibank,6474,,,manual
+cognizant,Cognizant,cognizant mobility,,,,,manual
+cognizant,Cognizant,cognizant technology solutions,,,,,manual
+cognizant,Cognizant,,cognizant mobility,1562,,,manual
+cognizant,Cognizant,,cognizant technology solutions,4155,,,manual
+cognizant,Cognizant,,cognizant technology solutions,1562,,,manual
+cognizant,Cognizant,,cognizant technology solutions,0117,,,manual
+cognizant,Cognizant,,cognizant technology solutions,2415,,,manual
+cognizant,Cognizant,,cognizant technology solutions,4115,,,manual
+cognizant,Cognizant,,cognizant technology solutions,4151,,,manual
+cognizant,Cognizant,,cognizant technology solutions,4156,,,manual
+cognizant,Cognizant,,cognizant technology solutions,4255,,,manual
+cognizant,Cognizant,,cognizant technology solutions,5155,,,manual
+cognizant,Cognizant,,cognizant technology solutions,6124,,,manual
+cognizant,Cognizant,,cognizant technology solutions,6333,,,manual
+comcast,Comcast,comcast cable commincations,,,,,manual
+comcast,Comcast,comcast cable communications,,,,,manual
+comcast,Comcast,,comcast cable communications,5755,,,manual
+comcast,Comcast,,comcast cable communications,5575,,,manual
+comcast,Comcast,,comcast cable communications,5757,,,manual
+comcast,Comcast,,comcast cable communications,8057,,,manual
+compunnel,Compunnel Software Group,compunnel software,,,,,manual
+compunnel,Compunnel Software Group,,compunnel software,7105,,,manual
+compunnel,Compunnel Software Group,,compunnel software,7015,,,manual
+compunnel,Compunnel Software Group,,compunnel software,6901,,,manual
+compunnel,Compunnel Software Group,,compunnel software,8105,,,manual
 coupa,"Coupa Software, Inc.",coupa software,,,lever,coupa,manual
 coupa,"Coupa Software, Inc.",,coupa software,9448,lever,coupa,manual
+cummins,Cummins,cummins,,,,,manual
+cummins,Cummins,,cummins,7090,,,manual
+cummins,Cummins,,cummins,2596,,,manual
+cummins,Cummins,,cummins,7092,,,manual
+cvs_health,CVS Health,cvs pharmacy,,,,,manual
+cvs_health,CVS Health,cvs rx services,,,,,manual
+cvs_health,CVS Health,cvs shared services resources,,,,,manual
+cvs_health,CVS Health,,cvs pharmacy,0626,,,manual
+cvs_health,CVS Health,,cvs pharmacy,1917,,,manual
+cvs_health,CVS Health,,cvs rx services,1917,,,manual
+databricks,Databricks,databricks,,,greenhouse,databricks,manual
+databricks,Databricks,,databricks,2184,greenhouse,databricks,manual
+deloitte,Deloitte,deloitte,,,,,manual
+deloitte,Deloitte,deloitte and touche,,,,,manual
+deloitte,Deloitte,deloitte consulting,,,,,manual
+deloitte,Deloitte,deloitte corporate finance,,,,,manual
+deloitte,Deloitte,deloitte financial advisory services,,,,,manual
+deloitte,Deloitte,deloitte services,,,,,manual
+deloitte,Deloitte,deloitte tax,,,,,manual
+deloitte,Deloitte,deloitte touche tohmatsu services,,,,,manual
+deloitte,Deloitte,deloitte transactions and business analytics,,,,,manual
+deloitte,Deloitte,,deloitte,3500,,,manual
+deloitte,Deloitte,,deloitte and touche,1517,,,manual
+deloitte,Deloitte,,deloitte and touche,7535,,,manual
+deloitte,Deloitte,,deloitte and touche,1242,,,manual
+deloitte,Deloitte,,deloitte and touche,9151,,,manual
+deloitte,Deloitte,,deloitte consulting,4513,,,manual
+deloitte,Deloitte,,deloitte consulting,4551,,,manual
+deloitte,Deloitte,,deloitte consulting,4512,,,manual
+deloitte,Deloitte,,deloitte consulting,4613,,,manual
+deloitte,Deloitte,,deloitte consulting,5231,,,manual
+deloitte,Deloitte,,deloitte consulting,5267,,,manual
+deloitte,Deloitte,,deloitte consulting,5413,,,manual
+deloitte,Deloitte,,deloitte corporate finance,7859,,,manual
+deloitte,Deloitte,,deloitte fin advisory svcs,0745,,,manual
+deloitte,Deloitte,,deloitte financial advisory services,0745,,,manual
+deloitte,Deloitte,,deloitte services,7118,,,manual
+deloitte,Deloitte,,deloitte tax,5772,,,manual
+deloitte,Deloitte,,deloitte tax,0817,,,manual
+deloitte,Deloitte,,deloitte tax,5773,,,manual
+deloitte,Deloitte,,deloitte tax,5722,,,manual
+deloitte,Deloitte,,deloitte touche tohmatsu services,6681,,,manual
+deloitte,Deloitte,,deloitte touche tohmatsu svcs,6680,,,manual
+deloitte,Deloitte,,deloitte touche tohmatsu svcs,6681,,,manual
+deloitte,Deloitte,,deloitte transactions and bus analyt,0290,,,manual
+deloitte,Deloitte,,deloitte transactions and business analytics,0290,,,manual
+doordash,DoorDash,doordash,,,,,manual
+doordash,DoorDash,,doordash,2392,,,manual
+doordash,DoorDash,,doordash,3292,,,manual
+ebay,eBay,ebay,,,,,manual
+ebay,eBay,,ebay,0924,,,manual
+ebay,eBay,,ebay,0927,,,manual
+ebay,eBay,,ebay,3924,,,manual
 elastic,"Elastic (Elasticsearch, Inc.)",elasticsearch,,,greenhouse,elastic,manual
 elastic,"Elastic (Elasticsearch, Inc.)",,elasticsearch,1163,greenhouse,elastic,manual
+elevance_health,Elevance Health,elevance health,,,,,manual
+elevance_health,Elevance Health,the elevance health companies,,,,,manual
+elevance_health,Elevance Health,,elevance health,5715,,,manual
+elevance_health,Elevance Health,,elevance health,5716,,,manual
 epicgames,"Epic Games, Inc.",epic games,,,greenhouse,epicgames,manual
 epicgames,"Epic Games, Inc.",,epic games,3991,greenhouse,epicgames,manual
+ey,EY (Ernst & Young),ernst and young u s,,,,,manual
+ey,EY (Ernst & Young),,ernst young,5596,,,manual
+ey,EY (Ernst & Young),,ernst young,5559,,,manual
+ey,EY (Ernst & Young),,ernst young,5593,,,manual
+ey,EY (Ernst & Young),,ernst young,5696,,,manual
+ey,EY (Ernst & Young),,ernst young,2899,,,manual
+ey,EY (Ernst & Young),,ernst young,6559,,,manual
+ey,EY (Ernst & Young),,ernst young,6595,,,manual
+ey,EY (Ernst & Young),,ernst young,6596,,,manual
+ey,EY (Ernst & Young),,ernst young u s,5596,,,manual
+fedex,FedEx,federal express,,,,,manual
+fedex,FedEx,,federal express,7007,,,manual
+fidelity,Fidelity Investments,fidelity brokerage services,,,,,manual
+fidelity,Fidelity Investments,fidelity brokerage services llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity digital asset services,,,,,manual
+fidelity,Fidelity Investments,fidelity digital asset services llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity distributors company llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity global brokerage group inc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity health insurance services llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity insurance agency inc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity investments institutional operations,,,,,manual
+fidelity,Fidelity Investments,fidelity investments institutional operations company d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity investments institutional operations company inc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity management and research,,,,,manual
+fidelity,Fidelity Investments,fidelity management and research company llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity private shares llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity service,,,,,manual
+fidelity,Fidelity Investments,fidelity service company inc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity technology,,,,,manual
+fidelity,Fidelity Investments,fidelity technology group llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,fidelity workplace investing,,,,,manual
+fidelity,Fidelity Investments,fidelity workplace investing llc d b a fidelity investments,,,,,manual
+fidelity,Fidelity Investments,,fidelity investments,0607,,,manual
+fidelity,Fidelity Investments,,fidelity investments,0667,,,manual
+fidelity,Fidelity Investments,,fidelity investments,2358,,,manual
+fidelity,Fidelity Investments,,fidelity investments,2439,,,manual
+fidelity,Fidelity Investments,,fidelity investments,3129,,,manual
+fidelity,Fidelity Investments,,fidelity investments,3437,,,manual
+fidelity,Fidelity Investments,,fidelity investments,3439,,,manual
+fidelity,Fidelity Investments,,fidelity investments,6064,,,manual
+fidelity,Fidelity Investments,,fidelity investments,6067,,,manual
+fidelity,Fidelity Investments,,fidelity investments,6087,,,manual
+fidelity,Fidelity Investments,,fidelity investments,6607,,,manual
+fidelity,Fidelity Investments,,fidelity investments,7786,,,manual
+fidelity,Fidelity Investments,,fidelity investments,7890,,,manual
+fidelity,Fidelity Investments,,fidelity service,2697,,,manual
+fis,FIS,fis management services,,,,,manual
+fis,FIS,,fis management services,4614,,,manual
+fis,FIS,,fis management services,4617,,,manual
+ford,Ford Motor Company,ford motor,,,,,manual
+ford,Ford Motor Company,,ford motor,9190,,,manual
+ford,Ford Motor Company,,ford motor,4919,,,manual
+ford,Ford Motor Company,,ford motor,6190,,,manual
+geico,GEICO,government employee insurance,,,,,manual
+geico,GEICO,government employees insurance,,,,,manual
+geico,GEICO,,government employees insurance company geico,5853,,,manual
+geico,GEICO,,govt employees insur co geico,5853,,,manual
+geico,GEICO,,govt employees insurance co geico,5853,,,manual
+general_motors,General Motors,general motors,,,,,manual
+general_motors,General Motors,,general motors,3222,,,manual
+general_motors,General Motors,,general motors,2222,,,manual
+general_motors,General Motors,,general motors,3220,,,manual
+general_motors,General Motors,,general motors,8322,,,manual
+goldman_sachs,Goldman Sachs,goldman sachs and,,,,,manual
+goldman_sachs,Goldman Sachs,goldman sachs bank,,,,,manual
+goldman_sachs,Goldman Sachs,goldman sachs services,,,,,manual
+goldman_sachs,Goldman Sachs,goldman sachs wealth services l p,,,,,manual
+goldman_sachs,Goldman Sachs,the goldman sachs trust,,,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs,8880,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs,8888,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs,0888,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs and,8880,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs bank,1598,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs renewable power,2894,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs services,7419,,,manual
+goldman_sachs,Goldman Sachs,,goldman sachs services,7149,,,manual
+google,Google,google,,,,,manual
+google,Google,,google,3581,,,manual
+google,Google,,google,9588,,,manual
+google,Google,,google,3851,,,manual
+google,Google,,google,9358,,,manual
+google,Google,,google,3584,,,manual
+google,Google,,google,3591,,,manual
+google,Google,,google,5228,,,manual
+google,Google,,google,5886,,,manual
+google,Google,,google,6581,,,manual
+google,Google,,google,9581,,,manual
+grandison_management,Grandison Management,grandison management,,,,,manual
+grandison_management,Grandison Management,,grandison management,5086,,,manual
+grandison_management,Grandison Management,,grandison management,4508,,,manual
+hcltech,HCLTech (HCL America),hcl america,,,,,manual
+hcltech,HCLTech (HCL America),,hcl america,5035,,,manual
+hcltech,HCLTech (HCL America),,hcl america,5032,,,manual
+hcltech,HCLTech (HCL America),,hcl america,5036,,,manual
+hcltech,HCLTech (HCL America),,hcl america,5050,,,manual
+hexaware,Hexaware Technologies,hexaware technologies,,,,,manual
+hexaware,Hexaware Technologies,,hexaware technologies,1374,,,manual
+hexaware,Hexaware Technologies,,hexaware technologies,1375,,,manual
+hexaware,Hexaware Technologies,,hexaware technologies,0374,,,manual
+hpe,Hewlett Packard Enterprise (HPE),hewlett packard enterprise,,,,,manual
+hpe,Hewlett Packard Enterprise (HPE),,hewlett packard enterprise,8624,,,manual
+hpe,Hewlett Packard Enterprise (HPE),,hewlett packard enterprise,8264,,,manual
+ibm,IBM,ibm,,,,,manual
+ibm,IBM,,ibm,1985,,,manual
+ibm,IBM,,ibm,2985,,,manual
+ibm,IBM,,ibm,1885,,,manual
+ibm,IBM,,ibm,1975,,,manual
+infinite_computer_solutions,Infinite Computer Solutions,infinite computer solutions,,,,,manual
+infinite_computer_solutions,Infinite Computer Solutions,,infinite computer solutions,6223,,,manual
+infinite_computer_solutions,Infinite Computer Solutions,,infinite computer solutions,6233,,,manual
+infinite_computer_solutions,Infinite Computer Solutions,,infinite computer solutions,0223,,,manual
+infosys,Infosys,infosys,,,,,manual
+infosys,Infosys,infosys nova,,,,,manual
+infosys,Infosys,,infosys,0235,,,manual
+infosys,Infosys,,infosys,6210,,,manual
+infosys,Infosys,,infosys,0223,,,manual
+infosys,Infosys,,infosys,0236,,,manual
+infosys,Infosys,,infosys,0238,,,manual
+infosys,Infosys,,infosys,0346,,,manual
+infosys,Infosys,,infosys,6023,,,manual
+infosys,Infosys,,infosys,6235,,,manual
+infosys,Infosys,,infosys,7378,,,manual
+infosys,Infosys,,infosys,9235,,,manual
 instacart,Instacart (Maplebear Inc.),maplebear,,,greenhouse,instacart,manual
 instacart,Instacart (Maplebear Inc.),,maplebear inc d b a instacart,3335,greenhouse,instacart,manual
+intel,Intel,intel,,,,,manual
+intel,Intel,,intel,2743,,,manual
+intel,Intel,,intel,7274,,,manual
+intel,Intel,,intel,0743,,,manual
+intel,Intel,,intel,2574,,,manual
+intel,Intel,,intel,2742,,,manual
+intel,Intel,,intel,5420,,,manual
+intel,Intel,,intel,5743,,,manual
+intuit,Intuit,intuit,,,,,manual
+intuit,Intuit,,intuit,4661,,,manual
+intuit,Intuit,,intuit,7661,,,manual
+jpmorgan_chase,JPMorgan Chase,jpmorgan chase and,,,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase,4428,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase,4426,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase,2442,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase,4482,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase,2655,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase and,0920,,,manual
+jpmorgan_chase,JPMorgan Chase,,jpmorgan chase and,4428,,,manual
+kforce,Kforce,kforce,,,,,manual
+kforce,Kforce,,kforce,4661,,,manual
+kforce,Kforce,,kforce,5661,,,manual
+linkedin,LinkedIn,linkedin,,,lever,linkedin,manual
+linkedin,LinkedIn,,linkedin,2023,lever,linkedin,manual
+lt_technology_services,L&T Technology Services,l and t technology services,,,,,manual
+lt_technology_services,L&T Technology Services,l and t technology services llcavee,,,,,manual
+lt_technology_services,L&T Technology Services,,l and t technology services,0196,,,manual
+lt_technology_services,L&T Technology Services,,l and t technology services,1501,,,manual
+lt_technology_services,L&T Technology Services,,l and t technology services,1591,,,manual
+lt_technology_services,L&T Technology Services,,l t technology services,1591,,,manual
+lt_technology_services,L&T Technology Services,,l t technology services,0223,,,manual
+lt_technology_services,L&T Technology Services,,l t technology services,8619,,,manual
+lt_technology_services,L&T Technology Services,,l t technology services,1594,,,manual
+lt_technology_services,L&T Technology Services,,l t technology services,1891,,,manual
+ltimindtree,LTIMindtree,ltimindtree,,,,,manual
+ltimindtree,LTIMindtree,,ltimindtree,4303,,,manual
 lucidmotors,"Lucid Motors (Lucid USA, Inc.)",lucid,,,greenhouse,lucidmotors,manual
 lucidmotors,"Lucid Motors (Lucid USA, Inc.)",,lucid,8465,greenhouse,lucidmotors,manual
+mayo_clinic,Mayo Clinic,mayo clinc,,,,,manual
+mayo_clinic,Mayo Clinic,mayo clinic,,,,,manual
+mayo_clinic,Mayo Clinic,,mayo clinic,1702,,,manual
+mayo_clinic,Mayo Clinic,,mayo clinic,4702,,,manual
+mckinsey,McKinsey & Company,mckinsey and company inc united states,,,,,manual
+mckinsey,McKinsey & Company,,mckinsey company inc united states,6161,,,manual
+mckinsey,McKinsey & Company,,mckinsey company inc united states,5188,,,manual
+meta,Meta,meta platforms,,,,,manual
+meta,Meta,,meta platforms,5019,,,manual
+meta,Meta,,meta platforms,4372,,,manual
+meta,Meta,,meta platforms,2019,,,manual
+meta,Meta,,meta platforms,5109,,,manual
+micron,Micron Technology,micron technology,,,,,manual
+micron,Micron Technology,,micron technology,8004,,,manual
+micron,Micron Technology,,micron technology,8044,,,manual
+microsoft,Microsoft,microsoft,,,,,manual
+microsoft,Microsoft,,microsoft,4442,,,manual
+microsoft,Microsoft,,microsoft,2808,,,manual
+microsoft,Microsoft,,microsoft,4424,,,manual
+microsoft,Microsoft,,microsoft,4412,,,manual
+microsoft,Microsoft,,microsoft,4422,,,manual
+microsoft,Microsoft,,microsoft,4443,,,manual
+microsoft,Microsoft,,microsoft,4445,,,manual
+morgan_stanley,Morgan Stanley,morgan stanley,,,,,manual
+morgan_stanley,Morgan Stanley,morgan stanley and,,,,,manual
+morgan_stanley,Morgan Stanley,morgan stanley services,,,,,manual
+morgan_stanley,Morgan Stanley,,morgan stanley,5998,,,manual
+morgan_stanley,Morgan Stanley,,morgan stanley,5988,,,manual
+morgan_stanley,Morgan Stanley,,morgan stanley services,6361,,,manual
+morgan_stanley,Morgan Stanley,,morgan stanley services,6061,,,manual
+mphasis,Mphasis,mphasis,,,,,manual
+mphasis,Mphasis,,mphasis,9720,,,manual
+mphasis,Mphasis,,mphasis,5913,,,manual
+mphasis,Mphasis,,mphasis,9972,,,manual
+nvidia,NVIDIA,nvidia,,,,,manual
+nvidia,NVIDIA,,nvidia,7549,,,manual
+optum,Optum,optum services,,,,,manual
+optum,Optum,,optum services,3454,,,manual
+optum,Optum,,optum services,2454,,,manual
+optum,Optum,,optum services,3424,,,manual
+optum,Optum,,optum services,3455,,,manual
+optum,Optum,,optum services,9394,,,manual
+oracle,Oracle,oracle america,,,,,manual
+oracle,Oracle,,oracle america,5249,,,manual
+oracle,Oracle,,oracle america,5429,,,manual
+oracle,Oracle,,oracle america,5149,,,manual
+oracle,Oracle,,oracle america,8180,,,manual
 palantir,Palantir Technologies Inc.,palantir technologies,,,lever,palantir,manual
 palantir,Palantir Technologies Inc.,,palantir technologies,1851,lever,palantir,manual
+palo_alto_networks,Palo Alto Networks,palo alto networks,,,,,manual
+palo_alto_networks,Palo Alto Networks,,palo alto networks,0195,,,manual
+paypal,PayPal,paypal,,,,,manual
+paypal,PayPal,,paypal,0487,,,manual
+pwc,PwC,pricewaterhousecoopers advisory services,,,,,manual
+pwc,PwC,,pricewaterhousecoopers advisory se,8214,,,manual
+pwc,PwC,,pricewaterhousecoopers advisory services,7957,,,manual
+qualcomm,Qualcomm,qualcomm atheros,,,,,manual
+qualcomm,Qualcomm,qualcomm technologies,,,,,manual
+qualcomm,Qualcomm,,qualcomm atheros,5570,,,manual
+qualcomm,Qualcomm,,qualcomm technologies,7787,,,manual
+qualcomm,Qualcomm,,qualcomm technologies,1577,,,manual
+qualcomm,Qualcomm,,qualcomm technologies,7536,,,manual
+qualcomm,Qualcomm,,qualcomm technologies,7757,,,manual
+randstad_digital,Randstad Digital,randstad digital,,,,,manual
+randstad_digital,Randstad Digital,,randstad technologies,5132,,,manual
+randstad_digital,Randstad Digital,,randstad technologies,1720,,,manual
 riotgames,"Riot Games, Inc.",riot games,,,greenhouse,riotgames,manual
 riotgames,"Riot Games, Inc.",,riot games,8564,greenhouse,riotgames,manual
+rivian,Rivian,rivian automotie,,,,,manual
+rivian,Rivian,rivian automotive,,,,,manual
+rivian,Rivian,,rivian automotive,6480,,,manual
+rivian,Rivian,,rivian automotive,6408,,,manual
+salesforce,Salesforce,salesforce,,,,,manual
+salesforce,Salesforce,,salesforce,0693,,,manual
+salesforce,Salesforce,,salesforce,0093,,,manual
+salesforce,Salesforce,,salesforce,0682,,,manual
+salesforce,Salesforce,,salesforce,0696,,,manual
+salesforce,Salesforce,,salesforce com,0693,,,manual
+salesforce,Salesforce,,salesforce com,0069,,,manual
+salesforce,Salesforce,,salesforce com,0673,,,manual
+salesforce,Salesforce,,salesforce com,0695,,,manual
+salesforce,Salesforce,,salesforce com,0696,,,manual
+salesforce,Salesforce,,salesforce com,2069,,,manual
+salesforce,Salesforce,,salesforce com,6093,,,manual
 scaleai,"Scale AI, Inc.",scale ai,,,greenhouse,scaleai,manual
 scaleai,"Scale AI, Inc.",,scale ai,6208,greenhouse,scaleai,manual
+servicenow,ServiceNow,servicenow,,,,,manual
+servicenow,ServiceNow,,servicenow,6195,,,manual
+skilltune_technologies,Skilltune Technologies,skilltune technologies,,,,,manual
+skilltune_technologies,Skilltune Technologies,,skilltune technologies,1289,,,manual
+snowflake,Snowflake,snowflake,,,,,manual
+snowflake,Snowflake,,snowflake,6374,,,manual
+stanford_university,Stanford University,leland stanford jr univ slac national accelerator lab,,,,,manual
+stanford_university,Stanford University,the leland stanford jr university,,,,,manual
+stanford_university,Stanford University,,the leland stanford jr university,6365,,,manual
+synechron,Synechron,synechron,,,,,manual
+synechron,Synechron,,synechron,7033,,,manual
+synechron,Synechron,,synechron,2520,,,manual
+t_mobile,T-Mobile,t mobile,,,,,manual
+t_mobile,T-Mobile,,t mobile,3600,,,manual
+tcs,Tata Consultancy Services (TCS),tata consultancy services,,,,,manual
+tcs,Tata Consultancy Services (TCS),tata consultancy serviceslimited,,,,,manual
+tcs,Tata Consultancy Services (TCS),tata consultancy servies,,,,,manual
+tcs,Tata Consultancy Services (TCS),,tata concultancy svcs,9806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy services,0806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy services,9803,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy services,9806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9086,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,2980,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,1908,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9809,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,3806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9803,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9805,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,2672,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,6806,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9406,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9608,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9802,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs,9980,,,manual
+tcs,Tata Consultancy Services (TCS),,tata consultancy svcs lte,9806,,,manual
+tech_mahindra,Tech Mahindra,tech mahindra,,,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra,2698,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,2696,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,2692,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,3696,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,5269,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,8334,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,8696,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,2686,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,2695,,,manual
+tech_mahindra,Tech Mahindra,,tech mahindra americas,2969,,,manual
+tesla,Tesla,tesla,,,,,manual
+tesla,Tesla,,tesla,7729,,,manual
+tesla,Tesla,,tesla,7149,,,manual
+tesla,Tesla,,tesla,7720,,,manual
+tiktok,TikTok,tiktok,,,,,manual
+tiktok,TikTok,,tiktok,2853,,,manual
+tt_commerce,TT Commerce & Global Services,tt commerce and global services,,,,,manual
+uber,Uber,uber technologies,,,,,manual
+uber,Uber,,uber technologies,7441,,,manual
+uber,Uber,,uber technologies,2438,,,manual
+university_of_michigan,University of Michigan,university of michigan,,,,,manual
+university_of_michigan,University of Michigan,,university of michigan,6309,,,manual
+university_of_michigan,University of Michigan,,university of michigan,0630,,,manual
+university_of_michigan,University of Michigan,,university of michigan,3408,,,manual
+university_of_michigan,University of Michigan,,university of michigan,9309,,,manual
 upstart,"Upstart Network, Inc.",upstart network,,,greenhouse,upstart,manual
 upstart,"Upstart Network, Inc.",,upstart network,0612,greenhouse,upstart,manual
+us_bank,U.S. Bank,u s bank national association,,,,,manual
+us_bank,U.S. Bank,,u s bank national association,1368,,,manual
+us_bank,U.S. Bank,,u s bank national association,1268,,,manual
+ust,UST (UST Global),ust global,,,,,manual
+ust,UST (UST Global),,ust global,9797,,,manual
+ust,UST (UST Global),,ust global,9979,,,manual
+virtusa,Virtusa,virtusa,,,,,manual
+virtusa,Virtusa,,virtusa,2883,,,manual
+visa,Visa,visa technology and operations,,,,,manual
+visa,Visa,,visa technology and operations,0018,,,manual
+visa,Visa,,visa technology and operations,0015,,,manual
+visa,Visa,,visa technology and operations,7673,,,manual
+walmart,Walmart,wal mart associates,,,,,manual
+walmart,Walmart,,wal mart associates,4409,,,manual
+walmart,Walmart,,wal mart associates,4722,,,manual
+walmart,Walmart,,wal mart associates,4404,,,manual
+walmart,Walmart,,wal mart associates,4440,,,manual
+walmart,Walmart,,wal mart associates,7224,,,manual
+walmart,Walmart,,wal mart associates,7500,,,manual
+walmart,Walmart,,wal mart associates,9409,,,manual
+walmart,Walmart,,wal mart associates,9440,,,manual
+washington_university_stl,Washington University in St. Louis,the washington university,,,,,manual
+washington_university_stl,Washington University in St. Louis,washington university,,,,,manual
+washington_university_stl,Washington University in St. Louis,washington university in st louis,,,,,manual
+washington_university_stl,Washington University in St. Louis,,washington university in st louis,3611,,,manual
+wells_fargo,Wells Fargo,wells fargo bank,,,,,manual
+wells_fargo,Wells Fargo,,wells fargo bank,7393,,,manual
+wells_fargo,Wells Fargo,,wells fargo bank,7939,,,manual
+wells_fargo,Wells Fargo,,wells fargo bank,7840,,,manual
+wipro,Wipro,wipro,,,,,manual
+wipro,Wipro,,wipro,4401,,,manual
+wipro,Wipro,,wipro,5401,,,manual
+wipro,Wipro,,wipro,4404,,,manual
+wipro,Wipro,,wipro,5440,,,manual
+wipro,Wipro,,wipro,9136,,,manual
+wipro,Wipro,,wipro,4407,,,manual

@@ -6,7 +6,7 @@ Two steps, run from the repo root:
   1. suggest: turn a candidate export (raw employer spellings with FEIN and case counts) into a review sheet.
      Spellings that share a FEIN are grouped and given one proposed employer_id. Nothing is trusted yet.
 
-       python -m batch.crosswalk suggest data/crosswalk_candidates.csv --out data/crosswalk_review.csv
+       python -m batch.crosswalk suggest data/crosswalk_candidates.csv --top 100 --out data/crosswalk_review.csv
 
   2. build: read the hand-checked mapping (ref/crosswalk_manual.csv) and write ref/employer_crosswalk.csv
      in the contract format. This is the file the Snowflake build and Cloud SQL load pick up.
@@ -43,6 +43,8 @@ CANDIDATE_COLUMNS = ["source", "raw_name", "fein", "n"]
 MATCH_METHODS = {"exact_norm", "manual", "fuzzy"}
 SOURCES = {"dol", "uscis"}
 ID_RE = re.compile(r"^[a-z0-9_]+$")
+COMMON_FIRST_WORD = 20   # first words that start this many DOL names need a second word to link
+PLACEHOLDER_FEIN = r"^(?:(\d)\1{8}|123456789)$"   # 000000000, 111111111, ..., 123456789
 
 
 class CrosswalkError(ValueError):
@@ -139,8 +141,15 @@ def summary(crosswalk, targets):
 
 
 # ---------------------------------------------------------------- suggest
-def suggest(candidates, targets):
-    """Group candidate spellings for review: same normalized name or same FEIN -> one group, one proposed id."""
+def suggest(candidates, targets, top_n=None, manual=None):
+    """Group candidate spellings for review, one proposed employer_id per group.
+
+    Spellings join a group when they normalize to the same name, share a DOL FEIN (placeholder FEINs ignored)
+    and the same link key, or are a USCIS name whose tax ID last 4 matches a DOL FEIN with the same link key.
+    The link key is the first word, or the first two words when the first word is common (see link_key).
+    `n` is a count per spelling; groups are ranked by the DOL total (group_n). top_n keeps the biggest groups.
+    Names already in crosswalk_manual.csv (`manual`) propose that employer_id and are flagged in_manual.
+    Grouping is a suggestion only: a human checks every group before it goes into crosswalk_manual.csv."""
     require(candidates, CANDIDATE_COLUMNS, "candidate file")
     c = candidates.copy()
     c["source"] = c["source"].str.strip().str.lower()
@@ -150,7 +159,16 @@ def suggest(candidates, targets):
     c["name_normalized"] = c["raw_name"].map(normalize)
     c = c[c["name_normalized"] != ""].reset_index(drop=True)
 
-    # Union-find over normalized names, linked by a shared full FEIN (DOL only; USCIS has the last 4 digits).
+    is_dol, is_uscis = c["source"] == "dol", c["source"] == "uscis"
+    # USCIS tax IDs are the last 4 digits and sometimes lose a leading zero ("612" -> "0612").
+    c.loc[is_uscis & c["fein"].str.len().between(1, 3), "fein"] = c["fein"].str.zfill(4)
+    # Link key: the first word, or the first two when the first word is common ("university", "american",
+    # "advanced"), so a coincidental FEIN / tax-ID match between two different "university ..." names can't merge them.
+    firsts = c.loc[is_dol, "name_normalized"].drop_duplicates().map(lambda n: significant_words(n)[:1])
+    common = {w[0] for w, k in firsts.map(tuple).value_counts().items() if w and k >= COMMON_FIRST_WORD}
+    c["link_key"] = c["name_normalized"].map(lambda n: link_key(n, common))
+
+    # Union-find over normalized names. Identical normalized names (DOL or USCIS) are one node already.
     parent = {}
 
     def find(x):
@@ -160,12 +178,25 @@ def suggest(candidates, targets):
             x = parent[x]
         return x
 
-    for norm in c["name_normalized"]:
-        find(norm)
-    for _, names in c[c["fein"].str.len() == 9].groupby("fein")["name_normalized"]:
+    def union(names):
         names = list(dict.fromkeys(names))
         for other in names[1:]:
             parent[find(other)] = find(names[0])
+
+    for norm in c["name_normalized"]:
+        find(norm)
+    # DOL: same full FEIN and same link key. The key keeps one state FEIN shared by many campuses
+    # ("university of maryland ..." vs "towson university") from merging unrelated names.
+    dol = c[is_dol & (c["fein"].str.len() == 9) & ~c["fein"].str.match(PLACEHOLDER_FEIN)]
+    for _, names in dol.groupby(["fein", "link_key"])["name_normalized"]:
+        union(names)
+    # USCIS -> DOL: tax ID last 4 equals a DOL FEIN's last 4, and the same link key.
+    dol_by_last4 = dict(zip(zip(dol["fein"].str[-4:], dol["link_key"]), dol["name_normalized"]))
+    us = c[is_uscis & (c["fein"].str.len() == 4)]
+    for fein, word, norm in zip(us["fein"], us["link_key"], us["name_normalized"]):
+        hit = dol_by_last4.get((fein, word))
+        if hit is not None:
+            union([hit, norm])
     c["group"] = c["name_normalized"].map(find)
 
     target_by_norm = {}
@@ -173,17 +204,43 @@ def suggest(candidates, targets):
         for _, t in targets[targets["employer_name"].fillna("") != ""].iterrows():
             target_by_norm[normalize(t["employer_name"])] = t["employer_id"]
 
-    rows = []
-    for root, g in c.groupby("group"):
-        top = g.sort_values(["n", "raw_name"], ascending=[False, True]).iloc[0]
-        hit = next((target_by_norm[x] for x in g["name_normalized"] if x in target_by_norm), None)
-        rows.append({"group": root, "proposed_employer_id": hit or make_id(top["raw_name"]),
-                     "proposed_canonical": top["raw_name"], "group_n": int(g["n"].sum()),
-                     "on_target_list": bool(hit)})
-    review = c.join(pd.DataFrame(rows).set_index("group"), on="group")
-    review = review.sort_values(["group_n", "group", "n"], ascending=[False, True, False])
-    return review[["proposed_employer_id", "proposed_canonical", "group_n", "on_target_list",
-                   "source", "raw_name", "name_normalized", "fein", "n"]].reset_index(drop=True)
+    manual_by_norm = {}
+    if manual is not None and len(manual):
+        manual_by_norm = dict(zip(manual["raw_name"].map(normalize), manual["employer_id"]))
+    c["target_id"] = c["name_normalized"].map({**target_by_norm, **manual_by_norm})   # manual wins
+    c["manual_id"] = c["name_normalized"].map(manual_by_norm)
+    by = c.groupby("group")
+    top = (c.sort_values(["group", "source", "n", "raw_name"], ascending=[True, True, False, True])   # 'dol' first
+            .drop_duplicates("group").set_index("group"))
+    groups = pd.DataFrame({
+        "group_n": c["n"].where(c["source"] == "dol", 0).groupby(c["group"]).sum(),
+        "group_n_uscis": c["n"].where(c["source"] == "uscis", 0).groupby(c["group"]).sum(),
+        "n_names": by["name_normalized"].nunique(),
+        "target_id": by["target_id"].first(),
+        "in_manual": by["manual_id"].count() > 0,
+        "proposed_canonical": top["raw_name"],
+    })
+    groups["on_target_list"] = groups["target_id"].notna()
+    groups["proposed_employer_id"] = groups["target_id"].fillna(groups["proposed_canonical"].map(make_id))
+    groups = groups.drop(columns="target_id").reset_index().sort_values(
+        ["group_n", "group_n_uscis", "group"], ascending=[False, False, True])
+    if top_n:
+        groups = groups.head(top_n)
+    groups["rank"] = range(1, len(groups) + 1)
+    review = c.merge(groups, on="group")
+    review = review.sort_values(["rank", "source", "n"], ascending=[True, True, False])
+    return review[["rank", "proposed_employer_id", "proposed_canonical", "group_n", "group_n_uscis", "n_names",
+                   "on_target_list", "in_manual", "source", "raw_name", "name_normalized", "fein", "n"]].reset_index(drop=True)
+
+
+def significant_words(norm):
+    return [w for w in norm.split() if w not in ("the", "and", "of")]
+
+
+def link_key(norm, common=frozenset()):
+    """'the university of michigan' -> 'university michigan' if 'university' is common; 'tata consultancy' -> 'tata'."""
+    words = significant_words(norm)
+    return " ".join(words[:2] if words and words[0] in common else words[:1])
 
 
 # ---------------------------------------------------------------- CLI
@@ -198,6 +255,8 @@ def main(argv=None):
     s.add_argument("candidates", type=Path, help=f"CSV with columns {CANDIDATE_COLUMNS}")
     s.add_argument("--targets", type=Path, default=TARGETS)
     s.add_argument("--out", type=Path, default=REPO / "data" / "crosswalk_review.csv")
+    s.add_argument("--manual", type=Path, default=MANUAL)
+    s.add_argument("--top", type=int, default=None, help="keep only the N biggest groups (by DOL count)")
     args = ap.parse_args(argv)
 
     targets = read_csv(args.targets)
@@ -207,7 +266,7 @@ def main(argv=None):
             crosswalk.to_csv(args.out, index=False)
             print(f"wrote {args.out}\n{summary(crosswalk, targets)}")
         else:
-            review = suggest(read_csv(args.candidates), targets)
+            review = suggest(read_csv(args.candidates), targets, args.top, read_csv(args.manual) if args.manual.exists() else None)
             args.out.parent.mkdir(parents=True, exist_ok=True)
             review.to_csv(args.out, index=False)
             print(f"wrote {args.out}: {len(review)} spellings in {review['proposed_employer_id'].nunique()} groups")
