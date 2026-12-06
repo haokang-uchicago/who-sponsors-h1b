@@ -11,6 +11,8 @@ python -m ingestion.batch.download --source uscis_hub
 python -m ingestion.batch.download --source oflc_wage
 python -m ingestion.batch.to_bronze --all                       # xlsx/csv -> parquet, all string columns
 ```
+dol.gov and uscis.gov return 403 to scripts: download those files in a browser and use `python -m ingestion.batch.upload_local <file>` instead.
+
 URLs in `ingestion/batch/sources.py` follow the publishers' usual patterns but do move. If one 404s, copy the real link
 from the publisher page and pass `--url`. The OFLC URL in particular needs checking.
 
