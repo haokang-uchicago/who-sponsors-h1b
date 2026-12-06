@@ -15,7 +15,7 @@ _OFLC = "https://flag.dol.gov/sites/default/files/wage-data/ALC_Export_{year}.zi
 MVP_LCA = [(2024, 1), (2024, 2), (2024, 3), (2024, 4),
            (2025, 1), (2025, 2), (2025, 3), (2025, 4),
            (2026, 1), (2026, 2), (2026, 3)]
-MVP_USCIS = [2024, 2025, 2026]
+MVP_USCIS = [2021, 2022, 2023]  # latest years the USCIS page publishes (checked 2026-12-06); FY2024+ not listed
 
 
 def catalog():
