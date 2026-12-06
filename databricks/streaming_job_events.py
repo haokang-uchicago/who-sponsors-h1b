@@ -97,7 +97,10 @@ def handle_batch(batch_df, batch_id):
     new_state = next_state(events, read_state()).cache()
     new_state.write.mode("overwrite").parquet(STATE + "_tmp")
     spark.read.schema(JOB_STATE_SCHEMA).parquet(STATE + "_tmp").write.mode("overwrite").parquet(STATE)
+    # Contract section 2: polled_at and updated_at are timestamps (kept as ISO strings inside the pandas step).
     (events.withColumn("event_date", F.to_date("polled_at"))
+           .withColumn("polled_at", F.to_timestamp("polled_at"))
+           .withColumn("updated_at", F.to_timestamp("updated_at"))
            .write.mode("append").partitionBy("event_date").parquet(EVENTS_OUT))
     events.unpersist(); new_state.unpersist()
 
