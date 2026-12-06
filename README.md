@@ -30,7 +30,7 @@ Greenhouse / Lever APIs ──(every 15 min)────┘                     
 | `docs/` | plan, data contracts, final report | everyone |
 | `proposal/` | the approved proposal | — |
 
-See [docs/PLAN.md](docs/PLAN.md) for the one-week plan and [docs/data_contracts.md](docs/data_contracts.md) for the interfaces between stages.
+See [docs/PLAN.md](docs/PLAN.md) for the one-week plan, [docs/data_contracts.md](docs/data_contracts.md) for the interfaces between stages, and [docs/DECISIONS.md](docs/DECISIONS.md) for team decisions and why we made them.
 
 ## Setup
 
@@ -43,5 +43,5 @@ cp .env.example .env   # fill in credentials — never commit .env
 ## Working rules
 
 - Never commit data or credentials. Data lives in GCS; secrets in `.env`.
-- Branch per task: `<name>/<short-topic>` (e.g. `xinyao/greenhouse-poller`). Open a PR into `main`; one teammate reviews.
+- One personal branch per person (`xinyao`, `tingting`, `junyisun`, `hao`). Push only to your own branch; open a PR into `main` at least once a day. Full workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Changing a contract in `docs/data_contracts.md`? Say so in the group chat first.

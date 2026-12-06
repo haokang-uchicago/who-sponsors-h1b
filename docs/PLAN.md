@@ -98,7 +98,7 @@
 
 ## 4. Working agreements
 - **Daily stand-up**, 15 min (suggested 10 pm, online): done yesterday / doing today / blocked on.
-- **Branches**: `<name>/<topic>`, e.g. `tingting/crosswalk`. PR into `main` with at least one reviewer (Hao as fallback).
+- **Branches**: one personal branch per person (`xinyao`, `tingting`, `junyisun`, `hao`); PR into `main` at least once a day before stand-up; Hao reviews and merges. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 - **No data or secrets in git**: data lives in GCS, secrets in `.env` (template: `.env.example`).
 - **Announce contract changes**: before changing anything in `data_contracts.md`, post in the group chat, then update the file in the same PR.
 - **Stuck for more than 2 hours? Ask.**
