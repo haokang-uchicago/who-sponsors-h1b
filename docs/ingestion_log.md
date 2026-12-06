@@ -29,11 +29,15 @@ Counts are from the scripts' own output. Update this file as steps complete.
 | `bronze/uscis_hub/fy=2022/` | 59,983 | 11 |
 | `bronze/uscis_hub/fy=2023/` | 33,332 | 11 |
 | `bronze/oflc_wage/fy=2026/` | 449,440 | 9 |
+| `bronze/dol_lca/fy=2026/q=3/` | 230,263 | 98 |
 
 **Job board polling:** the poller and event logic were tested live on 6 Greenhouse boards (2 polls each). First poll produced OPENED for every posting; the second produced no spurious events. Not yet scheduled.
 
+**Coverage check and polling list**
+- Ran on LCA FY2026 Q3, top 300 sponsors: 9 of the top 100 (31 of the top 300) have a findable Greenhouse/Lever board; the 9 cover about 3.6% of the top 100's LCA filings (2,310 of 63,789).
+- `ref/target_employers.csv` (also uploaded to `gs://who-sponsors-raw/ref/`): 55 employers = coverage-check hits plus hand-picked boards. 7 wrong-company slug matches were removed (`ref/excluded_boards.csv`).
+
 ## Not done yet
-- LCA: only FY2026 Q3 is landed; FY2024 Q1 - FY2026 Q2 still to download; LCA bronze conversion pending.
-- Coverage check on the LCA file, and the real `ref/target_employers.csv` (the committed one is provisional).
+- LCA: only FY2026 Q3 is landed and converted; FY2024 Q1 - FY2026 Q2 still to download and convert.
 - Poller scheduling (every 15 min), Databricks streaming job run, Snowflake and Cloud SQL writes.
 - USCIS FY2024+ is not published on the Data Hub page; see `docs/DECISIONS.md`.
