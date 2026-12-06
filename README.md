@@ -2,7 +2,7 @@
 
 Live H-1B sponsorship intelligence for international job seekers. Final project, Data Engineering, University of Chicago.
 
-**Team:** Hao Kang · Xinyao Huang · Junyisun Cai · Tingting Wang
+**Team:** Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang
 
 > "Which open roles, right now, are at employers that have actually sponsored H-1B for this kind of job, at what wage level, and with what approval record?"
 
@@ -21,12 +21,12 @@ Greenhouse / Lever APIs ──(every 15 min)────┘                     
 
 | Path | What | Owner |
 |---|---|---|
-| `ingestion/` | downloaders, job-board poller, coverage check | Hao |
-| `databricks/` | PySpark batch + Structured Streaming notebooks | Hao (streaming) / Xinyao (batch) |
-| `sql/cloudsql/` | MySQL DDL + loaders | Xinyao |
+| `ingestion/` | downloaders, job-board poller, coverage check | Xinyao |
+| `databricks/` | PySpark batch + Structured Streaming notebooks | Xinyao (streaming) / Tingting (batch) |
+| `sql/cloudsql/` | MySQL DDL + loaders | Tingting |
 | `snowflake/` | DDL, loads, star schema, DQ checks | Junyisun |
-| `app/` | Streamlit app | Tingting |
-| `mcp_server/` | MCP server for Claude | Tingting |
+| `app/` | Streamlit app | Hao |
+| `mcp_server/` | MCP server for Claude | Hao |
 | `docs/` | plan, data contracts, final report | everyone |
 | `proposal/` | the approved proposal | — |
 
@@ -43,5 +43,5 @@ cp .env.example .env   # fill in credentials — never commit .env
 ## Working rules
 
 - Never commit data or credentials. Data lives in GCS; secrets in `.env`.
-- Branch per task: `<name>/<short-topic>` (e.g. `hao/greenhouse-poller`). Open a PR into `main`; one teammate reviews.
+- Branch per task: `<name>/<short-topic>` (e.g. `xinyao/greenhouse-poller`). Open a PR into `main`; one teammate reviews.
 - Changing a contract in `docs/data_contracts.md`? Say so in the group chat first.

@@ -10,12 +10,12 @@
 
 | Member | GitHub | Stage | Responsibilities | Deliverables |
 |---|---|---|---|---|
-| **Hao Kang** | `haokang-uchicago` | 1. Ingestion & streaming + coordination | GCP project and GCS bucket; download DOL / USCIS / OFLC files and convert to parquet in GCS; run `check_coverage.py` to pick the employers we poll; Greenhouse/Lever poller every 15 minutes; Spark Structured Streaming that emits OPENED / CLOSED / CHANGED events; repo admin, PR merges, daily stand-up | `ingestion/`, `databricks/streaming_*`, `ref/target_employers.csv` |
-| **Xinyao Huang** | `xh8866-art` | 2. Operational store & batch processing | Cloud SQL (MySQL) schema; Databricks PySpark batch cleaning of LCA / USCIS / wage data (annualized wages, wage level, SOC, location normalization); **employer name crosswalk** (the hardest part of the project); load into Cloud SQL | `databricks/batch_*`, `sql/cloudsql/`, `ref/employer_crosswalk.csv` |
+| **Xinyao Huang** | `xh8866-art` | 1. Ingestion & streaming | GCP project and GCS bucket; download DOL / USCIS / OFLC files and convert to parquet in GCS; run `check_coverage.py` to pick the employers we poll; Greenhouse/Lever poller every 15 minutes; Spark Structured Streaming that emits OPENED / CLOSED / CHANGED events; README runbook | `ingestion/`, `databricks/streaming_*`, `ref/target_employers.csv` |
+| **Tingting Wang** | `TeresaWww` | 2. Operational store & batch processing | Cloud SQL (MySQL) schema; Databricks PySpark batch cleaning of LCA / USCIS / wage data (annualized wages, wage level, SOC, location normalization); **employer name crosswalk** (the hardest part of the project); load into Cloud SQL | `databricks/batch_*`, `sql/cloudsql/`, `ref/employer_crosswalk.csv` |
 | **Junyisun Cai** | `Joey-Suncai` | 3. Warehouse & data quality | Snowflake database, STAGING → MART star schema (3 facts + 5 dimensions); loads from GCS/Databricks; data quality checks (nulls, duplicates, row counts, reconciliation with DOL Selected Statistics); three serving views | `snowflake/`, `MART.V_*` views, DQ report |
-| **Tingting Wang** | `TeresaWww` | 4. Analytics & serving | Streamlit app (employer profile, open roles with sponsorship history, wage level / lottery weight); MCP server (3–4 tools for Claude); insight charts; **lead editor of the final slides and report** | `app/`, `mcp_server/`, slides, report |
+| **Hao Kang** | `haokang-uchicago` | 4. Analytics & serving + coordination | Streamlit app (employer profile, open roles with sponsorship history, wage level / lottery weight); MCP server (3–4 tools for Claude); insight charts; **lead editor of the final slides and report**; repo admin, PR merges, daily stand-up | `app/`, `mcp_server/`, slides, report |
 
-> Coordination does not mean extra workload: ingestion gets lighter after Day 3, and Hao then helps whichever stage is furthest behind.
+> Ingestion gets lighter after Day 3; Xinyao then helps whichever stage is furthest behind.
 
 ### Why this split
 - Stages hand off only through the **table schemas and file paths** in [`data_contracts.md`](data_contracts.md). Downstream does not wait for upstream: **Days 1–3 are built against sample/mock data**, and Day 4 switches to real data.
@@ -43,49 +43,49 @@
 | Who | Task |
 |---|---|
 | All | 30-min kickoff: walk through this plan and `data_contracts.md`, fix disagreements on the spot; accept the GitHub invite; clone the repo, install `requirements.txt` |
-| Hao | Create GCP project + bucket, grant access to all three; start downloading DOL LCA FY2024–26 (large files, start early) |
-| Xinyao | Spin up the Cloud SQL instance; confirm Databricks can read from GCS |
+| Xinyao | Create GCP project + bucket, grant access to all three; start downloading DOL LCA FY2024–26 (large files, start early) |
+| Tingting | Spin up the Cloud SQL instance; confirm Databricks can read from GCS |
 | Junyisun | Set up Snowflake account/warehouse, create `WHO_SPONSORS` with `STAGING` / `MART` schemas; share connection info privately (never in git) |
-| Tingting | Streamlit skeleton (3 empty pages) with mock-data layouts; draft the 3 core questions the demo will answer |
+| Hao | Streamlit skeleton (3 empty pages) with mock-data layouts; draft the 3 core questions the demo will answer |
 
 ### Day 2 (Sun 12/6) Raw data landed — 🎯 M1: all raw data in GCS
 | Who | Task |
 |---|---|
-| Hao | All three historical sources in GCS `raw/`, converted to parquet in `bronze/`; run `check_coverage.py` and produce `ref/target_employers.csv` |
-| Xinyao | Cloud SQL DDL; start cleaning logic on a sample from bronze; **start the employer crosswalk** |
-| Junyisun | Star schema DDL (all tables + shells of the 3 views); load a small sample so Tingting can connect |
-| Tingting | Connect the app to the sample views; MCP server skeleton with one working hello-world tool |
+| Xinyao | All three historical sources in GCS `raw/`, converted to parquet in `bronze/`; run `check_coverage.py` and produce `ref/target_employers.csv` |
+| Tingting | Cloud SQL DDL; start cleaning logic on a sample from bronze; **start the employer crosswalk** |
+| Junyisun | Star schema DDL (all tables + shells of the 3 views); load a small sample so Hao can connect |
+| Hao | Connect the app to the sample views; MCP server skeleton with one working hello-world tool |
 
 ### Day 3 (Mon 12/7) Each stage runs
 | Who | Task |
 |---|---|
-| Hao | Poller writing to `raw/jobs/` every 15 min (Cloud Scheduler / Databricks Job / VM cron, pick one); start the Structured Streaming event logic |
-| Xinyao | Full batch cleaning for FY2024–26; crosswalk v1 with the top 100 checked by hand |
+| Xinyao | Poller writing to `raw/jobs/` every 15 min (Cloud Scheduler / Databricks Job / VM cron, pick one); start the Structured Streaming event logic |
+| Tingting | Full batch cleaning for FY2024–26; crosswalk v1 with the top 100 checked by hand |
 | Junyisun | Load STAGING from GCS/Databricks; write DQ checks (row counts, nulls, PK duplicates, year distribution) |
-| Tingting | Query logic for all three pages against the view schemas; 3 MCP tools wired to sample views |
+| Hao | Query logic for all three pages against the view schemas; 3 MCP tools wired to sample views |
 
 ### Day 4 (Tue 12/8) Switch to real data — 🎯 M2: each stage runs on real data
 | Who | Task |
 |---|---|
-| Hao | Streaming produces `job_posting_event`, written to Snowflake and Cloud SQL `job_posting` |
-| Xinyao | Cleaned data + crosswalk loaded into Cloud SQL; hand cleaned parquet in GCS to Junyisun |
+| Xinyao | Streaming produces `job_posting_event`, written to Snowflake and Cloud SQL `job_posting` |
+| Tingting | Cleaned data + crosswalk loaded into Cloud SQL; hand cleaned parquet in GCS to Junyisun |
 | Junyisun | Full MART load; three serving views return real numbers; reconcile against DOL Selected Statistics |
-| Tingting | Switch to real views; flag any data issue to the owning stage immediately |
+| Hao | Switch to real views; flag any data issue to the owning stage immediately |
 
 ### Day 5 (Wed 12/9) Integration day — 🎯 M3: full demo runs
 | Who | Task |
 |---|---|
 | All | Afternoon integration session: pick 3 employers (e.g. Stripe, Databricks, a large consulting firm) and trace them from raw to app; numbers must match at every step |
-| Hao | README runbook (how to run everything); tidy Databricks job scheduling |
-| Xinyao / Junyisun | Fix matching and data quality issues found during integration |
-| Tingting | Test the MCP server in Claude Desktop; start the slide deck skeleton |
+| Xinyao | README runbook (how to run everything); tidy Databricks job scheduling |
+| Tingting / Junyisun | Fix matching and data quality issues found during integration |
+| Hao | Test the MCP server in Claude Desktop; start the slide deck skeleton |
 
 ### Day 6 (Thu 12/10) Analysis & documentation
 | Who | Task |
 |---|---|
 | Everyone | 2–3 slides on your own stage (what you built, what was hard, how you solved it, data volume) and the matching report section |
 | Junyisun | One-page DQ summary (reconciliation table + issues found) |
-| Tingting | 3 key insight charts (e.g. wage-level mix of top sponsors, share of open roles with sponsorship history, city comparison); assemble the report |
+| Hao | 3 key insight charts (e.g. wage-level mix of top sponsors, share of open roles with sponsorship history, city comparison); assemble the report |
 | Hao | Code review, repo cleanup, confirm no secrets were ever committed |
 
 ### Day 7 (Fri 12/11) Rehearsal & submission
@@ -98,7 +98,7 @@
 
 ## 4. Working agreements
 - **Daily stand-up**, 15 min (suggested 10 pm, online): done yesterday / doing today / blocked on.
-- **Branches**: `<name>/<topic>`, e.g. `xinyao/crosswalk`. PR into `main` with at least one reviewer (Hao as fallback).
+- **Branches**: `<name>/<topic>`, e.g. `tingting/crosswalk`. PR into `main` with at least one reviewer (Hao as fallback).
 - **No data or secrets in git**: data lives in GCS, secrets in `.env` (template: `.env.example`).
 - **Announce contract changes**: before changing anything in `data_contracts.md`, post in the group chat, then update the file in the same PR.
 - **Stuck for more than 2 hours? Ask.**
@@ -106,9 +106,9 @@
 ## 5. Risks & mitigations
 | Risk | Mitigation |
 |---|---|
-| LCA Excel files are huge and slow to read | Hao reads them once, converts to parquet in GCS; everyone else reads parquet |
+| LCA Excel files are huge and slow to read | Xinyao reads them once, converts to parquet in GCS; everyone else reads parquet |
 | Employer matching is inaccurate | MVP guarantees only the top 100 are hand-verified; the rest are tagged with `match_method` and disclosed |
 | Many large sponsors don't use Greenhouse/Lever | Run the coverage check on Day 2 and report the real coverage as a finding, not a defect |
 | Cloud credits / permission issues | Get every account working on Day 1; keep a small local sample per service so the demo can run offline |
 | Databricks free tier can't run long streaming jobs | `trigger(availableNow=True)` + scheduled job, one micro-batch every 15 min, still Structured Streaming |
-| Someone becomes unavailable | Each stage has a backup: Hao ↔ Xinyao (Spark), Junyisun ↔ Tingting (SQL / serving) |
+| Someone becomes unavailable | Each stage has a backup: Xinyao ↔ Tingting (Spark), Junyisun ↔ Hao (SQL / serving) |
