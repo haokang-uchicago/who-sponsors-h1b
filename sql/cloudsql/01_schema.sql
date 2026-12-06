@@ -50,13 +50,13 @@ CREATE TABLE IF NOT EXISTS employer_alias (
   employer_id      VARCHAR(255) NOT NULL,
   example_raw_name VARCHAR(255) NULL,             -- most frequent raw spelling with this normalized form
   tax_id_last4     CHAR(4)      NULL,             -- USCIS only
-  match_method     VARCHAR(16)  NOT NULL,         -- exact_norm / manual / fuzzy (crosswalk) or self
+  match_method     VARCHAR(16)  NOT NULL,         -- crosswalk: exact_norm / manual / fuzzy; else target_list / self
   loaded_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (source_system, name_normalized),
   KEY idx_alias_employer (employer_id),
   CONSTRAINT fk_alias_employer FOREIGN KEY (employer_id) REFERENCES employer (employer_id) ON UPDATE CASCADE,
   CONSTRAINT chk_alias_source CHECK (source_system IN ('dol', 'uscis')),
-  CONSTRAINT chk_alias_method CHECK (match_method IN ('exact_norm', 'manual', 'fuzzy', 'self')),
+  CONSTRAINT chk_alias_method CHECK (match_method IN ('exact_norm', 'manual', 'fuzzy', 'target_list', 'self')),
   CONSTRAINT chk_alias_tax_id CHECK (tax_id_last4 IS NULL OR REGEXP_LIKE(tax_id_last4, '^[0-9]{4}$'))
 ) ENGINE = InnoDB;
 
