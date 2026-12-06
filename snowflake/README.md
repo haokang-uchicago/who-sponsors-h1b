@@ -46,6 +46,8 @@ python snowflake/warehouse.py dq                # checks only; exit code 1 if an
 Step by step: `staging-ddl`, `load <load_staging args>`, `build`, `dq`. Loading the same file twice replaces it (rows are keyed by `_SOURCE_FILE`).
 Useful load flags: `--only dol_lca job_events` (some sources only), `--truncate` (empty those tables first),
 `--files <paths> --source dol_lca` (local files; fiscal year and quarter are read from names like `FY2026_Q3`).
+Posting events load incrementally (only part files not yet in `LOAD_AUDIT`), so refreshing the app's data is
+`python snowflake/warehouse.py all --bronze --only job_events`, about a minute.
 Switching a source from local files to bronze? Add `--truncate`, because the two loads use different `_SOURCE_FILE` names:
 `python snowflake/warehouse.py all --bronze --only dol_lca uscis_hub oflc_wage --truncate`.
 

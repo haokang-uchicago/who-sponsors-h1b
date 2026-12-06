@@ -8,6 +8,9 @@
   --only dol_lca job_events   limit --bronze to some sources (dol_lca, uscis_hub, oflc_wage, job_events)
   --truncate                  empty the loaded sources' STAGING tables first (e.g. switching from local files to bronze)
 
+Posting events are incremental: --bronze loads only part files not yet in LOAD_AUDIT, so a scheduled
+`warehouse.py all --bronze --only job_events` stays fast as the stream grows.
+
 --bronze, --files and --sample also reload the ref/ CSVs. Storage follows ingestion.common.Store:
 gs://$GCS_BUCKET, or a local folder with the same layout when STORAGE_ROOT is set.
 
@@ -242,6 +245,13 @@ def load_bronze(conn, store, only=None):
         if not keys:
             print(f"  {source:<17} nothing under {prefix}")
             continue
+        if source == "job_events":
+            # The streaming job only ever adds new part files, so load just the ones we haven't seen.
+            done = {r[0] for r in conn.cursor().execute(
+                f"SELECT DISTINCT SOURCE_FILE FROM {DB}.{SCHEMA}.LOAD_AUDIT WHERE SOURCE = 'job_events'")}
+            new = [k for k in keys if k not in done]
+            print(f"  {source:<17} {len(keys) - len(new)} files already loaded, {len(new)} new")
+            keys = new
         for key in keys:
             fy, q = parse_fy_q(key)
             load_frame(conn, read_frame(store.get_bytes(key), key), source, key, fy, q)

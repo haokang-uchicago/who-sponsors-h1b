@@ -1,9 +1,9 @@
 # Data quality summary (Stage 3: warehouse)
 
-**Owner:** Junyisun Cai. **Run:** 2026-12-05, `python snowflake/warehouse.py dq`. Result: **104 checks pass, 4 warn, 0 fail.**
+**Owner:** Junyisun Cai. **Run:** 2026-12-06, `python snowflake/warehouse.py dq`. Result: **116 checks pass, 4 warn, 0 fail.**
 Live results: `SELECT * FROM WHO_SPONSORS.MART.V_DQ_CHECKS_LATEST` and `MART.V_DQ_RECONCILIATION`. Check definitions: [snowflake/README.md](../snowflake/README.md).
 
-**Data in this run:** all from GCS bronze: DOL LCA FY2025 Q1 – FY2026 Q4 (8 quarterly files, 1,150,411 rows), USCIS Employer Data Hub FY2021–2023, OFLC wages 2025-26. Job postings: one poll of the 55 target boards (12,628 postings, all `OPENED`), until the streaming job writes `silver/job_posting_event/` in GCS.
+**Data in this run:** all from GCS bronze: DOL LCA FY2025 Q1 – FY2026 Q4 (8 quarterly files, 1,150,411 rows), USCIS Employer Data Hub FY2021–2023, OFLC wages 2025-26. Job postings: the live Structured Streaming output in `silver/job_posting_event/` (12,634 events from the 55 target boards: 12,629 OPENED, 3 CHANGED, 2 CLOSED; loaded incrementally, new part files only).
 
 ## 1. Reconciliation with DOL's published Selected Statistics
 
@@ -32,7 +32,7 @@ Positions certified also match DOL exactly for every quarter except FY2025 Q1 (1
 | file → STAGING | rows in each file = rows landed (`LOAD_AUDIT`), all 15 files | all equal |
 | STAGING → FACT_LCA | 1,150,411 rows → 1,137,178 cases = distinct `CASE_NUMBER` | equal; 13,233 repeats removed |
 | STAGING → FACT_USCIS_OUTCOME | initial approvals 317,890 = 317,890 | equal |
-| events → FACT_JOB_POSTING_EVENT | 12,628 = 12,628; every event has an employer | equal |
+| events → FACT_JOB_POSTING_EVENT | 12,634 = 12,634 across 13 part files; every event has an employer; the 2 CLOSED postings drop out of the open-roles view | equal |
 | keys | no duplicate PK / natural key in any fact, dimension, bridge or view; no orphan foreign keys | pass |
 
 ## 3. Issues found and how they were handled
@@ -53,4 +53,4 @@ Positions certified also match DOL exactly for every quarter except FY2025 Q1 (1
 
 ## 4. Coverage of the live signal
 
-Of 12,628 open postings, 10,304 (82%) are at employers with certified H-1B LCAs in FY2025–26, and 4,154 have a `STRONG` signal (10+ certified H-1B LCAs for the same SOC). 232 posting texts say they will not sponsor. Coverage of big sponsors is limited because most of them do not use Greenhouse or Lever (see ingestion/README.md).
+Of 12,627 open postings, 10,302 (82%) are at employers with certified H-1B LCAs in FY2025–26, and 4,154 have a `STRONG` signal (10+ certified H-1B LCAs for the same SOC). 232 posting texts say they will not sponsor. Coverage of big sponsors is limited because most of them do not use Greenhouse or Lever (see ingestion/README.md).
