@@ -1,0 +1,9 @@
+event_id,source,slug,job_id,event_type,title,location_raw,salary_min,salary_max,mentions_no_sponsorship,updated_at,polled_at
+f1caf59211e5bc0e1c8045cb196a79da64be0877,greenhouse,stripe,7001,OPENED,"Software Engineer, Payments","San Francisco, CA",,,False,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
+583929af95491cb3763a89d383ab127071c4fca6,greenhouse,stripe,7002,OPENED,"Data Scientist, Risk","New York, NY",,,False,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
+91fb307149c3f23134a4c8ae3103080ebd0052fe,greenhouse,stripe,7003,OPENED,Account Executive,"Chicago, IL",,,False,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
+d4521164b945e830aac1abe1ba2de348c27937ef,greenhouse,stripe,7002,CHANGED,"Senior Data Scientist, Risk","New York, NY",,,False,2026-12-07T14:15:00Z,2026-12-07T14:15:00Z
+464bb74032ad5d3898c9c8ed8009f8e86bd3e9d1,greenhouse,stripe,7003,CLOSED,Account Executive,"Chicago, IL",,,False,2026-12-07T14:15:00Z,2026-12-07T14:15:00Z
+ccd0fefc1d3b294e1fa1508b6dcbd4f74a74bf61,greenhouse,databricks,8001,OPENED,Staff Software Engineer - Spark,"Mountain View, CA",,,False,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
+96551df6158ae6158d7fd2a96b95ab46e4cbb827,greenhouse,databricks,8002,OPENED,Solutions Architect,Remote - US,,,True,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
+1492e60c00978c89605341b9c38ad4567290fde1,lever,linkedin,9001,OPENED,Senior Data Engineer,"Sunnyvale, CA",150000,210000,False,2026-12-07T14:00:00Z,2026-12-07T14:00:00Z
