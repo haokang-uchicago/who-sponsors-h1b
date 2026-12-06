@@ -56,7 +56,19 @@ The first poll of a board marks every posting OPENED (baseline). First full run:
 Snowflake reads `silver/job_posting_event/event_date=*/part-*.parquet`. Still open for other stages: upsert Cloud SQL `job_posting`
 from `silver/job_posting_state/`.
 
-## 5. Shutting down
+## 5. Mirror open postings into Cloud SQL
+`ingestion/cloudsql/upsert_job_postings.py` makes Cloud SQL `job_posting` equal to `silver/job_posting_state/` (upsert, then delete
+postings that are no longer open, in one transaction; it refuses to run on an empty state and fails if the final row counts differ).
+```bash
+python -m ingestion.cloudsql.upsert_job_postings --dry-run        # works without Cloud SQL
+python -m ingestion.cloudsql.upsert_job_postings --create-table   # only if the DDL (issue #6) has not created job_posting yet
+python -m ingestion.cloudsql.upsert_job_postings                  # normal run; schedule it every 15 min after the streaming job
+```
+Needs `CLOUDSQL_*` in `.env` and a network path to the instance. If the DDL from #6 differs from the columns in this script
+(`employer_id, source, slug, job_id, title, location_raw, salary_min, salary_max, mentions_no_sponsorship, updated_at`), change `COLUMNS`/`CREATE_SQL`.
+Not yet run against a real MySQL server.
+
+## 6. Shutting down
 After the demo: delete the `poller` VM, pause the Databricks Job, and (optionally) empty `raw/jobs/` to stop storage growth.
 
 ## Tests
