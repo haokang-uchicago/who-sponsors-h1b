@@ -4,6 +4,11 @@ Team decisions and the reasons behind them, so everyone has the same information
 
 ---
 
+### 2026-12-06: LCA MVP is FY2025 Q1 - FY2026 Q4 (two full fiscal years); FY2024 is stretch
+- **Decision:** The DOL LCA MVP covers FY2025 Q1 through FY2026 Q4 (8 quarters). FY2024 moves to stretch.
+- **Why:** FY2024 files were not available to us, FY2026 Q4 is now published, and two full fiscal years are enough for the MVP. Row counts match DOL Selected Statistics per Junyisun's check.
+- **Impact:** `ingestion/batch/sources.py` `MVP_LCA`. Batch cleaning and the Snowflake load use these 8 quarters.
+
 ### 2026-12-06: USCIS Hub MVP uses FY2021-FY2023 (latest published), not FY2024-FY2026
 - **Decision:** The USCIS H-1B Employer Data Hub download page only lists files up to FY2023, so the MVP USCIS data is FY2021-FY2023. DOL LCA stays FY2024-FY2026 Q3.
 - **Why:** FY2024+ USCIS files are not published there. Approval-rate history is therefore a few years behind the LCA filings; the app and report should say so.
