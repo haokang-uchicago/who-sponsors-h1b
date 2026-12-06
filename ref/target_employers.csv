@@ -1,38 +1,56 @@
-employer_id,platform,slug
-stripe,greenhouse,stripe
-databricks,greenhouse,databricks
-airbnb,greenhouse,airbnb
-coinbase,greenhouse,coinbase
-lyft,greenhouse,lyft
-pinterest,greenhouse,pinterest
-figma,greenhouse,figma
-robinhood,greenhouse,robinhood
-datadog,greenhouse,datadog
-cloudflare,greenhouse,cloudflare
-twilio,greenhouse,twilio
-mongodb,greenhouse,mongodb
-okta,greenhouse,okta
-dropbox,greenhouse,dropbox
-asana,greenhouse,asana
-gitlab,greenhouse,gitlab
-instacart,greenhouse,instacart
-reddit,greenhouse,reddit
-affirm,greenhouse,affirm
-brex,greenhouse,brex
-roblox,greenhouse,roblox
-samsara,greenhouse,samsara
-anthropic,greenhouse,anthropic
-scaleai,greenhouse,scaleai
-duolingo,greenhouse,duolingo
-elastic,greenhouse,elastic
-toast,greenhouse,toast
-carta,greenhouse,carta
-chime,greenhouse,chime
-nuro,greenhouse,nuro
-lucidmotors,greenhouse,lucidmotors
-waymo,greenhouse,waymo
-zscaler,greenhouse,zscaler
-verkada,greenhouse,verkada
-palantir,lever,palantir
-spotify,lever,spotify
-zoox,lever,zoox
+employer_id,platform,slug,employer_name,lca_count,source
+linkedin,lever,linkedin,LinkedIn Corporation,269,coverage_check
+databricks,greenhouse,databricks,"Databricks, Inc.",260,coverage_check
+zoox,lever,zoox,Zoox Inc.,196,coverage_check
+waymo,greenhouse,waymo,Waymo LLC,172,coverage_check
+stripe,greenhouse,stripe,"Stripe, LLC",166,coverage_check
+roblox,greenhouse,roblox,Roblox Corporation,102,coverage_check
+airbnb,greenhouse,airbnb,"Airbnb, Inc.",101,coverage_check
+anthropic,greenhouse,anthropic,"Anthropic, PBC",101,coverage_check
+socialfinance,greenhouse,socialfinance,"Social Finance, LLC",97,coverage_check
+cloudflare,greenhouse,cloudflare,"CLOUDFLARE, INC.",84,coverage_check
+zscaler,greenhouse,zscaler,"Zscaler, Inc.",78,coverage_check
+axon,greenhouse,axon,"Axon Enterprise, Inc.",73,coverage_check
+robinhood,greenhouse,robinhood,"Robinhood Markets, Inc.",72,coverage_check
+rubrik,greenhouse,rubrik,"Rubrik, Inc.",63,coverage_check
+coinbase,greenhouse,coinbase,,,hand_picked
+lyft,greenhouse,lyft,,,hand_picked
+pinterest,greenhouse,pinterest,,,hand_picked
+figma,greenhouse,figma,,,hand_picked
+datadog,greenhouse,datadog,,,hand_picked
+twilio,greenhouse,twilio,,,hand_picked
+mongodb,greenhouse,mongodb,,,hand_picked
+okta,greenhouse,okta,,,hand_picked
+dropbox,greenhouse,dropbox,,,hand_picked
+asana,greenhouse,asana,,,hand_picked
+gitlab,greenhouse,gitlab,,,hand_picked
+instacart,greenhouse,instacart,,,hand_picked
+reddit,greenhouse,reddit,,,hand_picked
+affirm,greenhouse,affirm,,,hand_picked
+brex,greenhouse,brex,,,hand_picked
+samsara,greenhouse,samsara,,,hand_picked
+scaleai,greenhouse,scaleai,,,hand_picked
+duolingo,greenhouse,duolingo,,,hand_picked
+elastic,greenhouse,elastic,,,hand_picked
+toast,greenhouse,toast,,,hand_picked
+carta,greenhouse,carta,,,hand_picked
+chime,greenhouse,chime,,,hand_picked
+nuro,greenhouse,nuro,,,hand_picked
+lucidmotors,greenhouse,lucidmotors,,,hand_picked
+verkada,greenhouse,verkada,,,hand_picked
+palantir,lever,palantir,,,hand_picked
+spotify,lever,spotify,,,hand_picked
+gusto,greenhouse,gusto,,,hand_picked
+flexport,greenhouse,flexport,,,hand_picked
+vercel,greenhouse,vercel,,,hand_picked
+mercury,greenhouse,mercury,,,hand_picked
+sofi,greenhouse,sofi,,,hand_picked
+upstart,greenhouse,upstart,,,hand_picked
+epicgames,greenhouse,epicgames,,,hand_picked
+riotgames,greenhouse,riotgames,,,hand_picked
+fivetran,greenhouse,fivetran,,,hand_picked
+mixpanel,greenhouse,mixpanel,,,hand_picked
+braze,greenhouse,braze,,,hand_picked
+applovin,greenhouse,applovin,,,hand_picked
+pubmatic,greenhouse,pubmatic,,,hand_picked
+coupa,lever,coupa,,,hand_picked

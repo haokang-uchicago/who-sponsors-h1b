@@ -20,13 +20,13 @@ from the publisher page and pass `--url`. The OFLC URL in particular needs check
 ```bash
 pip install pandas openpyxl requests
 python ingestion/coverage_check/check_coverage.py <LCA file>.xlsx --top 300 [--overrides overrides.csv]
-python -m ingestion.coverage_check.make_target_employers coverage_results.csv --max 100 --extra ref/extra_employers.csv
+python -m ingestion.coverage_check.make_target_employers coverage_results.csv --max 100 --extra ref/extra_employers.csv --exclude ref/excluded_boards.csv
 ```
 Writes `ref/target_employers.csv` (`employer_id, platform, slug`). Upload it to `gs://<bucket>/ref/`.
 
-> **PROVISIONAL:** the committed `ref/target_employers.csv` (37 employers) is a hand-picked list of well-known tech
-> sponsors whose boards were checked live and returned jobs. It is NOT ranked by LCA counts. Replace it with the output
-> of the real coverage check (needs the DOL LCA file) before relying on it.
+The committed `ref/target_employers.csv` is the coverage-check hits plus hand-picked boards (`ref/extra_employers.csv`), with wrong-company
+boards removed (`ref/excluded_boards.csv`). Only 9 of the top 100 sponsors have a Greenhouse/Lever board, so live-job coverage is a
+known limitation, not a bug.
 
 ## 3. Poll job boards every 15 minutes
 ```bash
