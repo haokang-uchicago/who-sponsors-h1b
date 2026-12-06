@@ -1,0 +1,21 @@
+# data never goes in git — it lives in GCS
+data/
+*.xlsx
+*.parquet
+*.csv
+!**/overrides.csv
+!**/sample_*.csv
+
+# secrets
+.env
+*.json.key
+*service_account*.json
+.streamlit/secrets.toml
+
+# python / os
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

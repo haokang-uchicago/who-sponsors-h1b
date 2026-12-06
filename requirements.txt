@@ -1,0 +1,11 @@
+pandas
+openpyxl
+pyarrow
+requests
+google-cloud-storage
+pymysql
+sqlalchemy
+snowflake-connector-python[pandas]
+streamlit
+python-dotenv
+mcp
