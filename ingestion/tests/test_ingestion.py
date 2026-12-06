@@ -101,3 +101,20 @@ def test_target_employers_exclude_wrong_boards():
                         "platform": ["greenhouse", "lever"], "slug": ["a", "capital"], "open_jobs": [5, 5]})
     ex = pd.DataFrame({"platform": ["lever"], "slug": ["capital"], "reason": ["wrong company"]})
     assert list(build(cov, exclude=ex).slug) == ["a"]
+
+
+def test_cloudsql_build_rows_nulls_and_employer():
+    import pandas as pd
+    from ingestion.cloudsql.upsert_job_postings import COLUMNS, build_rows
+    state = pd.DataFrame([
+        {"source": "greenhouse", "slug": "stripe", "job_id": "1", "title": "Engineer", "location_raw": None,
+         "salary_min": float("nan"), "salary_max": 200000.0, "mentions_no_sponsorship": False,
+         "updated_at": pd.Timestamp("2026-12-05 10:00:00", tz="UTC")},
+        {"source": "lever", "slug": "unknown", "job_id": "2", "title": "Analyst", "location_raw": "NYC",
+         "salary_min": 1.0, "salary_max": 2.0, "mentions_no_sponsorship": True, "updated_at": pd.NaT}])
+    rows = build_rows(state, {"stripe": "stripe"})
+    d = [dict(zip(COLUMNS, r)) for r in rows]
+    assert d[0]["employer_id"] == "stripe" and d[1]["employer_id"] is None
+    assert d[0]["salary_min"] is None and d[0]["location_raw"] is None
+    assert d[0]["updated_at"].tzinfo is None and d[1]["updated_at"] is None
+    assert d[0]["mentions_no_sponsorship"] is False and d[1]["mentions_no_sponsorship"] is True
