@@ -86,3 +86,11 @@ def test_target_employers_build():
 def test_bronze_all_strings():
     df = to_string_frame(b"A,B\n001,2.0\n,x\n", "f.csv")
     assert all(str(t) == "string" for t in df.dtypes) and df.loc[0, "A"] == "001"
+
+
+def test_target_employers_extra_skips_duplicates():
+    cov = pd.DataFrame({"rank": [1], "employer": ["A"], "lca_count": [9], "platform": ["greenhouse"],
+                        "slug": ["a"], "open_jobs": [5]})
+    extra = pd.DataFrame({"employer_id": ["a", "b"], "platform": ["greenhouse", "lever"], "slug": ["a", "b"]})
+    out = build(cov, extra=extra)
+    assert list(out.slug) == ["a", "b"] and list(out.source) == ["coverage_check", "hand_picked"]
