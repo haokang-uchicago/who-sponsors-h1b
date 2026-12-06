@@ -94,3 +94,10 @@ def test_target_employers_extra_skips_duplicates():
     extra = pd.DataFrame({"employer_id": ["a", "b"], "platform": ["greenhouse", "lever"], "slug": ["a", "b"]})
     out = build(cov, extra=extra)
     assert list(out.slug) == ["a", "b"] and list(out.source) == ["coverage_check", "hand_picked"]
+
+
+def test_target_employers_exclude_wrong_boards():
+    cov = pd.DataFrame({"rank": [1, 2], "employer": ["A", "B"], "lca_count": [9, 8],
+                        "platform": ["greenhouse", "lever"], "slug": ["a", "capital"], "open_jobs": [5, 5]})
+    ex = pd.DataFrame({"platform": ["lever"], "slug": ["capital"], "reason": ["wrong company"]})
+    assert list(build(cov, exclude=ex).slug) == ["a"]

@@ -7,15 +7,20 @@ Optional --extra FILE adds hand-found boards (columns employer_id, platform, slu
 missed. Rows already found by the check are skipped. Each output row has a `source` column.
 
 Usage: python -m ingestion.coverage_check.make_target_employers coverage_results.csv --max 100 \
-           --extra ref/extra_employers.csv
+           --extra ref/extra_employers.csv --exclude ref/excluded_boards.csv
+
+The coverage check guesses slugs from company names, so some boards belong to a DIFFERENT company (e.g. `capital`
+is not Capital One). Spot-check, and list wrong ones in ref/excluded_boards.csv.
 """
 import argparse
 
 import pandas as pd
 
 
-def build(coverage, max_employers=100, min_jobs=1, extra=None):
+def build(coverage, max_employers=100, min_jobs=1, extra=None, exclude=None):
     df = coverage[(coverage["platform"].fillna("") != "") & (coverage["open_jobs"] >= min_jobs)]
+    bad = set(zip(exclude["platform"], exclude["slug"])) if exclude is not None else set()
+    df = df[[(p, s) not in bad for p, s in zip(df["platform"], df["slug"])]]
     df = df.sort_values("rank").drop_duplicates(["platform", "slug"]).head(max_employers)
     out = pd.DataFrame({"employer_id": df["slug"], "platform": df["platform"], "slug": df["slug"],
                         "employer_name": df["employer"], "lca_count": df["lca_count"],
@@ -34,11 +39,13 @@ def main():
     ap.add_argument("coverage_csv")
     ap.add_argument("--max", type=int, default=100)
     ap.add_argument("--min-jobs", type=int, default=1)
+    ap.add_argument("--exclude", help="CSV of wrong-company boards to drop: platform,slug,reason")
     ap.add_argument("--extra", help="CSV of hand-found boards: employer_id,platform,slug")
     ap.add_argument("--out", default="ref/target_employers.csv")
     a = ap.parse_args()
     extra = pd.read_csv(a.extra, dtype=str) if a.extra else None
-    out = build(pd.read_csv(a.coverage_csv), a.max, a.min_jobs, extra)
+    exclude = pd.read_csv(a.exclude, dtype=str) if a.exclude else None
+    out = build(pd.read_csv(a.coverage_csv), a.max, a.min_jobs, extra, exclude)
     out.to_csv(a.out, index=False)
     print(f"wrote {a.out}: {len(out)} employers")
 
