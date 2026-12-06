@@ -1,5 +1,7 @@
 # Ingestion log (Stage 1)
 
+**Author / owner:** Xinyao Huang (`xh8866-art`). Set up GCP and the bucket, downloaded and uploaded the raw data, and ran the conversions and checks below. The ingestion code was written with Claude's assistance, so those commits are authored as "Claude"; PR #31 was opened and merged by Xinyao.
+
 Running record of what the ingestion stage has actually loaded, so progress can be checked without access to GCP.
 Counts are from the scripts' own output. Update this file as steps complete.
 
