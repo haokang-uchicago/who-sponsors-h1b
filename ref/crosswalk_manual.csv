@@ -22,6 +22,9 @@ scaleai,"Scale AI, Inc.",dol,"Scale AI, Inc.",,manual,FEIN 81-2516208
 scaleai,"Scale AI, Inc.",uscis,SCALE AI INC,6208,manual,last4 of DOL FEIN
 upstart,"Upstart Network, Inc.",dol,"Upstart Network, Inc.",,manual,FEIN 45-4660612. Not Upstart Education
 upstart,"Upstart Network, Inc.",uscis,UPSTART NETWORK INC,0612,manual,last4 of DOL FEIN
+sofi,"Social Finance, LLC",dol,"Social Finance, LLC",,manual,FEIN 45-2499523 (SoFi). SoFi Bank N.A. files under its own FEIN and is not included
+sofi,"Social Finance, LLC",dol,"Social Finance, Inc.",,manual,same FEIN 45-2499523
+sofi,"Social Finance, LLC",uscis,SOCIAL FINANCE INC,9523,manual,last4 of DOL FEIN
 amazon,Amazon,dol,Amazon.com Services LLC,,manual,top100 suggest group 1; FEIN 820544687
 amazon,Amazon,dol,AMAZON.COM SERVICES LLC,,manual,top100 suggest group 1; FEIN 820544687
 amazon,Amazon,uscis,AMAZON COM SERVICES LLC,4687,manual,top100 suggest group 1; tax ID 4687
