@@ -15,7 +15,7 @@ Counts are from the scripts' own output. Update this file as steps complete.
 
 | Path | Source | Size |
 |---|---|---|
-| `raw/dol_lca/fy=2026/q=3/LCA_Disclosure_Data_FY2026_Q3.xlsx` | DOL LCA FY2026 Q3 | 122 MB |
+| `raw/dol_lca/fy=2025/q=1..4/`, `fy=2026/q=1..4/` | DOL LCA FY2025 Q1 - FY2026 Q4 (8 files; FY2026 Q3 uploaded by hand, the other 7 copied from the warehouse owner's bucket) | 58-137 MB each |
 | `raw/uscis_hub/fy=2021/Employer_Information.csv` | USCIS H-1B Employer Data Hub | 4 MB |
 | `raw/uscis_hub/fy=2022/Employer_Information.csv` | USCIS H-1B Employer Data Hub | 4 MB |
 | `raw/uscis_hub/fy=2023/Employer_Information.csv` | USCIS H-1B Employer Data Hub | 2 MB |
@@ -29,7 +29,16 @@ Counts are from the scripts' own output. Update this file as steps complete.
 | `bronze/uscis_hub/fy=2022/` | 59,983 | 11 |
 | `bronze/uscis_hub/fy=2023/` | 33,332 | 11 |
 | `bronze/oflc_wage/fy=2026/` | 449,440 | 9 |
+| `bronze/dol_lca/fy=2025/q=1/` | 107,414 | 97 |
+| `bronze/dol_lca/fy=2025/q=2/` | 132,133 | 98 |
+| `bronze/dol_lca/fy=2025/q=3/` | 238,425 | 98 |
+| `bronze/dol_lca/fy=2025/q=4/` | 118,580 | 98 |
+| `bronze/dol_lca/fy=2026/q=1/` | 82,477 | 98 |
+| `bronze/dol_lca/fy=2026/q=2/` | 121,912 | 98 |
 | `bronze/dol_lca/fy=2026/q=3/` | 230,263 | 98 |
+| `bronze/dol_lca/fy=2026/q=4/` | 119,207 | 98 |
+
+LCA row counts match DOL Selected Statistics per the warehouse owner's expected counts. FY2025 Q1 has 97 columns (one fewer than the other quarters): batch and warehouse loads must align columns by name, not position.
 
 **Job board polling:** the poller and event logic were tested live on 6 Greenhouse boards (2 polls each). First poll produced OPENED for every posting; the second produced no spurious events. Not yet scheduled.
 
@@ -38,6 +47,6 @@ Counts are from the scripts' own output. Update this file as steps complete.
 - `ref/target_employers.csv` (also uploaded to `gs://who-sponsors-raw/ref/`): 55 employers = coverage-check hits plus hand-picked boards. 7 wrong-company slug matches were removed (`ref/excluded_boards.csv`).
 
 ## Not done yet
-- LCA: only FY2026 Q3 is landed and converted; FY2024 Q1 - FY2026 Q2 still to download and convert.
+- LCA FY2024 (stretch): not available yet.
 - Poller scheduling (every 15 min), Databricks streaming job run, Snowflake and Cloud SQL writes.
 - USCIS FY2024+ is not published on the Data Hub page; see `docs/DECISIONS.md`.
