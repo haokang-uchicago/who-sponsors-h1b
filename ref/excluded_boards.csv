@@ -1,0 +1,8 @@
+platform,slug,reason
+lever,capital,board belongs to a different company than Capital One
+greenhouse,general,single placeholder posting; not General Motors
+greenhouse,charles,Berlin company; not Charles Schwab
+greenhouse,insight,UK company; not Insight Global
+greenhouse,asm,ASM in Taiwan/China; not ASM America
+greenhouse,squad,Kyiv company; not Squad Software
+lever,healthcare,unverified; likely not Health Care Service Corporation
