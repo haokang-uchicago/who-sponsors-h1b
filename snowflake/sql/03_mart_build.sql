@@ -105,6 +105,22 @@ SELECT raw_name_norm, employer_id, match_method FROM (
   FROM STAGING.USCIS_RAW
 ) QUALIFY ROW_NUMBER() OVER (PARTITION BY raw_name_norm ORDER BY prio, employer_id) = 1;
 
+-- Same normalized USCIS name, unrelated company: rows with this tax ID (last 4 digits) get their own employer.
+-- Only for confirmed cases. Other unlisted tax IDs under crosswalk names are the same company with a mistyped
+-- tax ID (e.g. Riot Games 8567 vs 8564), so a strict tax-ID join would split real employers.
+CREATE OR REPLACE TEMPORARY TABLE USCIS_TAX_ID_OVERRIDE (raw_name_norm VARCHAR, tax_id_last4 VARCHAR, employer_id VARCHAR, note VARCHAR);
+INSERT INTO USCIS_TAX_ID_OVERRIDE VALUES
+  ('lucid', '8992', 'lucid_holdings', 'Lucid Holdings LLC, New Orleans LA: not Lucid Motors (Newark CA)');
+
+-- Every USCIS row with its resolved employer_id (name bridge, then the tax-ID override).
+CREATE OR REPLACE TEMPORARY TABLE USCIS_EMP AS
+SELECT u.*, COALESCE(o.employer_id, b.employer_id) AS RESOLVED_EMPLOYER_ID
+FROM STAGING.USCIS_RAW u
+JOIN BR_USCIS b ON b.raw_name_norm = COALESCE(NULLIF(u.EMPLOYER_NAME_NORM, ''), '(blank name)')
+LEFT JOIN USCIS_TAX_ID_OVERRIDE o
+  ON o.raw_name_norm = b.raw_name_norm
+ AND o.tax_id_last4 = LPAD(RIGHT(REGEXP_REPLACE(COALESCE(u.TAX_ID, ''), '[^0-9]', ''), 4), 4, '0');
+
 -- A polled board maps to the employer its company name resolves to in DOL, so board and LCA ids agree.
 CREATE OR REPLACE TEMPORARY TABLE BR_BOARD AS
 SELECT platform, slug, employer_id, match_method FROM (
@@ -120,6 +136,7 @@ SELECT platform, slug, employer_id, match_method FROM (
 INSERT OVERWRITE INTO BRIDGE_EMPLOYER_ALIAS
 SELECT 'dol', raw_name_norm, employer_id, match_method FROM BR_DOL
 UNION ALL SELECT 'uscis', raw_name_norm, employer_id, match_method FROM BR_USCIS
+UNION ALL SELECT 'uscis', raw_name_norm || ' [tax id ' || tax_id_last4 || ']', employer_id, 'tax_id_override' FROM USCIS_TAX_ID_OVERRIDE
 UNION ALL SELECT 'board', platform || ':' || slug, employer_id, match_method FROM BR_BOARD;
 
 -- ---------- DIM_EMPLOYER ----------
@@ -130,15 +147,14 @@ dol AS (
          MODE(UPPER(TRIM(l.EMPLOYER_STATE))) AS hq_state, COUNT(DISTINCT l.EMPLOYER_FEIN) AS fein_count
   FROM LCA_DEDUP l JOIN BR_DOL b ON b.raw_name_norm = COALESCE(NULLIF(l.EMPLOYER_NAME_NORM, ''), '(blank name)') GROUP BY 1),
 usc AS (
-  SELECT b.employer_id, MODE(u.EMPLOYER) AS name, MODE(u.NAICS) AS naics, MODE(UPPER(TRIM(u.STATE))) AS hq_state
-  FROM STAGING.USCIS_RAW u JOIN BR_USCIS b ON b.raw_name_norm = COALESCE(NULLIF(u.EMPLOYER_NAME_NORM, ''), '(blank name)') GROUP BY 1),
+  SELECT u.RESOLVED_EMPLOYER_ID AS employer_id, MODE(u.EMPLOYER) AS name, MODE(u.NAICS) AS naics, MODE(UPPER(TRIM(u.STATE))) AS hq_state
+  FROM USCIS_EMP u GROUP BY 1),
 variants AS (
   SELECT employer_id, COUNT(DISTINCT raw) AS n FROM (
     SELECT b.employer_id, l.EMPLOYER_NAME AS raw FROM LCA_DEDUP l
     JOIN BR_DOL b ON b.raw_name_norm = COALESCE(NULLIF(l.EMPLOYER_NAME_NORM, ''), '(blank name)')
     UNION ALL
-    SELECT b.employer_id, u.EMPLOYER FROM STAGING.USCIS_RAW u
-    JOIN BR_USCIS b ON b.raw_name_norm = COALESCE(NULLIF(u.EMPLOYER_NAME_NORM, ''), '(blank name)'))
+    SELECT u.RESOLVED_EMPLOYER_ID, u.EMPLOYER FROM USCIS_EMP u)
   GROUP BY 1),
 xw AS (SELECT EMPLOYER_ID AS employer_id, MAX(EMPLOYER_NAME_CANONICAL) AS name FROM STAGING.EMPLOYER_CROSSWALK GROUP BY 1),
 tgt AS (SELECT EMPLOYER_ID AS employer_id, MAX(EMPLOYER_NAME) AS name FROM STAGING.TARGET_EMPLOYERS GROUP BY 1),
@@ -236,7 +252,7 @@ LEFT JOIN BR_DOL b ON b.raw_name_norm = COALESCE(NULLIF(l.EMPLOYER_NAME_NORM, ''
 
 -- ---------- FACT_USCIS_OUTCOME ----------
 INSERT OVERWRITE INTO FACT_USCIS_OUTCOME
-SELECT HASH(b.employer_id),
+SELECT HASH(u.RESOLVED_EMPLOYER_ID),
        COALESCE(TRY_TO_NUMBER(u.FISCAL_YEAR), u._FY),
        COALESCE(NULLIF(UPPER(TRIM(u.STATE)), ''), 'UNKNOWN'),
        SUM(COALESCE(STAGING.TO_NUM(u.INITIAL_APPROVALS), 0)),
@@ -245,8 +261,7 @@ SELECT HASH(b.employer_id),
        SUM(COALESCE(STAGING.TO_NUM(u.CONTINUING_DENIALS), 0)),
        LISTAGG(DISTINCT NULLIF(RIGHT(REGEXP_REPLACE(u.TAX_ID, '[^0-9]', ''), 4), ''), ',') WITHIN GROUP (ORDER BY NULLIF(RIGHT(REGEXP_REPLACE(u.TAX_ID, '[^0-9]', ''), 4), '')),
        COUNT(*)
-FROM STAGING.USCIS_RAW u
-JOIN BR_USCIS b ON b.raw_name_norm = COALESCE(NULLIF(u.EMPLOYER_NAME_NORM, ''), '(blank name)')
+FROM USCIS_EMP u
 GROUP BY 1, 2, 3;
 
 -- ---------- FACT_JOB_POSTING_EVENT ----------
