@@ -17,9 +17,10 @@ from pyspark.sql import functions as F
 from batch import clean
 
 dbutils.widgets.text("bucket", "who-sponsors-raw")
+dbutils.widgets.text("base", "")             # blank = gs://<bucket>; or a copy, e.g. /Volumes/workspace/default/who_sponsors
 dbutils.widgets.text("ref_dir", "")          # blank = the repo's ref/ folder next to this notebook
 BUCKET = dbutils.widgets.get("bucket")
-BASE = f"gs://{BUCKET}"
+BASE = dbutils.widgets.get("base").rstrip("/") or f"gs://{BUCKET}"
 SILVER = f"{BASE}/silver"
 REF = Path(dbutils.widgets.get("ref_dir") or Path.cwd().parent / "ref")
 print("bronze:", f"{BASE}/bronze", "| silver:", SILVER, "| ref:", REF)
