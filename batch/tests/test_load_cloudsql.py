@@ -107,3 +107,11 @@ def test_mysql_round_trip_and_rerun(tmp_path, monkeypatch, capsys):
         cur.execute("DELETE FROM job_posting")
     conn.commit()
     conn.close()
+
+
+def test_schema_statements_split_the_ddl():
+    sts = L.schema_statements(L.SCHEMA.read_text())
+    assert sts[0].startswith("CREATE DATABASE IF NOT EXISTS who_sponsors") and sts[1] == "USE who_sponsors"
+    creates = [st for st in sts if st.startswith("CREATE TABLE IF NOT EXISTS")]
+    assert len(creates) == 8 and len(sts) == 10
+    assert not any("--" in st for st in sts)

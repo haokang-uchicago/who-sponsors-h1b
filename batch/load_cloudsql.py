@@ -1,12 +1,13 @@
 """Load the batch silver tables (databricks/batch_clean.py output) into Cloud SQL (sql/cloudsql/01_schema.sql).
 
+    python -m batch.load_cloudsql --apply-schema                  # create the database and tables (01_schema.sql), safe to re-run
     python -m batch.load_cloudsql --dry-run                       # read gs://<GCS_BUCKET>/silver/, check, print counts
     python -m batch.load_cloudsql                                 # load all 7 tables
     python -m batch.load_cloudsql --silver ./local/silver         # from a local copy instead of GCS
     python -m batch.load_cloudsql --tables employer job_board     # only some tables (still in load order)
 
 Connection: CLOUDSQL_HOST / CLOUDSQL_PORT / CLOUDSQL_USER / CLOUDSQL_PASSWORD / CLOUDSQL_DB from .env, optional
-CLOUDSQL_SSL_CA (server CA file) for a public-IP connection with SSL. Apply 01_schema.sql once before the first load.
+CLOUDSQL_SSL_CA (server CA file) for a public-IP connection with SSL. Apply the schema once before the first load.
 
 How each table is written (so a re-run gives the same result and never breaks job_posting):
 - occupation, employer, job_board: upsert. job_posting (Xinyao's 15-minute sync) references employer and job_board,
@@ -16,6 +17,7 @@ How each table is written (so a re-run gives the same result and never breaks jo
 """
 import argparse
 import os
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -33,6 +35,7 @@ KEYS = {"occupation": ["soc_code"], "employer": ["employer_id"], "job_board": ["
 # what may still point at a dimension row that silver no longer has: (table, its columns, dimension key)
 REFERENCED_BY = {"employer": [("job_posting", ["employer_id"]), ("job_board", ["employer_id"])], "job_board": [("job_posting", ["source", "slug"])],
                  "occupation": []}
+SCHEMA = Path(__file__).resolve().parent.parent / "sql" / "cloudsql" / "01_schema.sql"
 CHUNK = 5000
 TRACE = ["stripe", "databricks", "cognizant"]
 
@@ -83,13 +86,34 @@ def rows(dataset, columns):
 
 # ---------------------------------------------------------------- MySQL
 
-def connect():
+def connect(database=True):
+    """database=False connects to the server only (to create the database)."""
     import pymysql
     ca = os.environ.get("CLOUDSQL_SSL_CA")
     return pymysql.connect(host=os.environ["CLOUDSQL_HOST"], port=int(os.environ.get("CLOUDSQL_PORT", 3306)),
                            user=os.environ["CLOUDSQL_USER"], password=os.environ["CLOUDSQL_PASSWORD"],
-                           database=os.environ.get("CLOUDSQL_DB", "who_sponsors"), charset="utf8mb4",
+                           database=os.environ.get("CLOUDSQL_DB", "who_sponsors") if database else None,
+                           charset="utf8mb4",
                            autocommit=False, ssl={"ca": ca} if ca else None, read_timeout=600, write_timeout=600)
+
+
+def schema_statements(text):
+    """01_schema.sql as a list of statements: '--' comments removed, split on ';'."""
+    text = re.sub(r"--[^\n]*", "", text)
+    return [st.strip() for st in text.split(";") if st.strip()]
+
+
+def apply_schema(path=SCHEMA):
+    """Run 01_schema.sql (CREATE ... IF NOT EXISTS only, so re-running never drops data). No mysql client needed."""
+    conn = connect(database=False)
+    with conn.cursor() as cur:
+        for st in schema_statements(Path(path).read_text()):
+            cur.execute(st)
+        cur.execute("SHOW TABLES")
+        tables = sorted(r[0] for r in cur.fetchall())
+    conn.commit()
+    conn.close()
+    return tables
 
 
 def table_columns(cur, name):
@@ -191,7 +215,11 @@ def main():
                     help="silver folder: gs://bucket/silver (default) or a local path")
     ap.add_argument("--tables", nargs="+", choices=LOAD_ORDER, help="load only these (default: all)")
     ap.add_argument("--dry-run", action="store_true", help="read and count silver, do not connect")
+    ap.add_argument("--apply-schema", action="store_true", help="create the database and tables, then stop")
     args = ap.parse_args()
+    if args.apply_schema:
+        print("tables:", ", ".join(apply_schema()))
+        return
     names = [t for t in LOAD_ORDER if t in (args.tables or LOAD_ORDER)]
 
     root = local_silver(args.silver)

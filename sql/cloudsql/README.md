@@ -22,6 +22,19 @@ Conventions: wages are annual USD (hour × 2080, week × 52, bi-weekly × 26, mo
 `DATETIME`, SOC codes are `NN-NNNN` (strip the `.00`), names in `*_normalized` come from `normalize()` in
 `ingestion/coverage_check/check_coverage.py`.
 
+## Create the instance (once)
+
+Needs `roles/cloudsql.admin` on the project and the Cloud SQL Admin API enabled. Put `CLOUDSQL_ROOT_PASSWORD`, `CLOUDSQL_USER` and `CLOUDSQL_PASSWORD` in `.env`, then:
+
+```bash
+REGION=us-central1 bash sql/cloudsql/provision.sh     # MySQL 8.0, db-g1-small, 10 GB SSD, about $1/day
+cloud-sql-proxy <connection name it prints> --port 3306 &   # brew install cloud-sql-proxy; uses your gcloud login
+python -m batch.load_cloudsql --apply-schema          # creates who_sponsors and the 8 tables, no mysql client needed
+python -m batch.load_cloudsql                         # loads silver
+```
+
+With the proxy, `.env` has `CLOUDSQL_HOST=127.0.0.1` and no authorized networks are needed. Stop the instance when it is not in use: `gcloud sql instances patch who-sponsors-mysql --activation-policy NEVER`.
+
 ## Apply the schema
 
 Safe to re-run: every statement is `CREATE ... IF NOT EXISTS`, nothing is dropped.
