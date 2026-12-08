@@ -58,8 +58,22 @@ MVP: auto-match with `normalize()` from `check_coverage.py`, then hand-check the
 
 ## 4. Cloud SQL (MySQL) operational store (owner: Batch)
 
-Normalized, current-state tables (3NF):
-`employer`, `employer_alias`, `job_board`, `job_posting` (current open postings, upserted by the streaming job), `lca_filing`, `uscis_outcome`, `prevailing_wage`.
+Normalized, current-state tables (3NF). DDL: `sql/cloudsql/01_schema.sql`. Batch tables are cleaned by `databricks/batch_clean.py` into `silver/<table>/` and loaded by `batch/load_cloudsql.py`.
+
+| Table | Primary key | Written by |
+|---|---|---|
+| `occupation` | `soc_code` (`NN-NNNN`) | batch |
+| `employer` | `employer_id` (same ids as Snowflake `DIM_EMPLOYER`) | batch |
+| `employer_alias` | `source_system` (`dol`/`uscis`), `name_normalized` | batch |
+| `job_board` | `platform`, `slug` | batch, from `ref/target_employers.csv` |
+| `job_posting` | `source`, `slug`, `job_id`; current open postings only | ingestion (`ingestion/cloudsql/upsert_job_postings.py`) |
+| `lca_filing` | `case_number`; latest quarterly file wins | batch |
+| `uscis_outcome` | `employer_id`, `fiscal_year`, `state` | batch |
+| `prevailing_wage` | `area_code`, `soc_code`, `wage_year` | batch |
+
+- `employer` and `job_board` must exist before `job_posting` is written (foreign keys).
+- Wages are annual USD (hour × 2080, week × 52, bi-weekly × 26, month × 12).
+- `uscis_outcome.state` is `'XX'` when USCIS gives no state; Snowflake uses `'UNKNOWN'` for the same rows.
 
 ## 5. Snowflake star schema (owner: Warehouse)
 

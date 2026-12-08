@@ -23,6 +23,7 @@ Greenhouse / Lever APIs ──(every 15 min)────┘                     
 |---|---|---|
 | `ingestion/` | downloaders, job-board poller, coverage check | Xinyao |
 | `databricks/` | PySpark batch + Structured Streaming notebooks | Xinyao (streaming) / Tingting (batch) |
+| `batch/` | employer crosswalk builder (`python -m batch.crosswalk`), shared batch logic | Tingting |
 | `sql/cloudsql/` | MySQL DDL + loaders | Tingting |
 | `snowflake/` | DDL, loads, star schema, DQ checks | Junyisun |
 | `app/` | Streamlit app | Hao |
