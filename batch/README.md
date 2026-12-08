@@ -28,7 +28,9 @@ The last cells check the output and fail the run if:
 
 They also print the 3-employer trace counts.
 
-**Run on the full FY2025–26 data** (locally on the same bronze columns, 146 s): 1,137,178 LCA cases (same as Snowflake), 146,041 employers, 182,061 aliases, 128,850 USCIS rows, 449,440 prevailing wages, 915 SOC codes. Trace: Stripe 619, Databricks 1,051, Cognizant 18,203.
+To run on a copy of the bucket (Databricks Free Edition cannot read GCS), copy `bronze/` into a Unity Catalog Volume and set the `base` widget to it, e.g. `/Volumes/workspace/default/who_sponsors`. Silver is then written next to it, and has to be copied to `gs://<bucket>/silver/` for the loader.
+
+**Run on the full FY2025–26 data** (2026-12-08 on Databricks Free Edition serverless from a Volume copy of bronze, and locally with the same notebook; all 7 tables identical row for row; the copy in `gs://who-sponsors-raw/silver/` is the Databricks output): 1,137,178 LCA cases (same as Snowflake), 146,041 employers, 182,061 aliases, 128,850 USCIS rows, 449,440 prevailing wages, 915 SOC codes. Trace: Stripe 619, Databricks 1,051, Cognizant 18,203.
 
 Rules worth knowing:
 - One row per `CASE_NUMBER`; the latest quarterly file wins.
