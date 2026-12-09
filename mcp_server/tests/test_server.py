@@ -1,0 +1,53 @@
+"""Offline tests for the MCP server: no Snowflake connection is opened."""
+import asyncio
+import importlib.util
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pandas as pd
+
+SERVER = Path(__file__).resolve().parent.parent / "server.py"
+spec = importlib.util.spec_from_file_location("who_sponsors_mcp_server", SERVER)
+server = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(server)
+
+
+def _call(name, args):
+    result = asyncio.run(server.mcp.call_tool(name, args))
+    content = result.content if hasattr(result, "content") else result[0]
+    return json.loads(content[0].text)
+
+
+def test_tools_registered():
+    names = {t.name for t in asyncio.run(server.mcp.list_tools())}
+    assert names == {"find_employer", "employer_profile", "list_open_roles", "who_sponsors_role", "data_status"}
+
+
+def test_bad_min_signal_is_rejected_without_querying(monkeypatch):
+    monkeypatch.setattr(server.q, "connect", lambda: (_ for _ in ()).throw(AssertionError("should not query")))
+    out = _call("list_open_roles", {"min_signal": "SAYS_NO_SPONSORSHIP"})
+    assert "error" in out
+
+
+def test_min_signal_selects_signals_up_to_threshold(monkeypatch):
+    seen = {}
+
+    def fake_open_roles(keyword, employer_id, state, signals, limit):
+        seen.update(signals=signals, state=state, limit=limit)
+        return pd.DataFrame(columns=["employer_id", "employer_name", "title", "location_raw", "sponsorship_signal",
+                                     "mapped_soc_title", "employer_lca_same_soc", "employer_lca_same_soc_state",
+                                     "median_wage_same_soc", "share_level_3_4_same_soc", "initial_approval_rate",
+                                     "first_seen_at", "source", "slug", "job_id"])
+
+    monkeypatch.setattr(server.q, "open_roles", fake_open_roles)
+    out = _call("list_open_roles", {"min_signal": "weak", "state": "ca", "limit": 1000})
+    assert seen == {"signals": ["STRONG", "SOME", "WEAK"], "state": "CA", "limit": 100}
+    assert out["count"] == 0
+
+
+def test_clean_makes_values_json_safe():
+    ts = pd.Timestamp("2026-12-06 03:30", tz="UTC")
+    out = server._clean({"a": Decimal("0.123456"), "b": float("nan"), "c": ts, "d": [Decimal("1")]})
+    assert out == {"a": 0.1235, "b": None, "c": ts.isoformat(), "d": [1.0]}
+    json.dumps(out)
