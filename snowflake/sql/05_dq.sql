@@ -122,10 +122,20 @@ FROM (
 
 -- ---------- 7. Reconciliation ----------
 -- 7a. Every row in each source file landed in STAGING (loader's own count vs the table).
+-- One check per file, except the streaming output: it writes a small parquet file per micro-batch
+-- (hundreds and growing), so all silver/job_posting_event/ files form one check. Any file that does
+-- not match still fails it and is named in DETAIL.
 INSERT INTO DQ_CHECK_RESULT
-SELECT $run_id, $run_at, 'reconciliation', 'source_file_rows_landed', a.SOURCE_FILE,
-       a.SOURCE_ROWS::VARCHAR, COALESCE(s.n, 0)::VARCHAR, IFF(a.SOURCE_ROWS = COALESCE(s.n, 0), 'PASS', 'FAIL'),
-       NULLIF('missing columns: ' || a.MISSING_COLUMNS, 'missing columns: ')
+SELECT $run_id, $run_at, 'reconciliation', 'source_file_rows_landed', obj,
+       SUM(source_rows)::VARCHAR, SUM(landed)::VARCHAR, IFF(COUNT_IF(source_rows <> landed) = 0, 'PASS', 'FAIL'),
+       NULLIF(ARRAY_TO_STRING(ARRAY_CONSTRUCT_COMPACT(
+         IFF(COUNT(*) > 1, COUNT(*) || ' files', NULL),
+         IFF(COUNT_IF(source_rows <> landed) > 0,
+             'not matching: ' || LISTAGG(IFF(source_rows <> landed, source_file, NULL), ', '), NULL),
+         IFF(COUNT(missing) > 0, 'missing columns: ' || LISTAGG(DISTINCT missing, ', '), NULL)), '; '), '')
+FROM (
+SELECT a.SOURCE_FILE source_file, a.SOURCE_ROWS source_rows, COALESCE(s.n, 0) landed, NULLIF(a.MISSING_COLUMNS, '') missing,
+       IFF(STARTSWITH(a.SOURCE_FILE, 'silver/job_posting_event/'), 'silver/job_posting_event/ (all files)', a.SOURCE_FILE) obj
 FROM (SELECT * FROM STAGING.LOAD_AUDIT QUALIFY ROW_NUMBER() OVER (PARTITION BY SOURCE_FILE ORDER BY LOADED_AT DESC) = 1) a
 LEFT JOIN (
   SELECT _SOURCE_FILE f, COUNT(*) n FROM STAGING.LCA_RAW GROUP BY 1 UNION ALL
@@ -134,7 +144,8 @@ LEFT JOIN (
   SELECT _SOURCE_FILE, COUNT(*) FROM STAGING.JOB_POSTING_EVENT GROUP BY 1 UNION ALL
   SELECT _SOURCE_FILE, COUNT(*) FROM STAGING.TARGET_EMPLOYERS GROUP BY 1 UNION ALL
   SELECT _SOURCE_FILE, COUNT(*) FROM STAGING.EMPLOYER_CROSSWALK GROUP BY 1 UNION ALL
-  SELECT _SOURCE_FILE, COUNT(*) FROM STAGING.DOL_SELECTED_STATISTICS GROUP BY 1) s ON s.f = a.SOURCE_FILE;
+  SELECT _SOURCE_FILE, COUNT(*) FROM STAGING.DOL_SELECTED_STATISTICS GROUP BY 1) s ON s.f = a.SOURCE_FILE
+) GROUP BY obj;
 
 -- 7b. STAGING -> FACT_LCA: every distinct case number survives the dedupe.
 INSERT INTO DQ_CHECK_RESULT

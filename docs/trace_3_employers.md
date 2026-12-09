@@ -9,9 +9,9 @@ Name pattern used everywhere (on upper-cased `EMPLOYER_NAME`): `^STRIPE\b`, `^DA
 ## LCA filings, FY2025 Q1 - FY2026 Q4 (8 quarters)
 | Employer | Raw xlsx (Stage 1) | Bronze (Stage 1) | Cloud SQL (Tingting) | Snowflake FACT_LCA (Sun) | App (Hao) | Match? |
 |---|---|---|---|---|---|---|
-| Stripe | not run | 624 | 619 | | | |
-| Databricks | not run | 1,056 | 1,051 | | | |
-| Cognizant | not run | 18,190 | 18,203 | | | |
+| Stripe | not run | 624 | 619 | 619 | | |
+| Databricks | not run | 1,056 | 1,051 | 1,051 | | |
+| Cognizant | not run | 18,190 | 18,203 | 18,203 | | |
 
 Bronze total, all employers: 1,150,411 rows (equals the sum of the 8 quarters in `docs/ingestion_log.md`).
 
@@ -33,14 +33,32 @@ Cloud SQL column (Stage 2): `SELECT employer_id, COUNT(*) FROM lca_filing WHERE 
 - Databricks 1,056 -> 1,051: 1,056 rows are 1,051 distinct cases. The 5 duplicates are cases that appear in more than one quarterly file; Cloud SQL keeps one row per case, from the latest file.
 - Cognizant 18,190 -> 18,203: 18,190 rows are 18,189 distinct cases (1 duplicate). The crosswalk adds 14 cases filed by `Cognizant Mobility, Inc.` (FEIN 26-0891562), which the regex does not catch.
 
+Snowflake column (Stage 3): `SELECT e.employer_id, COUNT(*) FROM MART.FACT_LCA f JOIN MART.DIM_EMPLOYER e USING (employer_key) WHERE e.employer_id IN ('stripe', 'databricks', 'cognizant') GROUP BY 1`. Checked on 2026-12-08 after a full rebuild with the merged crosswalk (613 rows). **Equal to Cloud SQL for all 3 employers**, and `COUNT(DISTINCT case_number)` gives the same numbers (one row per case). The same gaps to bronze, seen in Snowflake:
+- Stripe: the bronze regex on `EMPLOYER_NAME_RAW` in `FACT_LCA` gives 624. 5 of those sit under their own ids, `stripe malpb` (3) and `stripe payments` (2).
+- Databricks: the regex gives 1,051 in Snowflake (bronze has 1,056 rows, 5 of them repeat cases). `Databricks, Inc.` 1,045 and `Databricks, Inc. ` (trailing space) 6 share FEIN 46-2972184 and resolve to `databricks`.
+- Cognizant: the regex gives 18,189 (bronze has 18,190 rows, 1 repeat). `cognizant` adds the 14 `Cognizant Mobility, Inc.` cases from the crosswalk. Other Cognizant entities stay separate: `cognizant trizetto software` 55 and `cognizant worldwide` 23.
+
+For the App column: `V_EMPLOYER_SPONSOR_PROFILE.LCA_CERTIFIED_TOTAL` counts only certified H-1B cases, so it is lower than the numbers above: Stripe 569, Databricks 1,028, Cognizant 18,113. All cases, by visa class and status: Stripe 573 H-1B (569 certified), Databricks 1,031 (1,028), Cognizant 18,162 (18,113). The rest are E-3 / H-1B1 cases.
+
 Raw xlsx column was not run (`CHECK_RAW = False`). Bronze is a straight conversion of raw, and the 8 quarterly totals match DOL Selected Statistics.
 
 ## Job events (Stage 1 -> Snowflake / app)
 | Employer | OPENED | CLOSED | CHANGED | Open now (state) | Snowflake events (Sun) | App shows (Hao) | Match? |
 |---|---|---|---|---|---|---|---|
-| Stripe | 750 | 0 | 0 | 750 | | | |
-| Databricks | 847 | 1 | 0 | 846 | | | |
+| Stripe | 750 | 0 | 0 | 750 | 750 / 0 / 0 | | |
+| Databricks | 847 | 1 | 0 | 846 | 847 / 1 / 0 | | |
 | Cognizant | n/a (no board) | | | | | | |
+
+Snowflake column (Stage 3), shown as OPENED / CLOSED / CHANGED from `MART.FACT_JOB_POSTING_EVENT`, cut at the Stage 1 snapshot (`polled_at <= 2026-12-06 03:30:13 -08:00`). At that cut-off the team-wide totals are 12,629 / 2 / 3, the same as Stage 1, so **both employers match**.
+
+The events keep coming, so the numbers above are a snapshot. After the refresh on 2026-12-08 (last poll 2026-12-08 00:45 -08:00), Snowflake has 18,714 events in total (12,908 / 307 / 5,499):
+
+| Employer | OPENED | CLOSED | CHANGED | Distinct job ids | Open now (`V_OPEN_ROLES_WITH_HISTORY`) |
+|---|---|---|---|---|---|
+| Stripe | 763 | 21 | 7 | 761 | 742 |
+| Databricks | 854 | 16 | 20 | 853 | 838 |
+
+Open now = OPENED - CLOSED here (Stripe 763 - 21 = 742; Databricks 854 - 16 = 838). Some job ids were opened twice because they closed and reopened (Stripe 2, Databricks 1). Check the App column against this view on the same day, because the numbers move every 15 minutes.
 
 ## Known reasons numbers can legitimately differ
 - Silver/Cloud SQL may drop or merge rows (cleaning, crosswalk): list the rule that explains each gap.
