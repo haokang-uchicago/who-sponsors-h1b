@@ -118,3 +118,11 @@ def test_cloudsql_build_rows_nulls_and_employer():
     assert d[0]["salary_min"] is None and d[0]["location_raw"] is None
     assert d[0]["updated_at"].tzinfo is None and d[1]["updated_at"] is None
     assert d[0]["mentions_no_sponsorship"] is False and d[1]["mentions_no_sponsorship"] is True
+
+
+def test_cloudsql_stale_keys():
+    from ingestion.cloudsql.upsert_job_postings import stale_keys
+    existing = [("greenhouse", "a", "1"), ("greenhouse", "a", "2"), ("lever", "b", "9")]
+    live = [("greenhouse", "a", "1"), ("lever", "b", "9"), ("lever", "b", "10")]
+    assert stale_keys(existing, live) == [("greenhouse", "a", "2")]
+    assert stale_keys([], live) == []

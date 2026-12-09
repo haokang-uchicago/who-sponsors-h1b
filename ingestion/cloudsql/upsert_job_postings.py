@@ -50,10 +50,13 @@ ON DUPLICATE KEY UPDATE employer_id=VALUES(employer_id), title=VALUES(title), lo
   mentions_no_sponsorship=VALUES(mentions_no_sponsorship), updated_at=VALUES(updated_at)""".format(
     cols=", ".join(COLUMNS), ph=", ".join(["%s"] * len(COLUMNS)))
 
-# Delete postings that are no longer open. Keys of the current state go to a temp table first.
-TMP_SQL = "CREATE TEMPORARY TABLE IF NOT EXISTS _live_keys (source VARCHAR(16), slug VARCHAR(128), job_id VARCHAR(64), PRIMARY KEY (source, slug, job_id))"
-DELETE_SQL = ("DELETE jp FROM job_posting jp LEFT JOIN _live_keys k "
-              "ON jp.source=k.source AND jp.slug=k.slug AND jp.job_id=k.job_id WHERE k.job_id IS NULL")
+DELETE_SQL = "DELETE FROM job_posting WHERE source = %s AND slug = %s AND job_id = %s"
+
+
+def stale_keys(existing, live):
+    """Keys present in the table but not in the current state. Plain Python so the database user only needs
+    SELECT / INSERT / UPDATE / DELETE on job_posting (no CREATE TEMPORARY TABLE)."""
+    return sorted(set(map(tuple, existing)) - set(map(tuple, live)))
 
 
 def _read_parquet_dir(prefix):
@@ -114,12 +117,12 @@ def sync(conn, rows, create_table=False, chunk=1000):
             cur.execute(CREATE_SQL)
         for i in range(0, len(rows), chunk):
             cur.executemany(UPSERT_SQL, rows[i:i + chunk])
-        cur.execute(TMP_SQL)
-        cur.execute("DELETE FROM _live_keys")
-        keys = [(r[1], r[2], r[3]) for r in rows]
-        for i in range(0, len(keys), chunk):
-            cur.executemany("INSERT INTO _live_keys VALUES (%s, %s, %s)", keys[i:i + chunk])
-        deleted = cur.execute(DELETE_SQL)
+        live = [(r[1], r[2], r[3]) for r in rows]
+        cur.execute("SELECT source, slug, job_id FROM job_posting")
+        stale = stale_keys(cur.fetchall(), live)
+        deleted = 0
+        for i in range(0, len(stale), chunk):
+            deleted += cur.executemany(DELETE_SQL, stale[i:i + chunk]) or 0
         cur.execute("SELECT COUNT(*) FROM job_posting")
         total = cur.fetchone()[0]
     conn.commit()
