@@ -55,3 +55,9 @@ LCA row counts match DOL Selected Statistics per the warehouse owner's expected 
 - LCA FY2024 (stretch): not available yet.
 - Snowflake and Cloud SQL writes (other stages).
 - USCIS FY2024+ is not published on the Data Hub page; see `docs/DECISIONS.md`.
+
+
+## 2026-12-09: Cloud SQL job_posting
+- `ingestion/cloudsql/upsert_job_postings.py` run against the team instance (`who-sponsors-h1b-516901:us-central1:who-sponsors-mysql`) through the Auth Proxy: 12,601 open postings across 55 boards upserted, 0 closed rows to delete, `job_posting` now has 12,601 rows = `silver/job_posting_state/`.
+- First attempt failed with MySQL error 1044 (`CREATE TEMPORARY TABLE` not allowed for the least-privilege `ingest` user); fixed by diffing keys in Python (PR #58).
+- Not scheduled yet: run it again before each demo so the app shows current postings.
