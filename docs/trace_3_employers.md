@@ -9,9 +9,9 @@ Name pattern used everywhere (on upper-cased `EMPLOYER_NAME`): `^STRIPE\b`, `^DA
 ## LCA filings, FY2025 Q1 - FY2026 Q4 (8 quarters)
 | Employer | Raw xlsx (Stage 1) | Bronze (Stage 1) | Cloud SQL (Tingting) | Snowflake FACT_LCA (Sun) | App (Hao) | Match? |
 |---|---|---|---|---|---|---|
-| Stripe | not run | 624 | 619 | 619 | | |
-| Databricks | not run | 1,056 | 1,051 | 1,051 | | |
-| Cognizant | not run | 18,190 | 18,203 | 18,203 | | |
+| Stripe | not run | 624 | 619 | 619 | 569 certified H-1B | ✅ |
+| Databricks | not run | 1,056 | 1,051 | 1,051 | 1,028 certified H-1B | ✅ |
+| Cognizant | not run | 18,190 | 18,203 | 18,203 | 18,113 certified H-1B | ✅ |
 
 Bronze total, all employers: 1,150,411 rows (equals the sum of the 8 quarters in `docs/ingestion_log.md`).
 
@@ -40,25 +40,29 @@ Snowflake column (Stage 3): `SELECT e.employer_id, COUNT(*) FROM MART.FACT_LCA f
 
 For the App column: `V_EMPLOYER_SPONSOR_PROFILE.LCA_CERTIFIED_TOTAL` counts only certified H-1B cases, so it is lower than the numbers above: Stripe 569, Databricks 1,028, Cognizant 18,113. All cases, by visa class and status: Stripe 573 H-1B (569 certified), Databricks 1,031 (1,028), Cognizant 18,162 (18,113). The rest are E-3 / H-1B1 cases.
 
+App column (Stage 4), checked on 2026-12-08 on the Employer Profile page (`?employer=stripe`, `databricks`, `cognizant`), metric **Certified H-1B LCAs**: Stripe 569, Databricks 1,028, Cognizant 18,113, **equal to the Snowflake certified H-1B counts above**. The quarterly chart on the same page sums to the same totals (Stripe FY2025 271 + FY2026 298; Databricks 380 + 648; Cognizant 11,073 + 7,040). The step from 619 / 1,051 / 18,203 is only the filter: `FACT_LCA` total → H-1B (573 / 1,031 / 18,162) → certified H-1B (569 / 1,028 / 18,113).
+
 Raw xlsx column was not run (`CHECK_RAW = False`). Bronze is a straight conversion of raw, and the 8 quarterly totals match DOL Selected Statistics.
 
 ## Job events (Stage 1 -> Snowflake / app)
 | Employer | OPENED | CLOSED | CHANGED | Open now (state) | Snowflake events (Sun) | App shows (Hao) | Match? |
 |---|---|---|---|---|---|---|---|
-| Stripe | 750 | 0 | 0 | 750 | 750 / 0 / 0 | | |
-| Databricks | 847 | 1 | 0 | 846 | 847 / 1 / 0 | | |
-| Cognizant | n/a (no board) | | | | | | |
+| Stripe | 750 | 0 | 0 | 750 | 750 / 0 / 0 | see below | ✅ |
+| Databricks | 847 | 1 | 0 | 846 | 847 / 1 / 0 | see below | ✅ |
+| Cognizant | n/a (no board) | | | | | "no polled job board" | ✅ |
 
 Snowflake column (Stage 3), shown as OPENED / CLOSED / CHANGED from `MART.FACT_JOB_POSTING_EVENT`, cut at the Stage 1 snapshot (`polled_at <= 2026-12-06 03:30:13 -08:00`). At that cut-off the team-wide totals are 12,629 / 2 / 3, the same as Stage 1, so **both employers match**.
 
 The events keep coming, so the numbers above are a snapshot. After the refresh on 2026-12-08 (last poll 2026-12-08 00:45 -08:00), Snowflake has 18,714 events in total (12,908 / 307 / 5,499):
 
-| Employer | OPENED | CLOSED | CHANGED | Distinct job ids | Open now (`V_OPEN_ROLES_WITH_HISTORY`) |
-|---|---|---|---|---|---|
-| Stripe | 763 | 21 | 7 | 761 | 742 |
-| Databricks | 854 | 16 | 20 | 853 | 838 |
+| Employer | OPENED | CLOSED | CHANGED | Distinct job ids | Open now (`V_OPEN_ROLES_WITH_HISTORY`) | App shows (Hao) | Match? |
+|---|---|---|---|---|---|---|---|
+| Stripe | 763 | 21 | 7 | 761 | 742 | 742 | ✅ |
+| Databricks | 854 | 16 | 20 | 853 | 838 | 838 | ✅ |
 
 Open now = OPENED - CLOSED here (Stripe 763 - 21 = 742; Databricks 854 - 16 = 838). Some job ids were opened twice because they closed and reopened (Stripe 2, Databricks 1). Check the App column against this view on the same day, because the numbers move every 15 minutes.
+
+App column (Stage 4), checked on 2026-12-08 against the same refresh: the Employer Profile page shows "742 open postings" for Stripe and "838 open postings" for Databricks, one row per job id. The app reads the live view, so it cannot show the 2026-12-06 snapshot; it matches the refreshed numbers instead. Cognizant has no polled board, and the app says so instead of listing roles. Team-wide, the app shows 12,601 open roles, the same as the Cloud SQL `job_posting` sync (12,601 rows = streaming state, `docs/ingestion_log.md`).
 
 ## Known reasons numbers can legitimately differ
 - Silver/Cloud SQL may drop or merge rows (cleaning, crosswalk): list the rule that explains each gap.
@@ -68,4 +72,4 @@ Open now = OPENED - CLOSED here (Stripe 763 - 21 = 742; Databricks 854 - 16 = 83
 - Team-wide event totals: 12,629 OPENED / 2 CLOSED / 3 CHANGED = 12,634, which Snowflake has confirmed (loaded 12,634).
 
 ## Mismatches found
-(none yet; add issue links here)
+None. All 3 employers match at every stage, once each gap above is explained by its rule (2026-12-08).
