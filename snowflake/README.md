@@ -94,4 +94,4 @@ DOL counts a `Certified - Withdrawn` case as **certified** if it was certified i
 | referential | every fact foreign key exists in its dimension | any orphan |
 | distribution | LCA cases per fiscal year; decision date inside the file's quarter | year outside 2020–2027 |
 | wage | offered < prevailing, > $1M, < $30K (certified H-1B) | WARN only |
-| reconciliation | file rows = STAGING rows (LOAD_AUDIT); distinct cases STAGING = FACT_LCA; USCIS approvals STAGING = fact; STAGING vs DOL Selected Statistics | any lost row; DOL gap > 2% |
+| reconciliation | file rows = STAGING rows (LOAD_AUDIT; one check per file, but all streaming part files in `silver/job_posting_event/` form one check that names any file that doesn't match); distinct cases STAGING = FACT_LCA; USCIS approvals STAGING = fact; STAGING vs DOL Selected Statistics | any lost row; DOL gap > 2% |
