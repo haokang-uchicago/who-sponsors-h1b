@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS job_posting (
   job_id VARCHAR(64) NOT NULL,
   employer_id VARCHAR(128),
   title VARCHAR(512),
-  location_raw VARCHAR(512),
+  location_raw TEXT,
   salary_min DOUBLE,
   salary_max DOUBLE,
   mentions_no_sponsorship BOOLEAN,
