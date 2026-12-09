@@ -66,7 +66,7 @@ python -m ingestion.cloudsql.upsert_job_postings                  # normal run; 
 ```
 Needs `CLOUDSQL_*` in `.env` and a network path to the instance. If the DDL from #6 differs from the columns in this script
 (`employer_id, source, slug, job_id, title, location_raw, salary_min, salary_max, mentions_no_sponsorship, updated_at`), change `COLUMNS`/`CREATE_SQL`.
-Not yet run against a real MySQL server.
+First real run on 2026-12-09 against the team instance (via the Cloud SQL Auth Proxy from Cloud Shell, user `ingest`): upserted 12,601, `job_posting` = 12,601 = state. The `ingest` user has only SELECT/INSERT/UPDATE/DELETE, so the script uses no temp tables.
 
 ## 6. Shutting down
 After the demo: delete the `poller` VM, pause the Databricks Job, and (optionally) empty `raw/jobs/` to stop storage growth.
