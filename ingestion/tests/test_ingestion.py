@@ -126,3 +126,25 @@ def test_cloudsql_stale_keys():
     live = [("greenhouse", "a", "1"), ("lever", "b", "9"), ("lever", "b", "10")]
     assert stale_keys(existing, live) == [("greenhouse", "a", "2")]
     assert stale_keys([], live) == []
+
+
+def test_eda_stats_small_example():
+    import pandas as pd
+    from ingestion.eda_job_postings import stats
+    state = pd.DataFrame([
+        {"source": "greenhouse", "slug": "a", "job_id": "1", "salary_min": None, "salary_max": None, "mentions_no_sponsorship": False},
+        {"source": "greenhouse", "slug": "a", "job_id": "2", "salary_min": None, "salary_max": None, "mentions_no_sponsorship": True},
+        {"source": "lever", "slug": "b", "job_id": "3", "salary_min": 100.0, "salary_max": 200.0, "mentions_no_sponsorship": False}])
+    events = pd.DataFrame([
+        {"event_type": "OPENED", "source": "greenhouse", "slug": "a", "job_id": "1", "polled_at": "2026-12-06T10:00:00Z"},
+        {"event_type": "CLOSED", "source": "greenhouse", "slug": "a", "job_id": "1", "polled_at": "2026-12-06T10:15:00Z"},
+        {"event_type": "OPENED", "source": "greenhouse", "slug": "a", "job_id": "1", "polled_at": "2026-12-07T10:00:00Z"},
+        {"event_type": "CHANGED", "source": "lever", "slug": "b", "job_id": "3", "polled_at": "2026-12-07T11:00:00Z"}])
+    out = stats(state, events, {"a": "Alpha"})
+    assert out["open_postings"] == 3 and out["boards_with_open_postings"] == 2
+    assert out["top_boards"][0]["employer"] == "Alpha" and out["share_of_open_in_top"]["top1"] == round(2 / 3, 4)
+    assert out["missing_salary_range"]["total"] == 2
+    assert out["missing_salary_range"]["by_source"]["greenhouse"] == {"missing": 2, "of": 2}
+    assert out["says_no_sponsorship"] == 1 and out["events_by_type"]["OPENED"] == 2
+    assert out["events_by_day_and_type"]["2026-12-06"] == {"CLOSED": 1, "OPENED": 1}
+    assert out["job_ids_opened_more_than_once"] == 1
