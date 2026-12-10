@@ -33,7 +33,7 @@ by_fy AS (
 top_soc AS (
   SELECT employer_key,
          ARRAY_AGG(OBJECT_CONSTRUCT('soc_code', soc_code, 'soc_title', soc_title, 'lca_count', n))
-           WITHIN GROUP (ORDER BY n DESC) AS top_soc_codes
+           WITHIN GROUP (ORDER BY n DESC, soc_code) AS top_soc_codes
   FROM (SELECT employer_key, soc_code, ANY_VALUE(soc_title) AS soc_title, COUNT(*) AS n
         FROM h1b WHERE soc_code IS NOT NULL GROUP BY 1, 2
         QUALIFY ROW_NUMBER() OVER (PARTITION BY employer_key ORDER BY COUNT(*) DESC, soc_code) <= 3)
