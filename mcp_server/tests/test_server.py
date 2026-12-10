@@ -42,6 +42,8 @@ def test_min_signal_selects_signals_up_to_threshold(monkeypatch):
                                      "first_seen_at", "source", "slug", "job_id"])
 
     monkeypatch.setattr(server.q, "open_roles", fake_open_roles)
+    monkeypatch.setattr(server.q, "open_roles_by_employer_for",
+                        lambda *a, **k: pd.DataFrame({"employer_id": ["x"], "employer_name": ["X"], "roles": [0]}))
     out = _call("list_open_roles", {"min_signal": "weak", "state": "ca", "limit": 1000})
     assert seen == {"signals": ["STRONG", "SOME", "WEAK"], "state": "CA", "limit": 100, "scopes": ["US", "UNCLEAR"]}
     assert out["count"] == 0
@@ -54,3 +56,28 @@ def test_clean_makes_values_json_safe():
     out = server._clean({"a": Decimal("0.123456"), "b": float("nan"), "c": ts, "d": [Decimal("1")], "e": 2.0})
     assert out == {"a": 0.1235, "b": None, "c": ts.isoformat(), "d": [1], "e": 2}
     json.dumps(out)
+
+
+def test_state_filter_finds_a_state_anywhere_in_a_multi_place_location():
+    import re
+
+    p = server.q._state_filter_params("il")
+    code, name = re.compile(p["state_code_re"]), re.compile(p["state_name_re"], re.I)
+    assert p["state"] == "IL"
+    assert code.fullmatch("Bellevue, WA; Chicago, IL; Menlo Park, CA")
+    assert name.fullmatch("US-Remote; US-Chicago")
+    assert not code.fullmatch("Bellevue, WA; San Francisco, CA") and not name.fullmatch("Bellevue, WA")
+    assert server.q._state_filter_params("") == {"state": None, "state_code_re": None, "state_name_re": None}
+
+
+def test_truncated_results_report_totals_per_employer(monkeypatch):
+    row = {c: None for c in ["employer_id", "employer_name", "title", "location_raw", "location_scope", "work_state",
+                             "sponsorship_signal", "mapped_soc_title", "employer_lca_same_soc", "employer_lca_same_soc_state",
+                             "median_wage_same_soc", "share_level_3_4_same_soc", "initial_approval_rate", "first_seen_at",
+                             "source", "slug", "job_id"]}
+    monkeypatch.setattr(server.q, "open_roles", lambda *a, **k: pd.DataFrame([row]))
+    monkeypatch.setattr(server.q, "open_roles_by_employer_for",
+                        lambda *a, **k: pd.DataFrame({"employer_id": ["a", "b"], "employer_name": ["A", "B"], "roles": [7, 3]}))
+    out = _call("list_open_roles", {"limit": 1})
+    assert out["truncated"] and out["total_matching"] == 10
+    assert [e["roles"] for e in out["matching_by_employer"]] == [7, 3]

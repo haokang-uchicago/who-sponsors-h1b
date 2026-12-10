@@ -35,7 +35,9 @@ k[0].metric("Certified H-1B LCAs", c.fmt_int(s["certified_lcas"]))
 k[1].metric("Employers", c.fmt_int(s["employers"]))
 k[2].metric("Median offered wage", c.fmt_money(s["wage_median"]),
             help=f"25th–75th percentile: {c.fmt_money(s['wage_p25'])} – {c.fmt_money(s['wage_p75'])}")
-k[3].metric("Level III–IV share", c.fmt_pct((s["share_level_iii"] or 0) + (s["share_level_iv"] or 0)))
+known = 1 - (s.get("share_level_unknown") or 0)
+k[3].metric("Level III–IV share", c.fmt_pct(((s["share_level_iii"] or 0) + (s["share_level_iv"] or 0)) / known) if known else "–",
+            help="Among LCAs with a reported wage level")
 
 if not s["certified_lcas"]:
     st.warning(f"No certified H-1B LCAs for this occupation in {where}.")

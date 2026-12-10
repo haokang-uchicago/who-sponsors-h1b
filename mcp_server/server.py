@@ -123,11 +123,22 @@ def list_open_roles(
     signals = q.SIGNALS[: SIGNAL_RANK[min_signal] + 1]
     limit = min(max(limit, 1), 100)
     scopes = q.LOCATION_SCOPES if include_outside_us else q.DEFAULT_SCOPES
-    df = q.open_roles(keyword, employer_id or None, (state or "").upper() or None, signals, limit, scopes)
+    state_v = (state or "").upper() or None
+    df = q.open_roles(keyword, employer_id or None, state_v, signals, limit, scopes)
     cols = ["employer_id", "employer_name", "title", "location_raw", "location_scope", "work_state", "sponsorship_signal", "mapped_soc_title",
             "employer_lca_same_soc", "employer_lca_same_soc_state", "median_wage_same_soc", "share_level_3_4_same_soc",
             "initial_approval_rate", "first_seen_at", "source", "slug", "job_id"]
-    return {"count": int(len(df)), "truncated": len(df) == limit, "signal_meaning": q.SIGNAL_HELP, "roles": _records(df, cols)}
+    out = {"count": int(len(df)), "truncated": len(df) == limit, "signal_meaning": q.SIGNAL_HELP}
+    if out["truncated"]:  # say how many there are, per employer, so the answer is not limited to the first page
+        by_emp = q.open_roles_by_employer_for(keyword, employer_id or None, state_v, signals, scopes)
+        out["total_matching"] = int(by_emp["roles"].sum())
+        out["matching_by_employer"] = _records(by_emp)
+    out["field_notes"] = {
+        "employer_lca_same_soc_state": "certified H-1B LCAs for this SOC in work_state; null when the state is unknown",
+        "share_level_3_4_same_soc": "share of Level III-IV among this SOC's LCAs with a reported wage level",
+    }
+    out["roles"] = _records(df, cols)
+    return out
 
 
 @mcp.tool()
@@ -165,7 +176,17 @@ def who_sponsors_role(role: str, state: str = "", city: str = "", limit: int = 1
 def data_status() -> dict:
     """What data the warehouse holds, how fresh the job postings are, and the latest data-quality results."""
     o = q.overview()
-    return _clean({**o, "note": "LCA = Labor Condition Application (a filing, not a hire). USCIS data lag the LCA data."})
+    dq = q.dq_checks()
+    not_passing = dq[dq["status"] != "PASS"]
+    return _clean({
+        **o,
+        "dq_run_at": dq["run_at"].max() if len(dq) else None,
+        "dq_not_passing": _records(not_passing, ["status", "check_group", "check_name", "object_name", "expected", "actual", "detail"]),
+        "dq_rules": "FAIL stops the build: empty tables, duplicate or orphan keys, file-to-table row counts, nulls in key "
+                    "columns, fiscal years out of range, and DOL reconciliation gaps over 2%. WARN: gaps up to 2%, "
+                    "optional fields missing above a threshold, unknown wage levels, unmapped posting titles.",
+        "note": "LCA = Labor Condition Application (a filing, not a hire). USCIS data lag the LCA data.",
+    })
 
 
 if __name__ == "__main__":

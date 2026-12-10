@@ -226,12 +226,49 @@ _STATE_SQL = "COALESCE(REGEXP_SUBSTR(location_raw, ',\\\\s*(" + _ABBR + ")\\\\b'
 ) + "\n    END, posting_state)"
 
 # V_OPEN_ROLES_WITH_HISTORY plus location_scope and work_state (parsed from the text, else the view's posting_state).
-OPEN_ROLES = f"""(
+# Two view columns are recomputed here:
+# - employer_lca_same_soc_state: the view counts on its own posting_state and writes 0 when that is null, which
+#   reads as "never sponsored this job in this state". We count on work_state and return NULL when it is unknown.
+# - share_level_3_4_same_soc: the view averages over all LCAs, so UNKNOWN wage levels pull it down. We use only
+#   LCAs with a reported level (I-IV), like avg_lottery_entries.
+_SCOPED = f"""(
   SELECT r.*, IFF(r.location_scope = 'US', {_STATE_SQL.replace("posting_state", "r.posting_state").replace("location_raw", "r.location_raw")}, NULL) AS work_state
   FROM (SELECT v.*, {LOCATION_SCOPE_SQL} AS location_scope FROM V_OPEN_ROLES_WITH_HISTORY v) r
 )"""
+OPEN_ROLES = f"""(
+  WITH h1b AS (
+    SELECT f.employer_key, o.soc_code, g.state, f.wage_level
+    FROM FACT_LCA f
+    JOIN DIM_OCCUPATION o ON o.occupation_key = f.occupation_key
+    LEFT JOIN DIM_GEO g ON g.geo_key = f.geo_key
+    WHERE f.visa_class = 'H-1B' AND f.is_certified
+      AND f.employer_key IN (SELECT DISTINCT employer_key FROM V_OPEN_ROLES_WITH_HISTORY)
+  ), soc_state AS (
+    SELECT employer_key, soc_code, state, COUNT(*) AS n FROM h1b GROUP BY 1, 2, 3
+  ), soc_level AS (
+    SELECT employer_key, soc_code,
+           COUNT_IF(wage_level IN ('III', 'IV')) / NULLIF(COUNT_IF(wage_level IN ('I', 'II', 'III', 'IV')), 0) AS share_level_3_4
+    FROM h1b GROUP BY 1, 2
+  )
+  SELECT s.* EXCLUDE (employer_lca_same_soc_state, share_level_3_4_same_soc),
+         IFF(s.work_state IS NULL OR s.mapped_soc_code IS NULL, NULL, COALESCE(ss.n, 0)) AS employer_lca_same_soc_state,
+         lv.share_level_3_4 AS share_level_3_4_same_soc
+  FROM {_SCOPED} s
+  LEFT JOIN soc_state ss ON ss.employer_key = s.employer_key AND ss.soc_code = s.mapped_soc_code AND ss.state = s.work_state
+  LEFT JOIN soc_level lv ON lv.employer_key = s.employer_key AND lv.soc_code = s.mapped_soc_code
+)"""
 LOCATION_SCOPES = ["US", "UNCLEAR", "OUTSIDE_US"]
 DEFAULT_SCOPES = ["US", "UNCLEAR"]
+
+
+def _state_filter_params(state: str | None) -> dict:
+    """Regexes that find a state anywhere in a multi-place location ("Bellevue, WA; Chicago, IL" matches IL)."""
+    state = (state or "").upper() or None
+    if state is None:
+        return {"state": None, "state_code_re": None, "state_name_re": None}
+    names = "|".join(x for x in (_STATES.get(state), _CITIES.get(state)) if x) or "(?!)"
+    return {"state": state, "state_code_re": f".*(,|^|;|\\|)\\s*{state}\\b.*",
+            "state_name_re": f".*\\b({names})\\b.*"}
 LOCATION_HELP = {
     "US": "lists a US city, state or 'United States' (a posting that also lists other countries counts as US)",
     "UNCLEAR": "no place we can read, e.g. 'Hybrid', 'Distributed', 'In-Office'",
@@ -240,6 +277,22 @@ LOCATION_HELP = {
 
 
 # ---------------------------------------------------------------- open roles
+
+def _open_roles_where(keyword, employer_id, state, signals, scopes) -> tuple[str, dict]:
+    signals = signals or SIGNALS
+    scopes = scopes or DEFAULT_SCOPES
+    where = f"""
+        WHERE (%(kw)s IS NULL OR title ILIKE %(kw)s)
+          AND (%(emp)s IS NULL OR employer_id = %(emp)s)
+          AND (%(state)s IS NULL OR work_state = %(state)s
+               OR (location_scope = 'US' AND (REGEXP_LIKE(location_raw, %(state_code_re)s, 'c')
+                                              OR REGEXP_LIKE(location_raw, %(state_name_re)s, 'i'))))
+          AND sponsorship_signal IN ({", ".join(f"%(s{i})s" for i in range(len(signals)))})
+          AND location_scope IN ({", ".join(f"%(l{i})s" for i in range(len(scopes)))})"""
+    params = {"kw": _like(keyword), "emp": employer_id or None, **_state_filter_params(state),
+              **{f"s{i}": x for i, x in enumerate(signals)}, **{f"l{i}": x for i, x in enumerate(scopes)}}
+    return where, params
+
 
 def open_roles(
     keyword: str = "",
@@ -252,10 +305,9 @@ def open_roles(
     """Open postings with the employer's H-1B history for that kind of role.
 
     scopes: location scopes to keep (default US and UNCLEAR, i.e. drop postings that are only outside the US).
-    state: 2-letter code, matched against work_state (parsed from the location text).
+    state: 2-letter code; matches work_state or any place of that state in a multi-place location.
     """
-    signals = signals or SIGNALS
-    scopes = scopes or DEFAULT_SCOPES
+    where, params = _open_roles_where(keyword, employer_id, state, signals, scopes)
     return run(
         f"""
         SELECT employer_id, employer_name, title, location_raw, location_scope, work_state,
@@ -263,28 +315,43 @@ def open_roles(
                employer_lca_total, median_wage_same_soc, share_level_3_4_same_soc, initial_approval_rate,
                salary_min, salary_max, mentions_no_sponsorship, first_seen_at, source, slug, job_id
         FROM {OPEN_ROLES}
-        WHERE (%(kw)s IS NULL OR title ILIKE %(kw)s)
-          AND (%(emp)s IS NULL OR employer_id = %(emp)s)
-          AND (%(state)s IS NULL OR work_state = %(state)s)
-          AND sponsorship_signal IN ({", ".join(f"%(s{i})s" for i in range(len(signals)))})
-          AND location_scope IN ({", ".join(f"%(l{i})s" for i in range(len(scopes)))})
+        {where}
         ORDER BY DECODE(sponsorship_signal, 'STRONG', 1, 'SOME', 2, 'WEAK', 3, 'NONE', 4, 5),
                  employer_lca_same_soc DESC NULLS LAST, first_seen_at DESC
         LIMIT %(limit)s
         """,
-        {"kw": _like(keyword), "emp": employer_id or None, "state": state or None, "limit": int(limit),
-         **{f"s{i}": s for i, s in enumerate(signals)}, **{f"l{i}": x for i, x in enumerate(scopes)}},
+        {**params, "limit": int(limit)},
+    )
+
+
+def open_roles_by_employer_for(
+    keyword: str = "",
+    employer_id: str | None = None,
+    state: str | None = None,
+    signals: list[str] | None = None,
+    scopes: list[str] | None = None,
+) -> pd.DataFrame:
+    """How many postings match the same filters as open_roles(), per employer (no limit)."""
+    where, params = _open_roles_where(keyword, employer_id, state, signals, scopes)
+    return run(
+        f"""
+        SELECT employer_id, employer_name, COUNT(*) AS roles
+        FROM {OPEN_ROLES}
+        {where}
+        GROUP BY 1, 2 ORDER BY roles DESC, employer_name
+        """,
+        params,
     )
 
 
 def open_role_states() -> list[str]:
-    df = run(f"SELECT DISTINCT work_state FROM {OPEN_ROLES} WHERE work_state IS NOT NULL ORDER BY 1")
+    df = run(f"SELECT DISTINCT work_state FROM {_SCOPED} WHERE work_state IS NOT NULL ORDER BY 1")
     return df["work_state"].tolist()
 
 
 def open_roles_by_signal() -> pd.DataFrame:
     """Open roles by sponsorship signal and location scope."""
-    return run(f"SELECT sponsorship_signal, location_scope, COUNT(*) AS roles FROM {OPEN_ROLES} GROUP BY 1, 2")
+    return run(f"SELECT sponsorship_signal, location_scope, COUNT(*) AS roles FROM {_SCOPED} GROUP BY 1, 2")
 
 
 def open_roles_by_employer() -> pd.DataFrame:
@@ -295,7 +362,7 @@ def open_roles_by_employer() -> pd.DataFrame:
                COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal IN ('STRONG', 'SOME')) AS roles_with_history,
                COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal = 'SAYS_NO_SPONSORSHIP') AS says_no_sponsorship,
                MAX(employer_lca_total) AS employer_lca_total
-        FROM {OPEN_ROLES} GROUP BY 1, 2 ORDER BY open_roles DESC, all_open_roles DESC
+        FROM {_SCOPED} GROUP BY 1, 2 ORDER BY open_roles DESC, all_open_roles DESC
         """
     )
 
@@ -356,11 +423,11 @@ def sponsors_for_role(soc_code: str, state: str | None = None, city: str | None 
           WHERE {_place_filter()}
         ), roles AS (
           SELECT employer_id, COUNT(*) AS open_roles_same_soc
-          FROM {OPEN_ROLES} WHERE mapped_soc_code = %(soc)s AND location_scope <> 'OUTSIDE_US' GROUP BY 1
+          FROM {_SCOPED} WHERE mapped_soc_code = %(soc)s AND location_scope <> 'OUTSIDE_US' GROUP BY 1
         )
         SELECT l.employer_id, ANY_VALUE(l.employer_name) AS employer_name, COUNT(*) AS certified_lcas,
                MEDIAN(l.offered_wage_annual) AS median_wage,
-               AVG(IFF(l.wage_level IN ('III', 'IV'), 1, 0)) AS share_level_3_4,
+               COUNT_IF(l.wage_level IN ('III', 'IV')) / NULLIF(COUNT_IF(l.wage_level IN ('I', 'II', 'III', 'IV')), 0) AS share_level_3_4,
                ANY_VALUE(l.platform) IS NOT NULL AS has_job_board,
                COALESCE(ANY_VALUE(r.open_roles_same_soc), 0) AS open_roles_same_soc
         FROM lca l LEFT JOIN roles r ON r.employer_id = l.employer_id
@@ -381,7 +448,8 @@ def role_place_summary(soc_code: str, state: str | None = None, city: str | None
                AVG(IFF(f.wage_level = 'I', 1, 0)) AS share_level_i,
                AVG(IFF(f.wage_level = 'II', 1, 0)) AS share_level_ii,
                AVG(IFF(f.wage_level = 'III', 1, 0)) AS share_level_iii,
-               AVG(IFF(f.wage_level = 'IV', 1, 0)) AS share_level_iv
+               AVG(IFF(f.wage_level = 'IV', 1, 0)) AS share_level_iv,
+               AVG(IFF(f.wage_level IN ('I', 'II', 'III', 'IV'), 0, 1)) AS share_level_unknown
         FROM FACT_LCA f
         JOIN DIM_OCCUPATION o ON o.occupation_key = f.occupation_key
         LEFT JOIN DIM_GEO g ON g.geo_key = f.geo_key
@@ -420,10 +488,10 @@ def overview() -> dict:
         f"""
         SELECT
           (SELECT COUNT(*) FROM V_OPEN_ROLES_WITH_HISTORY) AS all_open_roles,
-          (SELECT COUNT_IF(location_scope = 'OUTSIDE_US') FROM {OPEN_ROLES}) AS open_roles_outside_us,
-          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US') FROM {OPEN_ROLES}) AS open_roles,
+          (SELECT COUNT_IF(location_scope = 'OUTSIDE_US') FROM {_SCOPED}) AS open_roles_outside_us,
+          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US') FROM {_SCOPED}) AS open_roles,
           (SELECT COUNT(DISTINCT employer_id) FROM V_OPEN_ROLES_WITH_HISTORY) AS polled_employers,
-          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal IN ('STRONG', 'SOME')) FROM {OPEN_ROLES}) AS roles_with_history,
+          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal IN ('STRONG', 'SOME')) FROM {_SCOPED}) AS roles_with_history,
           (SELECT MAX(last_event_at) FROM V_OPEN_ROLES_WITH_HISTORY) AS postings_as_of,
           (SELECT COUNT(*) FROM FACT_LCA WHERE visa_class = 'H-1B' AND is_certified) AS certified_h1b_lcas,
           (SELECT COUNT_IF(lca_certified_total > 0) FROM V_EMPLOYER_SPONSOR_PROFILE) AS sponsoring_employers,
