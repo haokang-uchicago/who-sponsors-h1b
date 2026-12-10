@@ -145,10 +145,11 @@ def chart_open_roles():
         share = r.roles / total
         ax.text(r.roles + sig["roles"].max() * 0.012, yi, f"{r.roles:,.0f}  ({'<1%' if share < 0.005 else f'{share:.0%}'})",
                 va="center", fontsize=14, color=TEXT, fontweight="bold" if s in ("STRONG", "SOME") else "normal")
-    strong_some = sig.loc[["STRONG", "SOME"], "roles"].sum()
+    # every signal except NONE means the employer has certified H-1B LCAs in FY2025-FY2026 (as in the report)
+    at_sponsors = total - sig.loc["NONE", "roles"]
     _titles(
         fig,
-        f"{strong_some / total:.0%} of US open roles are at H-1B sponsors, but only {sig.loc['STRONG', 'roles'] / total:.0%} "
+        f"{at_sponsors / total:.0%} of US open roles are at employers with H-1B LCAs, but only {sig.loc['STRONG', 'roles'] / total:.0%} "
         "have a strong record for that job",
         f"{total:,} open postings in the US (or with no stated place) on the polled Greenhouse and Lever boards, by the "
         f"employer's certified H-1B LCAs for the posting's occupation (SOC).\n{outside_us:,} more postings are only outside the US and are left out.",

@@ -169,8 +169,10 @@ def build_pdf() -> None:
             while j < len(lines) and not lines[j].strip():
                 j += 1
             m = re.match(r"!\[(.*?)\]\((.+?)\)", lines[j]) if j < len(lines) else None
-            if m:  # keep a sub-heading on the same page as its chart
-                story.append(KeepTogether([head, image((HERE / m.group(2)).resolve()), Spacer(1, 6)]))
+            if m:  # keep a sub-heading on the same page as its chart(s)
+                paths = [(HERE / x.group(2)).resolve() for x in re.finditer(r"!\[(.*?)\]\((.+?)\)", lines[j])]
+                fig = image(paths[0]) if len(paths) == 1 else images_row(paths)
+                story.append(KeepTogether([head, fig, Spacer(1, 6)]))
                 i = j
             else:
                 story.append(head)
