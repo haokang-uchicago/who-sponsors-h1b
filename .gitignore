@@ -28,3 +28,6 @@ venv/
 
 # ref/ files are small deliverables, keep them in git
 !ref/*.csv
+
+# submission zip (scripts/make_submission_zip.py)
+dist/

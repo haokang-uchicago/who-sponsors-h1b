@@ -81,6 +81,8 @@ All SQL for serving lives in one module, `app/queries.py`, which connects as the
 
 *Claude Desktop with the `who-sponsors` server, December 9, 2026. Left: the Chicago data-scientist question, answered with two tool calls. Right: for Stripe, Claude chains `find_employer`, `employer_profile` and `list_open_roles`. Every number shown matches the app and Snowflake.*
 
+Performance was measured with Snowflake's result cache off, on the XS warehouse. Most app pages and MCP tools answer in 0.1 to 3 seconds, and the slowest, the first Open Roles listing, in 2.4 to 5.6 seconds; the first connection takes 0.8 seconds and is reused. Two changes mattered: the home page's headline query used to recompute the postings view six times (12 seconds) and now reads each source once (under 2 seconds, same numbers), and count-only queries skip the extra join to `FACT_LCA` that the row listings need. MCP's `data_status` went from 22 seconds to about 2. Results are cached for 15 minutes, the streaming interval. Clustering keys were left out on purpose: `FACT_LCA` has 1.1 million rows and the heaviest LCA query takes about a second. Timings per query are in `app/README.md`.
+
 The hardest problem here was a data issue that only appeared when real answers were read: the polled boards are global, and 4,387 of the 12,601 open postings are located only outside the US, where an H-1B does not apply. The view parsed a state for only 3,349 postings and read "Pune, IN" as Indiana. The query layer now classifies each posting's location text (US place names first, then foreign ones, then bare state codes; any US place makes it US), hides outside-US postings by default, and parses a state for 6,319 US postings. A second problem was mapping a free-text role to an occupation: "software engineer" first matched a small SOC code, so occupations are now ranked by how many LCA job titles match, weighted by volume.
 
 ## 8. Findings
@@ -121,7 +123,7 @@ For Software Developers (SOC 15-1252), the occupation with the most H-1B filings
 
 Every gap has a rule: other legal entities caught by the name pattern (Stripe), cases repeated across quarterly files (Databricks), a second entity added by the crosswalk (Cognizant), and the app's filter to certified H-1B. Team-wide, 12,601 open postings equal the Cloud SQL `job_posting` sync. Details: `docs/trace_3_employers.md`, `docs/dq_summary.md`.
 
-**Tests.** 49 unit tests pass for ingestion, the crosswalk, the Snowflake loader and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`).
+**Tests and CI.** 56 unit tests pass for ingestion, the crosswalk, the Cloud SQL and Snowflake loaders, the location parser and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`). GitHub Actions (`.github/workflows/ci.yml`) runs the tests, a lint for syntax errors and undefined names, and a secrets check on every push and pull request, with no cloud credentials. `scripts/make_submission_zip.py` repeats the secrets check (including every secret value in the local `.env`) before it zips the tracked files for submission.
 
 ## 10. Limitations and future work
 

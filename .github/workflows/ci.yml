@@ -1,0 +1,43 @@
+# Runs on every push and pull request: unit tests, a lint for errors that would break at runtime,
+# and the secrets check from scripts/make_submission_zip.py. No cloud credentials are needed:
+# the tests use fakes and never connect to GCS, Cloud SQL or Snowflake.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest ruff
+
+      - name: Lint (syntax errors and undefined names only)
+        # spark, dbutils and display are globals that Databricks provides to the notebooks in databricks/.
+        run: >-
+          ruff check --select E9,F63,F7,F82 --output-format=github
+          --config "builtins = ['spark', 'dbutils', 'display']" .
+
+      - name: Unit tests
+        # batch/tests/test_clean.py needs Spark and Java 17, so it runs on Databricks instead (batch/README.md).
+        run: >-
+          python -m pytest -q ingestion/tests batch/tests/test_crosswalk.py batch/tests/test_load_cloudsql.py
+          snowflake/tests mcp_server/tests
+
+      - name: Secrets check
+        run: python scripts/make_submission_zip.py --check-only

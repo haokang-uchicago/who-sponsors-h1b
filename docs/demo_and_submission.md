@@ -48,7 +48,8 @@ If anything hangs for more than 20 seconds, switch to the backup video and keep 
 
 ## 6. Code freeze and submission (Friday 12:00)
 
-- [ ] All PRs merged, `main` green: `python -m pytest ingestion/tests batch/tests/test_crosswalk.py snowflake/tests mcp_server/tests`.
+- [ ] All PRs merged and CI green on `main` (GitHub Actions runs the tests, lint and secrets check on every push).
+- [ ] Make the zip: `python scripts/make_submission_zip.py` checks for secrets, then writes `dist/who_sponsors_h1b_<commit>.zip` from the last commit (code, SQL, notebooks, slides, report and app; no data).
 - [ ] Secrets check (done 2026-12-09, repeat after the last merge):
   `git log --all -p | grep -E 'BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}'` returns nothing, and no `.env`, `*.p8` or data files are tracked (`git ls-files | grep -E '\.env$|\.p8$|\.parquet$|\.xlsx$'`).
 - [ ] Tag the release:

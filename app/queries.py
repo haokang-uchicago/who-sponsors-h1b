@@ -511,22 +511,28 @@ def overview() -> dict:
 
     open_roles and roles_with_history leave out postings located only outside the US (see LOCATION_SCOPE_SQL).
     """
+    # One pass per source: the postings view is expensive (it joins FACT_LCA), so it is scanned once, not six times.
     df = run(
         f"""
-        SELECT
-          (SELECT COUNT(*) FROM V_OPEN_ROLES_WITH_HISTORY) AS all_open_roles,
-          (SELECT COUNT_IF(location_scope = 'OUTSIDE_US') FROM {_SCOPED}) AS open_roles_outside_us,
-          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US') FROM {_SCOPED}) AS open_roles,
-          (SELECT COUNT(DISTINCT employer_id) FROM V_OPEN_ROLES_WITH_HISTORY) AS polled_employers,
-          (SELECT COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal IN ('STRONG', 'SOME')) FROM {_SCOPED}) AS roles_with_history,
-          (SELECT MAX(last_event_at) FROM V_OPEN_ROLES_WITH_HISTORY) AS postings_as_of,
-          (SELECT COUNT(*) FROM FACT_LCA WHERE visa_class = 'H-1B' AND is_certified) AS certified_h1b_lcas,
-          (SELECT COUNT_IF(lca_certified_total > 0) FROM V_EMPLOYER_SPONSOR_PROFILE) AS sponsoring_employers,
-          (SELECT MIN(fiscal_year) || '-' || MAX(fiscal_year) FROM FACT_LCA) AS lca_fiscal_years,
-          (SELECT MIN(fiscal_year) || '-' || MAX(fiscal_year) FROM FACT_USCIS_OUTCOME) AS uscis_fiscal_years,
-          (SELECT COUNT_IF(status = 'PASS') FROM V_DQ_CHECKS_LATEST) AS dq_pass,
-          (SELECT COUNT_IF(status = 'WARN') FROM V_DQ_CHECKS_LATEST) AS dq_warn,
-          (SELECT COUNT_IF(status = 'FAIL') FROM V_DQ_CHECKS_LATEST) AS dq_fail
+        WITH roles AS (
+          SELECT COUNT(*) AS all_open_roles,
+                 COUNT_IF(location_scope = 'OUTSIDE_US') AS open_roles_outside_us,
+                 COUNT_IF(location_scope <> 'OUTSIDE_US') AS open_roles,
+                 COUNT(DISTINCT employer_id) AS polled_employers,
+                 COUNT_IF(location_scope <> 'OUTSIDE_US' AND sponsorship_signal IN ('STRONG', 'SOME')) AS roles_with_history,
+                 MAX(last_event_at) AS postings_as_of
+          FROM {_SCOPED}),
+        lca AS (
+          SELECT COUNT_IF(visa_class = 'H-1B' AND is_certified) AS certified_h1b_lcas,
+                 COUNT(DISTINCT IFF(visa_class = 'H-1B' AND is_certified, employer_key, NULL)) AS sponsoring_employers,
+                 MIN(fiscal_year) || '-' || MAX(fiscal_year) AS lca_fiscal_years
+          FROM FACT_LCA),
+        uscis AS (SELECT MIN(fiscal_year) || '-' || MAX(fiscal_year) AS uscis_fiscal_years FROM FACT_USCIS_OUTCOME),
+        dq AS (
+          SELECT COUNT_IF(status = 'PASS') AS dq_pass, COUNT_IF(status = 'WARN') AS dq_warn,
+                 COUNT_IF(status = 'FAIL') AS dq_fail
+          FROM V_DQ_CHECKS_LATEST)
+        SELECT * FROM roles, lca, uscis, dq
         """
     )
     return df.iloc[0].to_dict()

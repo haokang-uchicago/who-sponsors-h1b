@@ -1,5 +1,7 @@
 # Who Sponsors?
 
+[![CI](https://github.com/haokang-uchicago/who-sponsors-h1b/actions/workflows/ci.yml/badge.svg)](https://github.com/haokang-uchicago/who-sponsors-h1b/actions/workflows/ci.yml)
+
 Live H-1B sponsorship intelligence for international job seekers. Final project, Data Engineering, University of Chicago.
 
 **Team:** Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang
@@ -41,6 +43,14 @@ See [docs/PLAN.md](docs/PLAN.md) for the one-week plan, [docs/data_contracts.md]
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # fill in credentials — never commit .env
+```
+
+Checks (GitHub Actions runs the same three on every push and pull request, see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+
+```bash
+python -m pytest -q ingestion/tests batch/tests/test_crosswalk.py batch/tests/test_load_cloudsql.py snowflake/tests mcp_server/tests
+ruff check --select E9,F63,F7,F82 --config "builtins = ['spark', 'dbutils', 'display']" .
+python scripts/make_submission_zip.py --check-only   # secrets check; without the flag it also writes the submission zip to dist/
 ```
 
 ## Working rules
