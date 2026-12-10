@@ -140,15 +140,36 @@ UNION ALL SELECT 'uscis', raw_name_norm || ' [tax id ' || tax_id_last4 || ']', e
 UNION ALL SELECT 'board', platform || ':' || slug, employer_id, match_method FROM BR_BOARD;
 
 -- ---------- DIM_EMPLOYER ----------
+-- Name, NAICS and HQ state = the most common value per employer. MODE() picks a random winner on a tie,
+-- which made about 1,700 small employers change name between rebuilds, so ties go to the smallest value.
 INSERT OVERWRITE INTO DIM_EMPLOYER
 WITH ids AS (SELECT DISTINCT employer_id FROM BRIDGE_EMPLOYER_ALIAS),
+dol_rows AS (
+  SELECT b.employer_id, l.EMPLOYER_NAME AS name, l.NAICS_CODE AS naics, UPPER(TRIM(l.EMPLOYER_STATE)) AS hq_state, l.EMPLOYER_FEIN AS fein
+  FROM LCA_DEDUP l JOIN BR_DOL b ON b.raw_name_norm = COALESCE(NULLIF(l.EMPLOYER_NAME_NORM, ''), '(blank name)')),
+dol_mode AS (
+  SELECT employer_id, attr, val FROM (
+    SELECT employer_id, 'name' AS attr, name AS val FROM dol_rows UNION ALL
+    SELECT employer_id, 'naics', naics FROM dol_rows UNION ALL
+    SELECT employer_id, 'hq_state', hq_state FROM dol_rows)
+  WHERE val IS NOT NULL GROUP BY 1, 2, 3
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY employer_id, attr ORDER BY COUNT(*) DESC, val) = 1),
 dol AS (
-  SELECT b.employer_id, MODE(l.EMPLOYER_NAME) AS name, MODE(l.NAICS_CODE) AS naics,
-         MODE(UPPER(TRIM(l.EMPLOYER_STATE))) AS hq_state, COUNT(DISTINCT l.EMPLOYER_FEIN) AS fein_count
-  FROM LCA_DEDUP l JOIN BR_DOL b ON b.raw_name_norm = COALESCE(NULLIF(l.EMPLOYER_NAME_NORM, ''), '(blank name)') GROUP BY 1),
+  SELECT r.employer_id, MAX(IFF(m.attr = 'name', m.val, NULL)) AS name, MAX(IFF(m.attr = 'naics', m.val, NULL)) AS naics,
+         MAX(IFF(m.attr = 'hq_state', m.val, NULL)) AS hq_state, r.fein_count
+  FROM (SELECT employer_id, COUNT(DISTINCT fein) AS fein_count FROM dol_rows GROUP BY 1) r
+  LEFT JOIN dol_mode m ON m.employer_id = r.employer_id GROUP BY r.employer_id, r.fein_count),
+usc_mode AS (
+  SELECT employer_id, attr, val FROM (
+    SELECT RESOLVED_EMPLOYER_ID AS employer_id, 'name' AS attr, EMPLOYER AS val FROM USCIS_EMP UNION ALL
+    SELECT RESOLVED_EMPLOYER_ID, 'naics', NAICS FROM USCIS_EMP UNION ALL
+    SELECT RESOLVED_EMPLOYER_ID, 'hq_state', UPPER(TRIM(STATE)) FROM USCIS_EMP)
+  WHERE val IS NOT NULL GROUP BY 1, 2, 3
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY employer_id, attr ORDER BY COUNT(*) DESC, val) = 1),
 usc AS (
-  SELECT u.RESOLVED_EMPLOYER_ID AS employer_id, MODE(u.EMPLOYER) AS name, MODE(u.NAICS) AS naics, MODE(UPPER(TRIM(u.STATE))) AS hq_state
-  FROM USCIS_EMP u GROUP BY 1),
+  SELECT employer_id, MAX(IFF(attr = 'name', val, NULL)) AS name, MAX(IFF(attr = 'naics', val, NULL)) AS naics,
+         MAX(IFF(attr = 'hq_state', val, NULL)) AS hq_state
+  FROM usc_mode GROUP BY 1),
 variants AS (
   SELECT employer_id, COUNT(DISTINCT raw) AS n FROM (
     SELECT b.employer_id, l.EMPLOYER_NAME AS raw FROM LCA_DEDUP l
@@ -180,8 +201,11 @@ WITH socs AS (
   SELECT STAGING.SOC6(SOC_CODE) AS soc_code, SOC_TITLE AS title, 1 AS prio FROM LCA_DEDUP
   UNION ALL SELECT STAGING.SOC6(SOC_CODE), NULL, 2 FROM STAGING.OFLC_WAGE_RAW
   UNION ALL SELECT soc_code, note, 3 FROM REF_TITLE_SOC_RULE),
-t AS (SELECT soc_code, COALESCE(MODE(IFF(prio = 1, title, NULL)), MODE(title)) AS soc_title
-      FROM socs WHERE soc_code IS NOT NULL GROUP BY 1)
+-- Most common LCA title, else the most common title from any source; ties go to the smallest title.
+t AS (SELECT soc_code, title AS soc_title FROM socs WHERE soc_code IS NOT NULL AND title IS NOT NULL GROUP BY soc_code, title
+      QUALIFY ROW_NUMBER() OVER (PARTITION BY soc_code ORDER BY COUNT_IF(prio = 1) DESC, COUNT(*) DESC, title) = 1
+      UNION ALL
+      SELECT soc_code, NULL FROM socs WHERE soc_code IS NOT NULL GROUP BY 1 HAVING COUNT(title) = 0)
 SELECT HASH(soc_code), soc_code, soc_title, LEFT(soc_code, 2),
        CASE LEFT(soc_code, 2)
          WHEN '11' THEN 'Management' WHEN '13' THEN 'Business and Financial Operations'
@@ -211,9 +235,19 @@ WITH g AS (
   FROM LCA_DEDUP
   UNION ALL SELECT UPPER(TRIM(STATE)), STAGING.CITY_CLEAN(CITY), NULL, LEFT(TRIM(ZIP), 5) FROM STAGING.USCIS_RAW
   UNION ALL SELECT p.state, p.city, NULL, NULL FROM POSTING_GEO p JOIN US_STATES s ON s.code = p.state)
-SELECT HASH(state, UPPER(city)), MODE(city), state, MODE(county), MODE(postal), NULL
-FROM g WHERE state IS NOT NULL AND state <> '' AND city IS NOT NULL
-GROUP BY state, UPPER(city);
+, gk AS (SELECT state, UPPER(city) AS ucity, city, county, postal FROM g
+         WHERE state IS NOT NULL AND state <> '' AND city IS NOT NULL),
+-- Most common spelling / county / ZIP per city; ties go to the smallest value (MODE() picked at random).
+m AS (
+  SELECT state, ucity, attr, val FROM (
+    SELECT state, ucity, 'city' AS attr, city AS val FROM gk UNION ALL
+    SELECT state, ucity, 'county', county FROM gk UNION ALL
+    SELECT state, ucity, 'postal', postal FROM gk)
+  WHERE val IS NOT NULL GROUP BY 1, 2, 3, 4
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY state, ucity, attr ORDER BY COUNT(*) DESC, val) = 1)
+SELECT HASH(state, ucity), MAX(IFF(attr = 'city', val, NULL)), state,
+       MAX(IFF(attr = 'county', val, NULL)), MAX(IFF(attr = 'postal', val, NULL)), NULL
+FROM m GROUP BY state, ucity;
 
 -- ---------- REF_PREVAILING_WAGE (OFLC wages are hourly) ----------
 INSERT OVERWRITE INTO REF_PREVAILING_WAGE
@@ -285,7 +319,7 @@ LEFT JOIN US_STATES s ON s.code = pg.state
 -- a plural or -ing/-ure ending is allowed ('engineering', 'architecture').
 LEFT JOIN REF_TITLE_SOC_RULE r
   ON REGEXP_LIKE(LOWER(e.TITLE), '(.*[^a-z0-9])?(' || r.pattern || ')(s|es|ing|ure)?([^a-z0-9].*)?', 's')
-QUALIFY ROW_NUMBER() OVER (PARTITION BY e.EVENT_ID ORDER BY r.priority NULLS LAST) = 1;
+QUALIFY ROW_NUMBER() OVER (PARTITION BY e.EVENT_ID ORDER BY r.priority NULLS LAST, r.soc_code, r.pattern) = 1;
 
 -- ---------- LCA_LOAD_SUMMARY: our counts per quarterly file, in DOL's metric names ----------
 -- DOL's Selected Statistics count a "Certified - Withdrawn" case as CERTIFIED when it was certified in the
