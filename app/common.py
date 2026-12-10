@@ -29,6 +29,9 @@ dq_checks = cached(q.dq_checks)
 dq_reconciliation = cached(q.dq_reconciliation)
 
 SIGNALS = q.SIGNALS
+LOCATION_SCOPES = q.LOCATION_SCOPES
+DEFAULT_SCOPES = q.DEFAULT_SCOPES
+SCOPE_LABEL = {"US": "🇺🇸 US", "UNCLEAR": "❔ Unclear", "OUTSIDE_US": "🌍 Outside US"}
 SIGNAL_HELP = q.SIGNAL_HELP
 SIGNAL_LABEL = {
     "STRONG": "🟢 Strong",

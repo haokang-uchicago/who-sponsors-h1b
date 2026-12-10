@@ -119,7 +119,10 @@ def chart_wage_levels(n: int = 15):
 # ------------------------------------------------------------------ chart 2
 
 def chart_open_roles():
-    sig = q.open_roles_by_signal().set_index("sponsorship_signal").reindex(q.SIGNALS).fillna(0)
+    by = q.open_roles_by_signal()
+    outside_us = int(by.loc[by["location_scope"] == "OUTSIDE_US", "roles"].sum())
+    sig = (by[by["location_scope"] != "OUTSIDE_US"].groupby("sponsorship_signal")[["roles"]].sum()
+           .reindex(q.SIGNALS).fillna(0))
     total = int(sig["roles"].sum())
     labels = {
         "STRONG": "Strong: 10+ certified LCAs\nfor the same occupation",
@@ -145,10 +148,10 @@ def chart_open_roles():
     strong_some = sig.loc[["STRONG", "SOME"], "roles"].sum()
     _titles(
         fig,
-        f"{strong_some / total:.0%} of open roles are at H-1B sponsors, but only {sig.loc['STRONG', 'roles'] / total:.0%} "
+        f"{strong_some / total:.0%} of US open roles are at H-1B sponsors, but only {sig.loc['STRONG', 'roles'] / total:.0%} "
         "have a strong record for that job",
-        f"{total:,} open postings on the 55 polled Greenhouse and Lever boards, by the employer's certified H-1B LCAs "
-        "for the posting's occupation (SOC).",
+        f"{total:,} open postings in the US (or with no stated place) on the polled Greenhouse and Lever boards, by the "
+        f"employer's certified H-1B LCAs for the posting's occupation (SOC).\n{outside_us:,} more postings are only outside the US and are left out.",
         f"Source: job-board postings as of {pd.Timestamp(as_of).strftime('%b %d, %Y')}, joined to DOL LCA FY2025–FY2026. "
         "Titles mapped to SOC occupations with keyword rules.",
     )
@@ -230,7 +233,7 @@ queries the app uses. Re-run it after a data refresh. The tables below are the d
 
 {_md_table(t1)}
 
-## 2. Open roles by sponsorship signal (postings as of {pd.Timestamp(as_of):%Y-%m-%d %H:%M %Z})
+## 2. Open roles by sponsorship signal (postings as of {pd.Timestamp(as_of):%Y-%m-%d %H:%M} UTC{pd.Timestamp(as_of):%z})
 
 ![Open roles](insight_2_open_roles.png)
 
