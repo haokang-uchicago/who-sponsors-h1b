@@ -123,7 +123,7 @@ For Software Developers (SOC 15-1252), the occupation with the most H-1B filings
 
 Every gap has a rule: other legal entities caught by the name pattern (Stripe), cases repeated across quarterly files (Databricks), a second entity added by the crosswalk (Cognizant), and the app's filter to certified H-1B. Team-wide, 12,601 open postings equal the Cloud SQL `job_posting` sync. Details: `docs/trace_3_employers.md`, `docs/dq_summary.md`.
 
-**Tests and CI.** 56 unit tests pass for ingestion, the crosswalk, the Cloud SQL and Snowflake loaders, the location parser and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`). GitHub Actions (`.github/workflows/ci.yml`) runs the tests, a lint for syntax errors and undefined names, and a secrets check on every push and pull request, with no cloud credentials. `scripts/make_submission_zip.py` repeats the secrets check (including every secret value in the local `.env`) before it zips the tracked files for submission.
+**Tests and CI.** 57 unit tests pass for ingestion, the crosswalk, the Cloud SQL and Snowflake loaders, the location parser and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`). GitHub Actions (`.github/workflows/ci.yml`) runs the tests, a lint for syntax errors and undefined names, and a secrets check on every push and pull request, with no cloud credentials. `scripts/make_submission_zip.py` repeats the secrets check (including every secret value in the local `.env`) before it zips the tracked files for submission.
 
 ## 10. Limitations and future work
 

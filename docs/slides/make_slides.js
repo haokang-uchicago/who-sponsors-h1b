@@ -496,7 +496,7 @@ newSection("Closing");
     ["Cognizant", "18,190", "18,203", "18,203", "18,113", "no polled board"],
   ], { x: 0.5, y: 1.3, w: 9.0, colW: [1.4, 1.2, 1.2, 1.2, 1.8, 2.2], name: "trace table" });
   caption(s, "Team-wide: 12,601 open postings in Snowflake = 12,601 rows in Cloud SQL job_posting. Details: docs/trace_3_employers.md", 3.2);
-  stat(s, 0.5, 3.65, 4.3, 1.0, "56", "unit tests run in CI on every push (ingestion, crosswalk, loaders, MCP)", "tests", { bigSize: 22, bigH: 0.4, labelSize: 12 });
+  stat(s, 0.5, 3.65, 4.3, 1.0, "57", "unit tests run in CI on every push (ingestion, crosswalk, loaders, MCP)", "tests", { bigSize: 22, bigH: 0.4, labelSize: 12 });
   stat(s, 5.2, 3.65, 4.3, 1.0, "0 failed", "of 109 data quality checks on the last build", "dq", { bigSize: 22, bigH: 0.4, labelSize: 12 });
 }
 {
