@@ -19,7 +19,7 @@ Speaker notes: show the Open Roles page, then ask Claude the Chicago data scient
 ## Slide 2: What was hard and how I solved it
 | Problem | Fix |
 |---|---|
-| The job boards are global: 4,387 of 12,601 open postings are only outside the US (London, Bengaluru, Toronto...), and the view's state column was filled for only 3,349 postings and misread "Pune, IN" as Indiana | A location classifier on the raw text: US place names first, then foreign ones, then state codes. It labels each posting US, OUTSIDE_US or UNCLEAR and parses the state. Outside-US postings are hidden by default; 6,234 US postings now have a state, up from 3,349 |
+| The job boards are global: 4,387 of 12,601 open postings are only outside the US (London, Bengaluru, Toronto...), and the view's state column was filled for only 3,349 postings and misread "Pune, IN" as Indiana | A location classifier on the raw text: US place names first, then foreign ones, then state codes. It labels each posting US, OUTSIDE_US or UNCLEAR and parses the state. Outside-US postings are hidden by default; 6,319 US postings now have a state, up from 3,349 |
 | "Software engineer" matched a tiny SOC code first | Rank occupations by how many LCA job titles match, plus the SOC title match weighted by volume: now it picks 15-1252 Software Developers |
 | The app and Claude must give the same answer | Shared query module; the trace numbers (Stripe 569, Databricks 1,028, Cognizant 18,113) are identical in both |
 | Snowflake returns VARIANT as JSON text and NUMBER as Decimal | Parse in the query layer; `_clean()` turns every value into JSON-safe types for MCP |
@@ -27,7 +27,7 @@ Speaker notes: show the Open Roles page, then ask Claude the Chicago data scient
 | First Snowflake login can take up to 2 minutes | One kept-alive connection per process and a 15-minute cache (the streaming interval); open the app before the demo |
 
 ## Slide 3: Results
-- **The app answers the question:** 8,214 open US postings (or with no stated place) from 54 employers; 96% are at employers with certified H-1B LCAs, but only 39% (3,208) at employers with 10+ certified LCAs for the same occupation.
+- **The app answers the question:** 8,214 open US postings (or with no stated place) from 54 employers; 99% (8,099) are at employers with certified H-1B LCAs, but only 39% (3,208) at employers with 10+ certified LCAs for the same occupation.
 - **Insight 1:** among the 15 largest sponsors, the average lottery weight ranges from 2.16 entries (Amazon) to 3.44 (NVIDIA). Infosys and TCS file 70–84% at Level II and almost none at Level I.
 - **Also found:** half of Stripe's and Databricks' open postings are outside the US (Stripe 370 of 742, Databricks 408 of 838).
 - **Insight 3:** the same job (Software Developers) has a median H-1B wage of $197,101 in San Francisco and $114,754 in Irving, TX: 72% more.
@@ -54,15 +54,15 @@ global, and 4,387 of the 12,601 open postings are located only outside the US, w
 parsed a state for only 3,349 postings, and it read "Pune, IN" as Indiana and "Toronto, ON, CA" as California. The query layer now
 classifies each posting's raw location text: US city, state and country names first, then foreign place names, then bare state
 codes. A posting that lists any US place counts as US. Outside-US postings are hidden by default in both the app and the MCP server,
-and 6,234 US postings now have a state for the state filter, up from 3,349. A second problem was matching a free-text role
+and 6,319 US postings now have a state for the state filter, up from 3,349. A second problem was matching a free-text role
 to an occupation code: a naive match on "software engineer" picked a small SOC code first, so occupations are now ranked by how many
 LCA job titles match, weighted by volume.
 
 Three insight charts are produced by one script from the same queries (`app/make_insight_charts.py`). Among the 15 largest sponsors,
 the average lottery weight under wage-weighted selection ranges from 2.16 entries per registration (Amazon) to 3.44 (NVIDIA). Of the
-8,214 open US postings, 96% are at employers with certified H-1B LCAs, but only 39% are at employers with ten or more certified LCAs
+8,214 open US postings, 99% are at employers with certified H-1B LCAs, but only 39% are at employers with ten or more certified LCAs
 for the same occupation. For the same occupation, Software Developers, the median certified H-1B wage is $197,101 in San Francisco and
 $114,754 in Irving, Texas, 72% more.
 
-Limitations: the location classifier is rule-based and leaves 769 postings as unclear (for example "Hybrid"); the title-to-SOC mapping
+Limitations: the location classifier is rule-based and leaves 694 postings as unclear (for example "Hybrid"); the title-to-SOC mapping
 is approximate; and the first Snowflake connection can take up to two minutes, so the app should be opened before a demo.

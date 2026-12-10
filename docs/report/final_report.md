@@ -19,7 +19,7 @@ The pipeline joins three government sources (DOL LCA disclosures, the USCIS H-1B
 **By the numbers:** 1,137,178 LCA cases (FY2025–FY2026), 1,085,171 of them certified H-1B; 146,045 employers resolved to one id each; 18,714 posting events; 12,601 open postings, 8,214 of them in the US. Our counts match DOL's published statistics exactly for every quarter of FY2026, and 109 automated checks run after every build (105 pass, 4 warn, 0 fail).
 
 **What we found:**
-- 96% of open US postings on the boards we poll are at employers with certified H-1B LCAs, but only 39% are at employers with ten or more certified LCAs for the same occupation.
+- 99% of open US postings on the boards we poll are at employers with certified H-1B LCAs, but only 39% are at employers with ten or more certified LCAs for the same occupation.
 - Among the 15 largest sponsors, the average lottery weight ranges from 2.16 entries (Amazon) to 3.44 (NVIDIA).
 - For the same occupation, Software Developers, the median certified H-1B wage is 72% higher in San Francisco ($197,101) than in Irving, Texas ($114,754).
 - Only 9 of the top 100 H-1B sponsors have a public Greenhouse or Lever board, so live-job coverage of the biggest sponsors is low. We measured this and report it as a finding.
@@ -81,7 +81,7 @@ All SQL for serving lives in one module, `app/queries.py`, which connects as the
 
 *Claude Desktop with the `who-sponsors` server, December 9, 2026. Left: the Chicago data-scientist question, answered with two tool calls. Right: for Stripe, Claude chains `find_employer`, `employer_profile` and `list_open_roles`. Every number shown matches the app and Snowflake.*
 
-The hardest problem here was a data issue that only appeared when real answers were read: the polled boards are global, and 4,387 of the 12,601 open postings are located only outside the US, where an H-1B does not apply. The view parsed a state for only 3,349 postings and read "Pune, IN" as Indiana. The query layer now classifies each posting's location text (US place names first, then foreign ones, then bare state codes; any US place makes it US), hides outside-US postings by default, and parses a state for 6,234 US postings. A second problem was mapping a free-text role to an occupation: "software engineer" first matched a small SOC code, so occupations are now ranked by how many LCA job titles match, weighted by volume.
+The hardest problem here was a data issue that only appeared when real answers were read: the polled boards are global, and 4,387 of the 12,601 open postings are located only outside the US, where an H-1B does not apply. The view parsed a state for only 3,349 postings and read "Pune, IN" as Indiana. The query layer now classifies each posting's location text (US place names first, then foreign ones, then bare state codes; any US place makes it US), hides outside-US postings by default, and parses a state for 6,319 US postings. A second problem was mapping a free-text role to an occupation: "software engineer" first matched a small SOC code, so occupations are now ranked by how many LCA job titles match, weighted by volume.
 
 ## 8. Findings
 
@@ -97,7 +97,7 @@ Under wage-weighted selection, a registration gets one entry per wage level. Ave
 
 ![Open roles by sponsorship signal](../figures/insight_2_open_roles.png)
 
-Of 8,214 open postings in the US (or with no stated place), 96% are at employers with certified H-1B LCAs in FY2025–FY2026. That is partly selection: many of the boards we poll were picked from a coverage check of the top 300 sponsors. The more useful signal is occupation-specific: only 39% (3,208) are at employers with ten or more certified LCAs for the posting's own occupation, and 180 postings say outright that the employer will not sponsor. Half of Stripe's and Databricks' postings are outside the US (Stripe 370 of 742), which is why the app filters by location.
+Of 8,214 open postings in the US (or with no stated place), 99% (8,099) are at employers with certified H-1B LCAs in FY2025–FY2026. That is partly selection: many of the boards we poll were picked from a coverage check of the top 300 sponsors. The more useful signal is occupation-specific: only 39% (3,208) are at employers with ten or more certified LCAs for the posting's own occupation, and 180 postings say outright that the employer will not sponsor. Half of Stripe's and Databricks' postings are outside the US (Stripe 370 of 742), which is why the app filters by location.
 
 ### 8.3 The same job pays very differently by city
 
@@ -127,7 +127,7 @@ Every gap has a rule: other legal entities caught by the name pattern (Stripe), 
 
 - **Live coverage of big sponsors is low.** Only 9 of the top 100 sponsors use a public Greenhouse or Lever board; Amazon, Google, Microsoft and the outsourcing firms do not. Adding Workday and company career sites would raise coverage most.
 - **USCIS data lags.** The Data Hub publishes only up to FY2023, two years behind the LCA data.
-- **Approximate mappings.** Title-to-SOC rules cover 71% of postings, and the location classifier leaves 769 postings unclear ("Hybrid", "Distributed").
+- **Approximate mappings.** Title-to-SOC rules cover 71% of postings, and the location classifier leaves 694 postings unclear ("Hybrid", "Distributed").
 - **Smaller employers** outside the hand-checked top 100 rely on normalized names, so some spellings remain separate.
 - **LCA is not a hire.** Certified LCAs show intent to sponsor, not approved petitions; the USCIS approval rate partly fills this gap.
 - **Operations.** The Databricks trial workspace expires, so the streaming job must be rebuilt elsewhere (steps in `ingestion/README.md`); a warehouse rebuild empties `MART` tables for about a minute.

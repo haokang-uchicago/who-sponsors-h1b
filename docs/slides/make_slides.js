@@ -376,7 +376,7 @@ newSection("Stage 4: Analytics and serving");
     "2. Foreign place names → outside the US",
     "3. Bare state codes (\", CA\") → US",
     "Outside-US hidden by default in app and MCP",
-    "State parsed for 6,234 US postings, up from 3,349",
+    "State parsed for 6,319 US postings, up from 3,349",
   ], "location fix", { bodySize: 14 });
 }
 {
@@ -444,8 +444,8 @@ newSection("Findings");
   ], "chart 1 takeaways", { bullets: true, bodySize: 13 });
 }
 {
-  const s = slide("CONTENT", "96% of US roles at sponsors, 39% for that job",
-    "8,214 open postings in the US or with no stated place. 96% are at employers with certified H-1B LCAs, partly because many boards came from a list of top sponsors. Only 39% are at employers with 10+ certified LCAs for that occupation.");
+  const s = slide("CONTENT", "99% of US roles at sponsors, 39% for that job",
+    "8,214 open postings in the US or with no stated place. 99% are at employers with certified H-1B LCAs, partly because many boards came from a list of top sponsors. Only 39% are at employers with 10+ certified LCAs for that occupation.");
   const short = { STRONG: "Strong: 10+ LCAs, same job", SOME: "Some: same job, or 10+ overall", WEAK: "Weak: other jobs only", NONE: "None in FY2025–26", SAYS_NO_SPONSORSHIP: "Says it won't sponsor" };
   s.addChart(pres.ChartType.bar, [{ name: "Open roles", labels: T2.map((r) => short[r.Signal]), values: T2.map((r) => num(r["Open roles"])) }], {
     x: 0.4, y: 1.15, w: 6.4, h: 3.95, barDir: "bar", barGapWidthPct: 50, chartColors: [HEX.accent1, HEX.accent1, HEX.accent2, HEX.accent2, HEX.accent5],

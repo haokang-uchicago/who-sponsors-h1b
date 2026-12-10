@@ -207,23 +207,46 @@ _NON_US = (
 )
 
 
+def _lit(pattern: str) -> str:
+    """A regex as a Snowflake string literal."""
+    return "'" + pattern.replace("\\", "\\\\").replace("'", "''") + "'"
+
+
 def _rx(pattern: str) -> str:
-    """A Snowflake string literal for REGEXP_LIKE, matching `pattern` as a whole word anywhere in the text."""
-    return "'" + (".*\\b(" + pattern + ")\\b.*").replace("\\", "\\\\").replace("'", "''") + "'"
+    """A Snowflake literal for REGEXP_LIKE, matching `pattern` as a whole word anywhere in the text."""
+    return _lit(".*\\b(" + pattern + ")\\b.*")
+
+
+# "Washington, D.C." also contains the state name "washington", so DC is checked first and stripped before
+# matching state names in the state filter.
+_DC = "washington,?\\s*d\\.?\\s?c\\.?|district of columbia"
+# State codes next to a dash ("Remote - TX", "TX - Austin"). A dash is not a word character, so `\\b` cannot
+# anchor these; use "not a letter" instead.
+_DASH_BEFORE = "(^|[^A-Za-z])(" + _ABBR + ")\\s*-"
+_DASH_AFTER = "-\\s*(" + _ABBR + ")([^A-Za-z]|$)"
 
 
 LOCATION_SCOPE_SQL = f"""CASE
     WHEN REGEXP_LIKE(location_raw, {_rx(_US_WORDS)}, 'i') THEN 'US'
     WHEN REGEXP_LIKE(location_raw, {_rx(_NON_US)}, 'i') THEN 'OUTSIDE_US'
     WHEN REGEXP_LIKE(location_raw, {_rx(",\\s*(" + _ABBR + ")")}, 'c') THEN 'US'
-    WHEN REGEXP_LIKE(location_raw, {_rx("(" + _ABBR + ")\\s*-|-\\s*(" + _ABBR + ")")}, 'c') THEN 'US'
+    WHEN REGEXP_LIKE(location_raw, {_lit("(.*" + _DASH_BEFORE + ".*)|(.*" + _DASH_AFTER + ".*)")}, 'c') THEN 'US'
     WHEN posting_state IS NOT NULL AND posting_state <> 'IN' THEN 'US'
     ELSE 'UNCLEAR' END"""
 
-_STATE_SQL = "COALESCE(REGEXP_SUBSTR(location_raw, ',\\\\s*(" + _ABBR + ")\\\\b', 1, 1, 'ce', 1), CASE\n" + "\n".join(
-    [f"    WHEN REGEXP_LIKE(location_raw, {_rx(name)}, 'i') THEN '{abbr}'" for abbr, name in _STATES.items()]
-    + [f"    WHEN REGEXP_LIKE(location_raw, {_rx(names)}, 'i') THEN '{abbr}'" for abbr, names in _CITIES.items()]
-) + "\n    END, posting_state)"
+# First match wins: ", TX", then "TX -", then "- TX", then DC, then state names, then big cities.
+_STATE_SQL = (
+    "COALESCE(\n"
+    f"    REGEXP_SUBSTR(location_raw, {_lit(',\\s*(' + _ABBR + ')\\b')}, 1, 1, 'ce', 1),\n"
+    f"    REGEXP_SUBSTR(location_raw, {_lit(_DASH_BEFORE)}, 1, 1, 'ce', 2),\n"
+    f"    REGEXP_SUBSTR(location_raw, {_lit(_DASH_AFTER)}, 1, 1, 'ce', 1),\n"
+    f"    CASE WHEN REGEXP_LIKE(location_raw, {_rx(_DC)}, 'i') THEN 'DC'\n"
+    + "\n".join(
+        [f"    WHEN REGEXP_LIKE(location_raw, {_rx(name)}, 'i') THEN '{abbr}'" for abbr, name in _STATES.items() if abbr != "DC"]
+        + [f"    WHEN REGEXP_LIKE(location_raw, {_rx(names)}, 'i') THEN '{abbr}'" for abbr, names in _CITIES.items() if abbr != "DC"]
+    )
+    + "\n    END, posting_state)"
+)
 
 # V_OPEN_ROLES_WITH_HISTORY plus location_scope and work_state (parsed from the text, else the view's posting_state).
 # Two view columns are recomputed here:
@@ -265,10 +288,11 @@ def _state_filter_params(state: str | None) -> dict:
     """Regexes that find a state anywhere in a multi-place location ("Bellevue, WA; Chicago, IL" matches IL)."""
     state = (state or "").upper() or None
     if state is None:
-        return {"state": None, "state_code_re": None, "state_name_re": None}
-    names = "|".join(x for x in (_STATES.get(state), _CITIES.get(state)) if x) or "(?!)"
-    return {"state": state, "state_code_re": f".*(,|^|;|\\|)\\s*{state}\\b.*",
-            "state_name_re": f".*\\b({names})\\b.*"}
+        return {"state": None, "state_code_re": None, "state_name_re": None, "state_strip_re": None}
+    names = _DC if state == "DC" else "|".join(x for x in (_STATES.get(state), _CITIES.get(state)) if x)
+    return {"state": state, "state_code_re": f".*(,|^|;|\\||-)\\s*{state}\\b.*",
+            "state_name_re": f".*\\b({names})\\b.*" if names else None,  # NULL matches nothing
+            "state_strip_re": None if state == "DC" else _DC}
 LOCATION_HELP = {
     "US": "lists a US city, state or 'United States' (a posting that also lists other countries counts as US)",
     "UNCLEAR": "no place we can read, e.g. 'Hybrid', 'Distributed', 'In-Office'",
@@ -285,8 +309,11 @@ def _open_roles_where(keyword, employer_id, state, signals, scopes) -> tuple[str
         WHERE (%(kw)s IS NULL OR title ILIKE %(kw)s)
           AND (%(emp)s IS NULL OR employer_id = %(emp)s)
           AND (%(state)s IS NULL OR work_state = %(state)s
-               OR (location_scope = 'US' AND (REGEXP_LIKE(location_raw, %(state_code_re)s, 'c')
-                                              OR REGEXP_LIKE(location_raw, %(state_name_re)s, 'i'))))
+               OR (location_scope = 'US' AND (
+                   REGEXP_LIKE(location_raw, %(state_code_re)s, 'c')
+                   OR REGEXP_LIKE(IFF(%(state_strip_re)s IS NULL, location_raw,
+                                      REGEXP_REPLACE(location_raw, %(state_strip_re)s, ' ', 1, 0, 'i')),
+                                  %(state_name_re)s, 'i'))))
           AND sponsorship_signal IN ({", ".join(f"%(s{i})s" for i in range(len(signals)))})
           AND location_scope IN ({", ".join(f"%(l{i})s" for i in range(len(scopes)))})"""
     params = {"kw": _like(keyword), "emp": employer_id or None, **_state_filter_params(state),

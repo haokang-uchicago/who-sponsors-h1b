@@ -67,7 +67,32 @@ def test_state_filter_finds_a_state_anywhere_in_a_multi_place_location():
     assert code.fullmatch("Bellevue, WA; Chicago, IL; Menlo Park, CA")
     assert name.fullmatch("US-Remote; US-Chicago")
     assert not code.fullmatch("Bellevue, WA; San Francisco, CA") and not name.fullmatch("Bellevue, WA")
-    assert server.q._state_filter_params("") == {"state": None, "state_code_re": None, "state_name_re": None}
+    assert server.q._state_filter_params("") == {"state": None, "state_code_re": None, "state_name_re": None,
+                                                 "state_strip_re": None}
+
+
+def test_washington_dc_is_not_washington_state():
+    import re
+
+    p = server.q._state_filter_params("WA")
+    strip = re.compile(p["state_strip_re"], re.I)
+    name = re.compile(p["state_name_re"], re.I)
+    for dc in ["Washington, D.C.", "Remote - Washington D.C.", "Washington D.C. United States"]:
+        assert not name.fullmatch(strip.sub(" ", dc)), dc
+    assert name.fullmatch(strip.sub(" ", "Washington, D.C.; Seattle, Washington"))
+    dc = server.q._state_filter_params("DC")
+    assert dc["state_strip_re"] is None and re.fullmatch(dc["state_name_re"], "Washington, D.C.", re.I)
+
+
+def test_state_codes_next_to_a_dash():
+    import re
+
+    before, after = re.compile(server.q._DASH_BEFORE), re.compile(server.q._DASH_AFTER)
+    assert after.search("Remote - TX").group(1) == "TX"
+    assert after.search("Remote - OK; Remote - TX").group(1) == "OK"
+    assert before.search("FL - Jacksonville; UT - Cottonwood Heights").group(2) == "FL"
+    assert not after.search("Remote - US") and not after.search("Remote - Texas")
+    assert re.fullmatch(server.q._state_filter_params("TX")["state_code_re"], "Remote - OK; Remote - TX")
 
 
 def test_truncated_results_report_totals_per_employer(monkeypatch):
