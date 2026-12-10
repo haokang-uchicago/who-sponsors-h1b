@@ -1,6 +1,6 @@
 # Insight charts (issue #25)
 
-Made by `python app/make_insight_charts.py` on 2026-12-08 from the Snowflake serving layer, the same
+Made by `python app/make_insight_charts.py` on 2026-12-09 from the Snowflake serving layer, the same
 queries the app uses. Re-run it after a data refresh. The tables below are the data behind each chart.
 
 ## 1. Wage-level mix of the 15 largest sponsors
@@ -25,17 +25,17 @@ queries the app uses. Re-run it after a data refresh. The tables below are the d
 | Tata Consultancy Services (TCS) | 11,835 | 0% | 84% | 12% | 3% | 0% | 2.19 | $89,003 |
 | Amazon | 47,966 | 19% | 42% | 17% | 8% | 15% | 2.16 | $158,000 |
 
-## 2. Open roles by sponsorship signal (postings as of 2026-12-08 00:45 )
+## 2. Open roles by sponsorship signal (postings as of 2026-12-08 00:45 UTC-0800)
 
 ![Open roles](insight_2_open_roles.png)
 
 | Signal | Meaning | Open roles | Share |
 |---|---|---|---|
-| STRONG | Strong: 10+ certified LCAs for the same occupation | 4,956 | 39.3% |
-| SOME | Some: any for the same occupation, or 10+ overall | 7,148 | 56.7% |
-| WEAK | Weak: H-1B history, but not for this kind of role | 46 | 0.4% |
-| NONE | None: no certified H-1B LCA in FY2025–FY2026 | 230 | 1.8% |
-| SAYS_NO_SPONSORSHIP | Posting says it will not sponsor | 221 | 1.8% |
+| STRONG | Strong: 10+ certified LCAs for the same occupation | 3,208 | 39.1% |
+| SOME | Some: any for the same occupation, or 10+ overall | 4,665 | 56.8% |
+| WEAK | Weak: H-1B history, but not for this kind of role | 46 | 0.6% |
+| NONE | None: no certified H-1B LCA in FY2025–FY2026 | 115 | 1.4% |
+| SAYS_NO_SPONSORSHIP | Posting says it will not sponsor | 180 | 2.2% |
 
 ## 3. Wages by city: Software Developers
 

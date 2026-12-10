@@ -11,6 +11,12 @@ data/
 *.json.key
 *service_account*.json
 .streamlit/secrets.toml
+*.p8
+*.pem
+secrets/
+
+# local tool settings
+.claude/
 
 # python / os
 __pycache__/

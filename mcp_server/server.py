@@ -43,7 +43,9 @@ def _clean(v):
     if isinstance(v, Decimal):
         v = float(v)
     if isinstance(v, float):
-        return None if math.isnan(v) else round(v, 4)
+        if math.isnan(v):
+            return None
+        return int(v) if v.is_integer() else round(v, 4)
     if isinstance(v, (datetime, date)):
         return v.isoformat()
     if hasattr(v, "item"):  # numpy scalar
@@ -88,9 +90,12 @@ def employer_profile(employer_id: str) -> dict:
         return {"error": f"No employer with id '{employer_id}'.", "did_you_mean": _records(hits, ["employer_id", "employer_name"])}
     p.pop("employer_key", None)
     if p.get("has_job_board"):
-        roles = q.open_roles(employer_id=employer_id, limit=5000)
-        p["open_roles_now"] = int(len(roles))
-        p["open_roles_by_signal"] = roles["sponsorship_signal"].value_counts().to_dict()
+        roles = q.open_roles(employer_id=employer_id, limit=5000, scopes=q.LOCATION_SCOPES)
+        us = roles[roles["location_scope"] != "OUTSIDE_US"]
+        p["open_roles_now"] = int(len(us))
+        p["open_roles_outside_us"] = int(len(roles) - len(us))
+        p["open_roles_by_signal"] = us["sponsorship_signal"].value_counts().to_dict()
+        p["open_roles_note"] = "open_roles_now counts postings in the US or with no stated place; outside-US ones are separate."
     return _clean(p)
 
 
@@ -101,24 +106,39 @@ def list_open_roles(
     state: str = "",
     min_signal: str = "SOME",
     limit: int = 25,
+    include_outside_us: bool = False,
 ) -> dict:
     """Open job postings, ranked by how often the employer filed H-1B LCAs for the same occupation.
 
     keyword: text in the job title (e.g. "data scientist"). employer_id: from find_employer. state: 2-letter code
-    (many postings list only "Remote" or a city and have no state, so leave it empty for the widest search).
+    (parsed from the location; "Remote - US" has no state, so leave it empty for the widest search).
     min_signal: weakest signal to include, one of STRONG, SOME, WEAK, NONE (STRONG = 10+ certified LCAs for the same
     SOC at that employer). Postings that say they will not sponsor are always excluded.
+    include_outside_us: the boards are global; by default postings located only outside the US are left out,
+    because H-1B applies to US jobs. location_scope is US, UNCLEAR (e.g. "Hybrid") or OUTSIDE_US.
     """
     min_signal = (min_signal or "SOME").upper()
     if min_signal not in SIGNAL_RANK or min_signal == "SAYS_NO_SPONSORSHIP":
         return {"error": "min_signal must be one of STRONG, SOME, WEAK, NONE"}
     signals = q.SIGNALS[: SIGNAL_RANK[min_signal] + 1]
     limit = min(max(limit, 1), 100)
-    df = q.open_roles(keyword, employer_id or None, (state or "").upper() or None, signals, limit)
-    cols = ["employer_id", "employer_name", "title", "location_raw", "sponsorship_signal", "mapped_soc_title",
+    scopes = q.LOCATION_SCOPES if include_outside_us else q.DEFAULT_SCOPES
+    state_v = (state or "").upper() or None
+    df = q.open_roles(keyword, employer_id or None, state_v, signals, limit, scopes)
+    cols = ["employer_id", "employer_name", "title", "location_raw", "location_scope", "work_state", "sponsorship_signal", "mapped_soc_title",
             "employer_lca_same_soc", "employer_lca_same_soc_state", "median_wage_same_soc", "share_level_3_4_same_soc",
             "initial_approval_rate", "first_seen_at", "source", "slug", "job_id"]
-    return {"count": int(len(df)), "truncated": len(df) == limit, "signal_meaning": q.SIGNAL_HELP, "roles": _records(df, cols)}
+    out = {"count": int(len(df)), "truncated": len(df) == limit, "signal_meaning": q.SIGNAL_HELP}
+    if out["truncated"]:  # say how many there are, per employer, so the answer is not limited to the first page
+        by_emp = q.open_roles_by_employer_for(keyword, employer_id or None, state_v, signals, scopes)
+        out["total_matching"] = int(by_emp["roles"].sum())
+        out["matching_by_employer"] = _records(by_emp)
+    out["field_notes"] = {
+        "employer_lca_same_soc_state": "certified H-1B LCAs for this SOC in work_state; null when the state is unknown",
+        "share_level_3_4_same_soc": "share of Level III-IV among this SOC's LCAs with a reported wage level",
+    }
+    out["roles"] = _records(df, cols)
+    return out
 
 
 @mcp.tool()
@@ -156,7 +176,17 @@ def who_sponsors_role(role: str, state: str = "", city: str = "", limit: int = 1
 def data_status() -> dict:
     """What data the warehouse holds, how fresh the job postings are, and the latest data-quality results."""
     o = q.overview()
-    return _clean({**o, "note": "LCA = Labor Condition Application (a filing, not a hire). USCIS data lag the LCA data."})
+    dq = q.dq_checks()
+    not_passing = dq[dq["status"] != "PASS"]
+    return _clean({
+        **o,
+        "dq_run_at": dq["run_at"].max() if len(dq) else None,
+        "dq_not_passing": _records(not_passing, ["status", "check_group", "check_name", "object_name", "expected", "actual", "detail"]),
+        "dq_rules": "FAIL stops the build: empty tables, duplicate or orphan keys, file-to-table row counts, nulls in key "
+                    "columns, fiscal years out of range, and DOL reconciliation gaps over 2%. WARN: gaps up to 2%, "
+                    "optional fields missing above a threshold, unknown wage levels, unmapped posting titles.",
+        "note": "LCA = Labor Condition Application (a filing, not a hire). USCIS data lag the LCA data.",
+    })
 
 
 if __name__ == "__main__":

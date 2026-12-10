@@ -7,7 +7,7 @@ import common as c
 c.page("Employer Profile", "🏢")
 st.title("🏢 Employer Profile")
 
-text = st.text_input("Search an employer", value=st.query_params.get("q", "Databricks"), placeholder="e.g. Stripe, Amazon, Cognizant")
+text = st.text_input("Search an employer", value=st.query_params.get("q") or st.query_params.get("employer") or "Databricks", placeholder="e.g. Stripe, Amazon, Cognizant")
 only_board = st.toggle("Only employers with a polled job board", value=False)
 matches = c.search_employers(text, 30, only_board)
 if matches.empty:
@@ -108,12 +108,18 @@ st.subheader("Open roles now")
 if not p["has_job_board"]:
     st.caption("We don't poll this employer's job board, so we can't list its open roles.")
 else:
-    roles = c.open_roles(employer_id=employer_id, limit=2000)
+    all_roles = c.open_roles(employer_id=employer_id, limit=5000, scopes=c.LOCATION_SCOPES)
+    roles = all_roles[all_roles["location_scope"] != "OUTSIDE_US"]
+    abroad = len(all_roles) - len(roles)
     if roles.empty:
-        st.caption("No open postings right now.")
+        st.caption("No open postings in the US right now." + (f" ({abroad:,} postings are outside the US.)" if abroad else ""))
     else:
         roles = c.signal_column(roles)
-        st.caption(f"{len(roles):,} open postings. Signal = how often this employer filed H-1B LCAs for the same occupation.")
+        st.caption(
+            f"{len(roles):,} open postings in the US or with no stated place"
+            + (f", plus {abroad:,} only outside the US (not shown)" if abroad else "")
+            + ". Signal = how often this employer filed H-1B LCAs for the same occupation."
+        )
         st.dataframe(
             roles[["signal", "title", "location_raw", "mapped_soc_title", "employer_lca_same_soc", "median_wage_same_soc", "first_seen_at"]],
             hide_index=True, use_container_width=True,

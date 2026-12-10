@@ -64,6 +64,8 @@ Open now = OPENED - CLOSED here (Stripe 763 - 21 = 742; Databricks 854 - 16 = 83
 
 App column (Stage 4), checked on 2026-12-08 against the same refresh: the Employer Profile page shows "742 open postings" for Stripe and "838 open postings" for Databricks, one row per job id. The app reads the live view, so it cannot show the 2026-12-06 snapshot; it matches the refreshed numbers instead. Cognizant has no polled board, and the app says so instead of listing roles. Team-wide, the app shows 12,601 open roles, the same as the Cloud SQL `job_posting` sync (12,601 rows = streaming state, `docs/ingestion_log.md`).
 
+Update 2026-12-09: the boards are global, and many postings are outside the US, where H-1B does not apply. The app and the MCP server now classify each posting's location text as US, OUTSIDE_US or UNCLEAR (`app/queries.py`, `LOCATION_SCOPE_SQL`) and hide OUTSIDE_US by default. The totals still match: Stripe 742 = 372 shown (US or no stated place) + 370 only outside the US; Databricks 838 = 430 + 408; team-wide 12,601 = 8,214 + 4,387.
+
 ## Known reasons numbers can legitimately differ
 - Silver/Cloud SQL may drop or merge rows (cleaning, crosswalk): list the rule that explains each gap.
 - Name variants ("STRIPE, INC." vs "Stripe, LLC"): the crosswalk should merge them; raw and bronze never do.
