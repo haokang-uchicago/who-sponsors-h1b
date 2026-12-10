@@ -6,6 +6,8 @@ Live H-1B sponsorship intelligence for international job seekers. Final project,
 
 > "Which open roles, right now, are at employers that have actually sponsored H-1B for this kind of job, at what wage level, and with what approval record?"
 
+**Deliverables:** [final report (PDF)](docs/report/final_report.pdf) · [slides](docs/slides/who_sponsors_final.pptx) · [insight charts](docs/figures/README.md) · [demo and submission checklist](docs/demo_and_submission.md)
+
 ## Architecture
 
 ```
