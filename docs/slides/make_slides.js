@@ -380,6 +380,23 @@ newSection("Stage 4: Analytics and serving");
   ], "location fix", { bodySize: 14 });
 }
 {
+  const s = slide("CONTENT", "Claude answers with numbers from the warehouse",
+    "Two real answers from Claude Desktop with our MCP server. Left: the Chicago data-scientist question. Right: for Stripe, Claude chains three tools: find the employer, read its profile, list its open roles. Every number on screen matches the app and Snowflake.");
+  badge(s, 4);
+  const shots = [
+    ["mcp_demo_1.png", 1530, 1398, "Claude Desktop answering which employers sponsor data scientists in Chicago: 1,656 certified LCAs from 635 employers, median wage $119,558, and a table of top sponsors led by TheMathCompany, PayPal and Deloitte."],
+    ["mcp_demo_2.png", 1530, 1285, "Claude Desktop answering whether Stripe is a good bet for a backend engineer, after calling find_employer, employer_profile and list_open_roles: 569 certified LCAs, 349 for Software Developers, 96 initial petitions approved and 0 denied."],
+  ];
+  const h = 3.35, gap = 0.3;
+  const widths = shots.map(([, w, hh]) => h * w / hh);
+  let x = (10 - widths.reduce((a, b) => a + b, 0) - gap) / 2;
+  shots.forEach(([file, , , alt], i) => {
+    s.addImage({ path: path.join(FIG, file), x, y: 1.25, w: widths[i], h, altText: alt, objectName: `mcp screenshot ${i + 1}` });
+    x += widths[i] + gap;
+  });
+  caption(s, "Claude Desktop with the who-sponsors MCP server, December 9, 2026. Numbers match the app and Snowflake.", 4.75);
+}
+{
   const s = slide("CONTENT", "Live demo: from a question to an answer",
     "Open the app 5 minutes early: the first Snowflake login can take up to 2 minutes. If anything fails, play the backup video.");
   badge(s, 4);
@@ -479,7 +496,7 @@ newSection("Closing");
     ["Cognizant", "18,190", "18,203", "18,203", "18,113", "no polled board"],
   ], { x: 0.5, y: 1.3, w: 9.0, colW: [1.4, 1.2, 1.2, 1.2, 1.8, 2.2], name: "trace table" });
   caption(s, "Team-wide: 12,601 open postings in Snowflake = 12,601 rows in Cloud SQL job_posting. Details: docs/trace_3_employers.md", 3.2);
-  stat(s, 0.5, 3.65, 4.3, 1.0, "47", "unit tests pass (ingestion, crosswalk, loader, MCP)", "tests", { bigSize: 22, bigH: 0.4, labelSize: 12 });
+  stat(s, 0.5, 3.65, 4.3, 1.0, "49", "unit tests pass (ingestion, crosswalk, loader, MCP)", "tests", { bigSize: 22, bigH: 0.4, labelSize: 12 });
   stat(s, 5.2, 3.65, 4.3, 1.0, "0 failed", "of 109 data quality checks on the last build", "dq", { bigSize: 22, bigH: 0.4, labelSize: 12 });
 }
 {

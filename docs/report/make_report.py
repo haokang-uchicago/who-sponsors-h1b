@@ -106,6 +106,7 @@ W = 7.0 * inch
 def inline(text: str) -> str:
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    text = re.sub(r"\*([^*\s][^*]*?)\*", r"<i>\1</i>", text)
     text = re.sub(r"`([^`]+)`", r'<font face="Courier" size="8.8">\1</font>', text)
     text = re.sub(r"(https?://[^\s)]+)", r'<a href="\1" color="#1a4fa0"><u>\1</u></a>', text)
     return text
@@ -128,12 +129,27 @@ def table(rows: list[list[str]]):
     return t
 
 
-def image(path: Path):
+def image(path: Path, width: float = W):
     from PIL import Image as PILImage
 
     with PILImage.open(path) as im:
         w, h = im.size
-    return Image(str(path), width=W, height=W * h / w)
+    return Image(str(path), width=width, height=width * h / w)
+
+
+def images_row(paths: list[Path]):
+    """Several images on one markdown line sit side by side, top-aligned."""
+    gap = 8
+    width = (W - gap * (len(paths) - 1)) / len(paths)
+    cells = []
+    for k, p in enumerate(paths):
+        cells.append(image(p, width))
+        if k < len(paths) - 1:
+            cells.append("")
+    t = Table([cells], colWidths=[width if k % 2 == 0 else gap for k in range(len(cells))])
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
+    return t
 
 
 def build_pdf() -> None:
@@ -166,8 +182,9 @@ def build_pdf() -> None:
                 i += 1
             story.append(Preformatted("\n".join(block), code))
         elif line.startswith("!["):
-            m = re.match(r"!\[(.*?)\]\((.+?)\)", line)
-            story.append(KeepTogether([image((HERE / m.group(2)).resolve()), Spacer(1, 6)]))
+            paths = [(HERE / m.group(2)).resolve() for m in re.finditer(r"!\[(.*?)\]\((.+?)\)", line)]
+            fig = image(paths[0]) if len(paths) == 1 else images_row(paths)
+            story.append(KeepTogether([fig, Spacer(1, 6)]))
         elif line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):

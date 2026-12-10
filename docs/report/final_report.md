@@ -77,6 +77,10 @@ Identity was the second problem. 39,972 of the 146,045 employer ids are spelled 
 
 All SQL for serving lives in one module, `app/queries.py`, which connects as the read-only user and keeps one connection per process. The Streamlit app and the MCP server both import it, so a number in the app and a number Claude quotes come from the same query. The app has four pages: an employer profile (certified LCAs by year and quarter, Level I–IV mix and average lottery weight, top occupations, offered versus prevailing wage, USCIS approvals, open roles); open roles with sponsorship history; who sponsors a given role in a city; and data quality. Results are cached for 15 minutes, the streaming interval. The MCP server exposes five tools (`find_employer`, `employer_profile`, `list_open_roles`, `who_sponsors_role`, `data_status`) whose descriptions tell Claude which fiscal years each number covers and that an LCA is a filing, not a hire. All five were tested end to end over stdio with the demo prompts in `mcp_server/README.md`.
 
+![Claude Desktop answering the Chicago data-scientist prompt](../figures/mcp_demo_1.png) ![Claude Desktop calling three tools for the Stripe prompt](../figures/mcp_demo_2.png)
+
+*Claude Desktop with the `who-sponsors` server, December 9, 2026. Left: the Chicago data-scientist question, answered with two tool calls. Right: for Stripe, Claude chains `find_employer`, `employer_profile` and `list_open_roles`. Every number shown matches the app and Snowflake.*
+
 The hardest problem here was a data issue that only appeared when real answers were read: the polled boards are global, and 4,387 of the 12,601 open postings are located only outside the US, where an H-1B does not apply. The view parsed a state for only 3,349 postings and read "Pune, IN" as Indiana. The query layer now classifies each posting's location text (US place names first, then foreign ones, then bare state codes; any US place makes it US), hides outside-US postings by default, and parses a state for 6,234 US postings. A second problem was mapping a free-text role to an occupation: "software engineer" first matched a small SOC code, so occupations are now ranked by how many LCA job titles match, weighted by volume.
 
 ## 8. Findings
@@ -117,7 +121,7 @@ For Software Developers (SOC 15-1252), the occupation with the most H-1B filings
 
 Every gap has a rule: other legal entities caught by the name pattern (Stripe), cases repeated across quarterly files (Databricks), a second entity added by the crosswalk (Cognizant), and the app's filter to certified H-1B. Team-wide, 12,601 open postings equal the Cloud SQL `job_posting` sync. Details: `docs/trace_3_employers.md`, `docs/dq_summary.md`.
 
-**Tests.** 47 unit tests pass for ingestion, the crosswalk, the Snowflake loader and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`).
+**Tests.** 49 unit tests pass for ingestion, the crosswalk, the Snowflake loader and the MCP server; the PySpark cleaning tests additionally need Spark and Java 17 (`batch/README.md`).
 
 ## 10. Limitations and future work
 

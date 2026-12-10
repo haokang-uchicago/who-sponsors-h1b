@@ -1,6 +1,6 @@
 # Demo script, rehearsal and submission checklist (issue #27)
 
-Deck: [`docs/slides/who_sponsors_final.pptx`](slides/who_sponsors_final.pptx) (27 slides, speaker notes on every slide; rebuild with
+Deck: [`docs/slides/who_sponsors_final.pptx`](slides/who_sponsors_final.pptx) (28 slides, speaker notes on every slide; rebuild with
 `node docs/slides/make_slides.js`). Report: [`docs/report/final_report.pdf`](report/final_report.pdf) (source `final_report.md`; rebuild with
 `python docs/report/make_report.py`).
 
@@ -12,9 +12,9 @@ Deck: [`docs/slides/who_sponsors_final.pptx`](slides/who_sponsors_final.pptx) (2
 | 5–8 | Xinyao | 3.5 min | Stage 1: ingestion and streaming |
 | 9–12 | Tingting | 3.5 min | Stage 2: batch, crosswalk, Cloud SQL |
 | 13–16 | Junyisun | 3.5 min | Stage 3: warehouse and data quality |
-| 17–20 | Hao | 4 min | Stage 4: app and MCP, then the live demo (slide 20) |
-| 21–24 | Hao | 2 min | Three findings |
-| 25–27 | Hao | 1.5 min | Validation, limitations, thank you |
+| 17–21 | Hao | 4 min | Stage 4: app and MCP, Claude screenshots, then the live demo (slide 21) |
+| 22–25 | Hao | 2 min | Three findings |
+| 26–28 | Hao | 1.5 min | Validation, limitations, thank you |
 
 Each owner may cut or reword their own slides; edit `docs/slides/make_slides.js` (or the `.pptx` directly at the very end).
 
@@ -26,7 +26,7 @@ Each owner may cut or reword their own slides; edit `docs/slides/make_slides.js`
 - [ ] Start Claude Desktop with the `who-sponsors` MCP server and ask "How fresh is the data?" once, so the connection is warm.
 - [ ] Close other tabs, turn on Do Not Disturb, set browser zoom to 125%.
 
-## 3. Live demo (slide 20, about 2 minutes)
+## 3. Live demo (slide 21, about 2 minutes)
 
 1. **Open Roles page.** Type `data scientist` in *Title contains*, keep signal Strong + Some and location US + Unclear. Point at the signal column and the "LCAs, same SOC" column. Say: "Every live posting, ranked by whether this employer has actually filed H-1B for this kind of job."
 2. **Employer Profile.** Go to `?employer=stripe`. Point at 569 certified H-1B LCAs, the wage-level chart, 2.86 average lottery entries, USCIS initial approval 100%, and "372 open postings in the US, plus 370 only outside the US".
