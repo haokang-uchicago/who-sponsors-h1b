@@ -218,7 +218,7 @@ def build_pdf() -> None:
 
     doc = SimpleDocTemplate(str(OUT), pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
                             topMargin=0.7 * inch, bottomMargin=0.8 * inch, title="Who Sponsors? Final Report",
-                            author="Xinyao Huang, Tingting Wang, Junyisun Cai, Hao Kang")
+                            author="Kevin Huang, Teresa Wang, Joey Sun, Hao Kang")
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
 
 

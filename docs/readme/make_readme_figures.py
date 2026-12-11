@@ -86,13 +86,13 @@ def overview(mode):
     _arrow(ax, 3.3, mid, 3.6, mid, t)
 
     stages = [
-        ("1  Ingest + stream", "Xinyao Huang",
+        ("1  Ingest + stream", "Kevin Huang",
          "GCS: raw → bronze parquet\nPoller on a GCE VM\nSpark Structured Streaming\nturns polls into OPENED /\nCHANGED / CLOSED events",
          "bronze/ + posting events"),
-        ("2  Clean + match", "Tingting Wang",
+        ("2  Clean + match", "Teresa Wang",
          "PySpark on Databricks:\nwages, wage levels, SOC\nEmployer crosswalk:\n200K raw names → 146K ids\nCloud SQL (MySQL), 8 tables",
          "silver/ + Cloud SQL"),
-        ("3  Warehouse + DQ", "Junyisun Cai",
+        ("3  Warehouse + DQ", "Joey Sun",
          "Snowflake star schema:\n3 facts, 5 dimensions\nServing views for the app\n109 checks after every build\nReconciled with DOL totals",
          "MART serving views"),
         ("4  Serve", "Hao Kang",

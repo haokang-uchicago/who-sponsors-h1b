@@ -11,7 +11,7 @@ Team decisions and the reasons behind them, so everyone has the same information
 
 ### 2026-12-06: LCA MVP is FY2025 Q1 - FY2026 Q4 (two full fiscal years); FY2024 is stretch
 - **Decision:** The DOL LCA MVP covers FY2025 Q1 through FY2026 Q4 (8 quarters). FY2024 moves to stretch.
-- **Why:** FY2024 files were not available to us, FY2026 Q4 is now published, and two full fiscal years are enough for the MVP. Row counts match DOL Selected Statistics per Junyisun's check.
+- **Why:** FY2024 files were not available to us, FY2026 Q4 is now published, and two full fiscal years are enough for the MVP. Row counts match DOL Selected Statistics per Joey's check.
 - **Impact:** `ingestion/batch/sources.py` `MVP_LCA`. Batch cleaning and the Snowflake load use these 8 quarters.
 
 ### 2026-12-06: USCIS Hub MVP uses FY2021-FY2023 (latest published), not FY2024-FY2026
@@ -26,12 +26,12 @@ Team decisions and the reasons behind them, so everyone has the same information
 
 ### 2026-12-05: Stage ownership in data-flow order
 - **Decision:**
-  1. **Xinyao Huang**: ingestion & streaming (GCS, DOL/USCIS/OFLC downloads, job-board poller, Structured Streaming, README runbook)
-  2. **Tingting Wang**: operational store & batch (PySpark cleaning, employer name crosswalk, Cloud SQL)
-  3. **Junyisun Cai**: warehouse & data quality (Snowflake star schema, DQ checks, serving views)
+  1. **Kevin Huang**: ingestion & streaming (GCS, DOL/USCIS/OFLC downloads, job-board poller, Structured Streaming, README runbook)
+  2. **Teresa Wang**: operational store & batch (PySpark cleaning, employer name crosswalk, Cloud SQL)
+  3. **Joey Sun**: warehouse & data quality (Snowflake star schema, DQ checks, serving views)
   4. **Hao Kang**: analytics & serving (Streamlit app, MCP server, lead editor of final slides/report), plus coordination (repo admin, PR review, daily stand-up)
-- **Why:** Xinyao starts first because everything downstream depends on raw data landing in GCS. Ingestion gets lighter after Phase 2, so Xinyao then helps whichever stage is furthest behind.
-- **Backups if someone is unavailable:** Xinyao ↔ Tingting (Spark), Junyisun ↔ Hao (SQL / serving).
+- **Why:** Kevin starts first because everything downstream depends on raw data landing in GCS. Ingestion gets lighter after Phase 2, so Kevin then helps whichever stage is furthest behind.
+- **Backups if someone is unavailable:** Kevin ↔ Teresa (Spark), Joey ↔ Hao (SQL / serving).
 
 ### 2026-12-05: Ownership shown with labels and "Owner:" lines, not bulk assignments
 - **Decision:** Every issue starts with an `Owner:` line and carries a `stage:*` label. Each person assigns their own issues to themselves.

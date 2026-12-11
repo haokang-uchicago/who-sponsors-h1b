@@ -60,7 +60,7 @@ const T3 = mdTable(README, "## 3.");
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.title = "Who Sponsors? Final presentation";
-pres.author = "Xinyao Huang, Tingting Wang, Junyisun Cai, Hao Kang";
+pres.author = "Kevin Huang, Teresa Wang, Joey Sun, Hao Kang";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 const S = pres.ShapeType;
@@ -170,17 +170,17 @@ function picture(s, file, x, y, w, h, altText, name) {
   s.addImage({ path: file, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih, altText, objectName: name });
 }
 
-const X = "Xinyao Huang", TW = "Tingting Wang", J = "Junyisun Cai", H = "Hao Kang";
+const X = "Kevin Huang", TW = "Teresa Wang", J = "Joey Sun", H = "Hao Kang";
 
-// ------------------------------------------------------------------ 1. opening (Xinyao)
+// ------------------------------------------------------------------ 1. opening (Kevin)
 
 newSection("Opening");
 {
   const s = slide("TITLE_DARK", "Who Sponsors?", X, 12,
-    "Hi, we're Xinyao, Tingting, Junyisun and Hao. This is Who Sponsors?, our final project. I'll start with the problem, and then each of us shows the part we built.");
+    "Hi, we're Kevin, Teresa, Joey and Hao. This is Who Sponsors?, our final project. I'll start with the problem, and then each of us shows the part we built.");
   s.addText([
     { text: "H-1B sponsorship intelligence for international job seekers", options: { breakLine: true, paraSpaceAfter: 18 } },
-    { text: "Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang", options: { fontSize: 15, color: C.background1, breakLine: true, paraSpaceAfter: 4 } },
+    { text: "Kevin Huang · Teresa Wang · Joey Sun · Hao Kang", options: { fontSize: 15, color: C.background1, breakLine: true, paraSpaceAfter: 4 } },
     { text: "Cloud-Native Data Engineering (ADSP 31011) · University of Chicago · December 2026", options: { fontSize: 13, color: C.accent2 } },
   ], { placeholder: "body" });
 }
@@ -203,9 +203,9 @@ newSection("Opening");
   srcs.forEach(([t, b], i) => card(s, 0.35, 1.2 + i * 0.92, 1.55, 0.8, t, b, `source ${i + 1}`, { titleSize: 11, bodySize: 9 }));
   arrow(s, 1.92, 2.95, 2.1, 2.95, "sources to stage 1");
   const stages = [
-    ["1 Ingest + stream", "Xinyao", ["GCS raw → bronze", "Poller on GCE", "Structured Streaming → events"]],
-    ["2 Clean + match", "Tingting", ["PySpark on Databricks", "Crosswalk: 200K names → 146K ids", "Cloud SQL, 8 tables"]],
-    ["3 Warehouse + DQ", "Junyisun", ["Snowflake star schema", "3 serving views", "109 checks, DOL match"]],
+    ["1 Ingest + stream", "Kevin", ["GCS raw → bronze", "Poller on GCE", "Structured Streaming → events"]],
+    ["2 Clean + match", "Teresa", ["PySpark on Databricks", "Crosswalk: 200K names → 146K ids", "Cloud SQL, 8 tables"]],
+    ["3 Warehouse + DQ", "Joey", ["Snowflake star schema", "3 serving views", "109 checks, DOL match"]],
     ["4 Serve", "Hao", ["One read-only query layer", "Streamlit app", "MCP server, 5 tools"]],
   ];
   const fills = [HEX.lt2, "DBE9FB", "B6D5F8", HEX.accent1];
@@ -234,7 +234,7 @@ newSection("Opening");
   caption(s, "Big data: a continuous stream (about 5,280 API requests a day) processed with Spark Structured Streaming on Databricks.", 4.55);
 }
 
-// ------------------------------------------------------------------ 2. stage 1 (Xinyao)
+// ------------------------------------------------------------------ 2. stage 1 (Kevin)
 
 newSection("Stage 1: Ingestion and streaming");
 {
@@ -254,7 +254,7 @@ newSection("Stage 1: Ingestion and streaming");
 }
 {
   const s = slide("CONTENT", "What the postings looked like, and what it changed", X, 50,
-    "Before building on the postings, I looked at the data, and four things changed our design. One: a third of the 12,601 open jobs are only outside the US, like London. H-1B doesn't apply there, so the app hides them. Two: 98% have no salary, so we take wages from the LCA filings instead. Three: about 29% of job titles don't match an occupation code, so those use the company's overall record. Four: three boards make most of the changed events, so we only use opened and closed to decide if a job is open. Now Tingting will show how we cleaned the government data.");
+    "Before building on the postings, I looked at the data, and four things changed our design. One: a third of the 12,601 open jobs are only outside the US, like London. H-1B doesn't apply there, so the app hides them. Two: 98% have no salary, so we take wages from the LCA filings instead. Three: about 29% of job titles don't match an occupation code, so those use the company's overall record. Four: three boards make most of the changed events, so we only use opened and closed to decide if a job is open. Now Teresa will show how we cleaned the government data.");
   badge(s, 1);
   table(s, [
     ["What we found in 12,601 open postings", "What it changed"],
@@ -267,12 +267,12 @@ newSection("Stage 1: Ingestion and streaming");
   caption(s, "Full profile: ingestion/EDA.md", 4.55);
 }
 
-// ------------------------------------------------------------------ 3. stage 2 (Tingting)
+// ------------------------------------------------------------------ 3. stage 2 (Teresa)
 
 newSection("Stage 2: Batch and operational store");
 {
   const s = slide("CONTENT", "Clean once, and one id per employer", TW, 45,
-    "Thanks, Xinyao. My part cleans the data. PySpark turns every wage into a yearly amount and keeps one row per case. If counts or keys look wrong, the run stops instead of loading bad data. The hardest problem in the project was company names. The government files and the job boards have no shared id, and one company uses many names: Amazon alone has 55. So we built a crosswalk. Names are grouped by rules first, and then we checked the top sponsors by hand. Now every company has one id.");
+    "Thanks, Kevin. My part cleans the data. PySpark turns every wage into a yearly amount and keeps one row per case. If counts or keys look wrong, the run stops instead of loading bad data. The hardest problem in the project was company names. The government files and the job boards have no shared id, and one company uses many names: Amazon alone has 55. So we built a crosswalk. Names are grouped by rules first, and then we checked the top sponsors by hand. Now every company has one id.");
   badge(s, 2);
   card(s, 0.5, 1.3, 3.6, 3.2, "PySpark cleaning", ["bronze → 7 silver tables", "Wages annualized (hour × 2080)", "One row per case, latest file wins", "Fails the run on bad counts or keys"], "cleaning", { bullets: true });
   table(s, [
@@ -300,7 +300,7 @@ newSection("Stage 2: Batch and operational store");
 }
 {
   const s = slide("CONTENT", "Cloud SQL: a normalized operational store", TW, 40,
-    "The clean data goes into Cloud SQL, our operational database. It has eight MySQL tables with primary and foreign keys, and it uses the same company id as the warehouse. Job postings sync in from the stream. Snowflake is built from the same files with the same rules, so the two match: 1,137,178 LCA cases in both, and the three companies we traced, Stripe, Databricks and Cognizant, match exactly. Next, Junyisun will show the warehouse.");
+    "The clean data goes into Cloud SQL, our operational database. It has eight MySQL tables with primary and foreign keys, and it uses the same company id as the warehouse. Job postings sync in from the stream. Snowflake is built from the same files with the same rules, so the two match: 1,137,178 LCA cases in both, and the three companies we traced, Stripe, Databricks and Cognizant, match exactly. Next, Joey will show the warehouse.");
   badge(s, 2);
   picture(s, path.join(BATCHFIG, "cloudsql_er.png"), 0.4, 1.2, 6.2, 3.4,
     "Entity-relationship diagram of the 8 Cloud SQL tables with primary keys, foreign keys and row counts.", "cloud sql er diagram");
@@ -308,12 +308,12 @@ newSection("Stage 2: Batch and operational store");
   stat(s, 6.8, 2.95, 2.7, 1.6, "619 · 1,051 · 18,203", "Stripe, Databricks, Cognizant: equal in both", "trace match", { bigSize: 16, bigH: 0.5, labelSize: 12 });
 }
 
-// ------------------------------------------------------------------ 4. stage 3 (Junyisun)
+// ------------------------------------------------------------------ 4. stage 3 (Joey)
 
 newSection("Stage 3: Warehouse and data quality");
 {
   const s = slide("CONTENT", "Three layers: staging, a star schema, serving views", J, 35,
-    "Thanks, Tingting. The warehouse has three layers. Staging loads every file as text and counts the rows. MART is a star schema: three fact tables, for LCA cases, USCIS results and posting events, and five dimensions, like employer, occupation and location. On top are three views. The app and Claude read only these views, with a read-only user. One command builds and checks everything.");
+    "Thanks, Teresa. The warehouse has three layers. Staging loads every file as text and counts the rows. MART is a star schema: three fact tables, for LCA cases, USCIS results and posting events, and five dimensions, like employer, occupation and location. On top are three views. The app and Claude read only these views, with a read-only user. One command builds and checks everything.");
   badge(s, 3);
   const layers = [
     ["STAGING", ["Files loaded as strings", "LOAD_AUDIT: row count per file", "Posting events load incrementally"]],
@@ -363,7 +363,7 @@ newSection("Stage 3: Warehouse and data quality");
 newSection("Stage 4: Analytics and serving");
 {
   const s = slide("CONTENT", "The app: open roles ranked by sponsorship history", H, 55,
-    "Thanks, Junyisun. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.");
+    "Thanks, Joey. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.");
   badge(s, 4);
   const flow = [
     ["Snowflake views", C.background2, C.text1],

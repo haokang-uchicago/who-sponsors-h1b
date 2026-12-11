@@ -1,7 +1,7 @@
 """Turn coverage_results.csv (from check_coverage.py) into ref/target_employers.csv.
 
 Columns: employer_id, platform, slug   (contract: docs/data_contracts.md section 1)
-employer_id = our key. For now it is the slug; the crosswalk owner (Tingting) may remap it.
+employer_id = our key. For now it is the slug; the crosswalk owner (Teresa) may remap it.
 
 Optional --extra FILE adds hand-found boards (columns employer_id, platform, slug) that the coverage check
 missed. Rows already found by the check are skipped. Each output row has a `source` column.

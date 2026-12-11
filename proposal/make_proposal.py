@@ -43,7 +43,7 @@ s += [P("Who Sponsors?", title),
 
 # 1
 s.append(P("1. Who is on the team?", h1))
-s.append(P("<b>Hao Kang, Xinyao Huang, Junyisun Cai, Tingting Wang.</b> Each member will own and present one pipeline stage: "
+s.append(P("<b>Hao Kang, Kevin Huang, Joey Sun, Teresa Wang.</b> Each member will own and present one pipeline stage: "
            "ingestion &amp; streaming, operational store &amp; batch processing, warehouse &amp; data quality, or analytics &amp; serving. "
            "Stage ownership will be finalized in week 6."))
 
@@ -119,6 +119,6 @@ def footer(c, d):
     c.restoreState()
 
 doc = SimpleDocTemplate(OUT, pagesize=letter, leftMargin=0.75*inch, rightMargin=0.75*inch, topMargin=0.75*inch, bottomMargin=0.75*inch,
-                        title="Who Sponsors? - Final Project Proposal", author="Hao Kang, Xinyao Huang, Junyisun Cai, Tingting Wang")
+                        title="Who Sponsors? - Final Project Proposal", author="Hao Kang, Kevin Huang, Joey Sun, Teresa Wang")
 doc.build(s, onFirstPage=footer, onLaterPages=footer)
 print("ok")

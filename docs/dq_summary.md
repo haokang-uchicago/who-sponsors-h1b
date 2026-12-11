@@ -1,6 +1,6 @@
 # Data quality summary (Stage 3: warehouse)
 
-**Owner:** Junyisun Cai. **Run:** 2026-12-08, `python snowflake/warehouse.py dq`. Result: **109 checks: 105 pass, 4 warn, 0 fail.** The count stays the same as more events arrive: all streaming part files are one landing check.
+**Owner:** Joey Sun. **Run:** 2026-12-08, `python snowflake/warehouse.py dq`. Result: **109 checks: 105 pass, 4 warn, 0 fail.** The count stays the same as more events arrive: all streaming part files are one landing check.
 Live results: `SELECT * FROM WHO_SPONSORS.MART.V_DQ_CHECKS_LATEST` and `MART.V_DQ_RECONCILIATION`. Check definitions: [snowflake/README.md](../snowflake/README.md).
 
 **Data in this run:** all from GCS bronze: DOL LCA FY2025 Q1 – FY2026 Q4 (8 quarterly files, 1,150,411 rows), USCIS Employer Data Hub FY2021–2023, OFLC wages 2025-26. Job postings: the live Structured Streaming output in `silver/job_posting_event/` (18,714 events from the 55 target boards in 549 part files, polled 2026-12-06 to 2026-12-08: 12,908 OPENED, 5,499 CHANGED, 307 CLOSED; loaded incrementally, new part files only).

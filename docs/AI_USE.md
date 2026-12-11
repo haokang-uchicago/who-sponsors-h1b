@@ -4,9 +4,9 @@ All four of us used Claude Code (Anthropic) as a coding and writing assistant. T
 
 | Stage | Owner | Commits with Claude Code | What Claude Code did |
 |---|---|---|---|
-| 1 · Ingest + stream | Xinyao Huang | 28 of 54 | Downloader, bronze converter, job-board poller, the event diff and the Structured Streaming notebook; the ingestion log and EDA script |
-| 2 · Clean + match | Tingting Wang | 15 of 17 | PySpark cleaning, the crosswalk builder, the Cloud SQL schema and loader, the batch EDA |
-| 3 · Warehouse + DQ | Junyisun Cai | 11 of 20 | Snowflake DDL, the star-schema build, serving views, the 109 data quality checks, the warehouse EDA |
+| 1 · Ingest + stream | Kevin Huang | 28 of 54 | Downloader, bronze converter, job-board poller, the event diff and the Structured Streaming notebook; the ingestion log and EDA script |
+| 2 · Clean + match | Teresa Wang | 15 of 17 | PySpark cleaning, the crosswalk builder, the Cloud SQL schema and loader, the batch EDA |
+| 3 · Warehouse + DQ | Joey Sun | 11 of 20 | Snowflake DDL, the star-schema build, serving views, the 109 data quality checks, the warehouse EDA |
 | 4 · Serve | Hao Kang | 20 of 29 | The query layer, Streamlit app, MCP server, insight charts, report and slide generators, CI and the submission script |
 
 ## What we decided ourselves
@@ -27,7 +27,7 @@ We did not take a number on trust because Claude produced it. Every number in th
 - **A state filter that dropped postings.** The first version of the location parser kept only the first state of a multi-city posting, so a Chicago role listed after Bellevue was missed. Found by checking a Claude answer against Snowflake; now a posting matches any state it lists.
 - **Zero instead of unknown.** When a posting's state could not be parsed, the same-state LCA count came back as 0, which read as "never sponsored here". Found the same way; it is now recomputed from the parsed state and left empty when the state is unknown.
 - **Guessing instead of saying it didn't know.** Asked which data quality checks were warnings, Claude guessed from the SQL file because the tool returned only counts. The tool now returns the check names.
-- **Edge cases a reviewer found.** "Washington, D.C." was parsed as Washington State, and "Remote - TX" matched nothing because of a word-boundary regex. Junyisun found both in code review.
+- **Edge cases a reviewer found.** "Washington, D.C." was parsed as Washington State, and "Remote - TX" matched nothing because of a word-boundary regex. Joey found both in code review.
 - **A headline that disagreed with the text.** A chart title said 96% where the report said 99%, because the two used different definitions. Fixed to one definition.
 - **Non-repeatable rebuilds.** `MODE()` broke ties arbitrarily, so about 1,700 employers could change display name between builds. Found by hashing two consecutive builds.
 

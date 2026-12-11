@@ -1,6 +1,6 @@
 # Stage 3: Warehouse & data quality (Snowflake)
 
-**Owner:** Junyisun Cai (`Joey-Suncai`). Issues #7, #8, #16, #17, #24.
+**Owner:** Joey Sun (`Joey-Suncai`). Issues #7, #8, #16, #17, #24.
 
 ```
 GCS bronze/ + silver/job_posting_event/ + ref/*.csv

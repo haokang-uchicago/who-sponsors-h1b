@@ -4,7 +4,7 @@ H-1B sponsorship intelligence for international job seekers
 
 Final Project Report | Data Engineering | University of Chicago | December 2026
 
-**Team:** Xinyao Huang (ingestion and streaming) · Tingting Wang (operational store and batch) · Junyisun Cai (warehouse and data quality) · Hao Kang (analytics and serving)
+**Team:** Kevin Huang (ingestion and streaming) · Teresa Wang (operational store and batch) · Joey Sun (warehouse and data quality) · Hao Kang (analytics and serving)
 
 **Repository:** https://github.com/haokang-uchicago/who-sponsors-h1b
 
@@ -86,12 +86,12 @@ Each team member owned one stage and presents it. Stages hand off only through t
 
 | Stage | Owner | Technology | Output |
 |---|---|---|---|
-| 1. Ingestion and streaming | Xinyao Huang | Python, GCS, GCE cron, Spark Structured Streaming on Databricks | `raw/`, `bronze/`, `silver/job_posting_event/` in GCS |
-| 2. Operational store and batch | Tingting Wang | PySpark on Databricks, MySQL 8.0 on Cloud SQL | `silver/` tables, employer crosswalk, 8 Cloud SQL tables |
-| 3. Warehouse and data quality | Junyisun Cai | Snowflake | `STAGING`, `MART` star schema, 3 serving views, 109 DQ checks |
+| 1. Ingestion and streaming | Kevin Huang | Python, GCS, GCE cron, Spark Structured Streaming on Databricks | `raw/`, `bronze/`, `silver/job_posting_event/` in GCS |
+| 2. Operational store and batch | Teresa Wang | PySpark on Databricks, MySQL 8.0 on Cloud SQL | `silver/` tables, employer crosswalk, 8 Cloud SQL tables |
+| 3. Warehouse and data quality | Joey Sun | Snowflake | `STAGING`, `MART` star schema, 3 serving views, 109 DQ checks |
 | 4. Analytics and serving | Hao Kang | Streamlit, MCP (Python SDK), matplotlib | 4-page app, 5 MCP tools, 3 insight charts |
 
-## 5. Stage 1: Ingestion and streaming (Xinyao Huang)
+## 5. Stage 1: Ingestion and streaming (Kevin Huang)
 
 The ingestion stage lands all source data in a single Google Cloud Storage bucket using a raw / bronze / silver layout. Static sources (DOL LCA disclosures for FY2025–FY2026, the USCIS Employer Data Hub for FY2021–FY2023, and the OFLC wage file) are stored exactly as published and then converted to parquet with every column kept as a string, deferring type decisions to the batch stage. dol.gov and uscis.gov return HTTP 403 to scripts, so those files were downloaded in a browser and uploaded with a script that validates names and paths. Conversion reads from and writes to the bucket, so nothing large touches a laptop.
 
@@ -99,7 +99,7 @@ Job postings are collected by a poller on a GCE e2-micro VM that queries the pub
 
 A Spark Structured Streaming job, run every 15 minutes as a scheduled Databricks job on serverless compute (about one minute per run), compares each new snapshot with the previous state of the same board and appends OPENED, CLOSED and CHANGED events while keeping a state table of currently open postings. Because snapshots are immutable and event ids are deterministic (`sha1(source, job_id, event_type, polled_at)`), the job can be replayed from its checkpoint without creating duplicates. A pure-Python diff with unit tests prevents false CHANGED events (a NaN-versus-None comparison inside pandas had flagged unchanged jobs). Serverless limits (no cache or RDD, lazy paths, memory) required an explicit schema, one poll round per batch, and a probe-then-fallback for the first run. The first full run produced 12,629 OPENED, 2 CLOSED and 3 CHANGED events; by 2026-12-08 the stream had produced 18,714 events. After the run at 00:45 Pacific time on December 8, Databricks Free Edition stopped allowing new job runs in the workspace, so the events, the warehouse and the app hold the postings as of that time. Restarting the stream needs a workspace that allows job runs; the steps are in `ingestion/README.md`. A separate script upserts the open postings into Cloud SQL `job_posting` (12,601 rows on 2026-12-09).
 
-## 6. Stage 2: Operational store and batch processing (Tingting Wang)
+## 6. Stage 2: Operational store and batch processing (Teresa Wang)
 
 The batch stage cleans the bronze files into typed tables and keeps an operational copy in Cloud SQL (MySQL 8.0). A PySpark notebook (`databricks/batch_clean.py`, rules in `batch/clean.py`) writes one parquet folder per Cloud SQL table to `silver/`: occupation, employer, employer alias, job board, LCA filing (partitioned by fiscal year), USCIS outcome and prevailing wage. The rules mirror the Snowflake build so that the two stores reconcile: one row per `CASE_NUMBER` with the latest quarterly file winning; wages annualized (hour ×2080, week ×52, bi-weekly ×26, month ×12); SOC codes normalized to `NN-NNNN`; DOL's renamed `H-1B_DEPENDENT` column read under both names; and bad values turned into nulls rather than failing the job, because Databricks serverless runs in ANSI mode. The last cells fail the run if a row count differs from the distinct bronze cases, a primary key is duplicated, or a foreign key is missing. Databricks Free Edition cannot read GCS directly, so the notebook takes a `base` path and was run on a Unity Catalog Volume copy of bronze; a local run gave identical output row for row. The EDA behind these rules (missing wage levels, wage outliers, repeated cases, renamed columns, employer spellings) is in `batch/EDA.md`.
 
@@ -113,7 +113,7 @@ The Cloud SQL schema has 8 tables keyed on the same `employer_id` as Snowflake. 
 
 Snowflake is not loaded from Cloud SQL. Both are built from the same bronze files with the same rules and the same crosswalk, so they share `employer_id`. LCA counts and the traced employers agree exactly; employer, alias and USCIS row counts differ by a few rows (for example 146,041 employers in Cloud SQL and 146,045 in Snowflake). Cloud SQL holds the current state with foreign-key integrity for lookups and the posting upserts, and the star schema answers the aggregate questions.
 
-## 7. Stage 3: Warehouse and data quality (Junyisun Cai)
+## 7. Stage 3: Warehouse and data quality (Joey Sun)
 
 The warehouse stage turns the files in the bucket into one Snowflake database that the app and the MCP server query directly. `STAGING` holds the bronze files, the streaming events and the reference CSVs as plain strings, and every load writes the file's row count to `LOAD_AUDIT`. `MART` is a star schema with three facts at clearly defined grains: `FACT_LCA` (one row per case, 1,137,178), `FACT_USCIS_OUTCOME` (employer × fiscal year × state) and `FACT_JOB_POSTING_EVENT` (one row per event), sharing five dimensions: employer, occupation, geography, date and wage level. Three serving views sit on top: `V_EMPLOYER_SPONSOR_PROFILE`, `V_OPEN_ROLES_WITH_HISTORY` (each open posting with its employer's H-1B record for the same occupation and a sponsorship signal) and `V_DQ_RECONCILIATION`. The stage runs with one command (`python snowflake/warehouse.py all`), posting files load incrementally, and the app connects as a separate read-only service user with key-pair authentication.
 
@@ -192,9 +192,9 @@ Every gap has a rule: other legal entities caught by the name pattern (Stripe), 
 
 | Member | Stage | Main contributions |
 |---|---|---|
-| Xinyao Huang | 1. Ingestion and streaming | GCP project and bucket, downloads and bronze conversion, coverage check and target list, job-board poller, Structured Streaming events, Cloud SQL posting sync, data-source and posting EDA, runbook |
-| Tingting Wang | 2. Operational store and batch | PySpark cleaning to silver, employer crosswalk tools and hand-checked crosswalk, Cloud SQL schema, provisioning and loader, raw-file EDA and ER diagram |
-| Junyisun Cai | 3. Warehouse and data quality | Snowflake setup and access, STAGING → MART star schema, serving views, DOL reconciliation, 109 DQ checks, DQ summary, warehouse performance and history notes |
+| Kevin Huang | 1. Ingestion and streaming | GCP project and bucket, downloads and bronze conversion, coverage check and target list, job-board poller, Structured Streaming events, Cloud SQL posting sync, data-source and posting EDA, runbook |
+| Teresa Wang | 2. Operational store and batch | PySpark cleaning to silver, employer crosswalk tools and hand-checked crosswalk, Cloud SQL schema, provisioning and loader, raw-file EDA and ER diagram |
+| Joey Sun | 3. Warehouse and data quality | Snowflake setup and access, STAGING → MART star schema, serving views, DOL reconciliation, 109 DQ checks, DQ summary, warehouse performance and history notes |
 | Hao Kang | 4. Analytics and serving | Streamlit app, MCP server, shared query layer, location classifier, insight charts, report and slides, repo administration |
 
 ## Appendix: AI use

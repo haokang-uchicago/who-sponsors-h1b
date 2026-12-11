@@ -5,16 +5,16 @@ Each speaker's part is below, with the slides it covers. Read it in your own wor
 
 | Speaker | Slides | Time |
 |---|---|---|
-| Xinyao Huang | 1–6 | 3:47 |
-| Tingting Wang | 7–9 | 2:10 |
-| Junyisun Cai | 10–12 | 2:05 |
+| Kevin Huang | 1–6 | 3:47 |
+| Teresa Wang | 7–9 | 2:10 |
+| Joey Sun | 10–12 | 2:05 |
 | Hao Kang | 13–16 | 3:05 |
 
-## Xinyao Huang
+## Kevin Huang
 
 **Slide 1: Who Sponsors?** (starts at 0:00, about 12 s)
 
-Hi, we're Xinyao, Tingting, Junyisun and Hao. This is Who Sponsors?, our final project. I'll start with the problem, and then each of us shows the part we built.
+Hi, we're Kevin, Teresa, Joey and Hao. This is Who Sponsors?, our final project. I'll start with the problem, and then each of us shows the part we built.
 
 **Slide 2: Job postings rarely say who sponsors H-1B** (starts at 0:12, about 40 s)
 
@@ -34,13 +34,13 @@ Everything lands in one bucket. Raw keeps each file exactly as we got it. Bronze
 
 **Slide 6: What the postings looked like, and what it changed** (starts at 2:57, about 50 s)
 
-Before building on the postings, I looked at the data, and four things changed our design. One: a third of the 12,601 open jobs are only outside the US, like London. H-1B doesn't apply there, so the app hides them. Two: 98% have no salary, so we take wages from the LCA filings instead. Three: about 29% of job titles don't match an occupation code, so those use the company's overall record. Four: three boards make most of the changed events, so we only use opened and closed to decide if a job is open. Now Tingting will show how we cleaned the government data.
+Before building on the postings, I looked at the data, and four things changed our design. One: a third of the 12,601 open jobs are only outside the US, like London. H-1B doesn't apply there, so the app hides them. Two: 98% have no salary, so we take wages from the LCA filings instead. Three: about 29% of job titles don't match an occupation code, so those use the company's overall record. Four: three boards make most of the changed events, so we only use opened and closed to decide if a job is open. Now Teresa will show how we cleaned the government data.
 
-## Tingting Wang
+## Teresa Wang
 
 **Slide 7: Clean once, and one id per employer** (starts at 3:47, about 45 s)
 
-Thanks, Xinyao. My part cleans the data. PySpark turns every wage into a yearly amount and keeps one row per case. If counts or keys look wrong, the run stops instead of loading bad data. The hardest problem in the project was company names. The government files and the job boards have no shared id, and one company uses many names: Amazon alone has 55. So we built a crosswalk. Names are grouped by rules first, and then we checked the top sponsors by hand. Now every company has one id.
+Thanks, Kevin. My part cleans the data. PySpark turns every wage into a yearly amount and keeps one row per case. If counts or keys look wrong, the run stops instead of loading bad data. The hardest problem in the project was company names. The government files and the job boards have no shared id, and one company uses many names: Amazon alone has 55. So we built a crosswalk. Names are grouped by rules first, and then we checked the top sponsors by hand. Now every company has one id.
 
 **Slide 8: What the raw LCA files looked like** (starts at 4:32, about 45 s)
 
@@ -48,13 +48,13 @@ This is what the raw LCA data looked like. The chart shows offered wages by leve
 
 **Slide 9: Cloud SQL: a normalized operational store** (starts at 5:17, about 40 s)
 
-The clean data goes into Cloud SQL, our operational database. It has eight MySQL tables with primary and foreign keys, and it uses the same company id as the warehouse. Job postings sync in from the stream. Snowflake is built from the same files with the same rules, so the two match: 1,137,178 LCA cases in both, and the three companies we traced, Stripe, Databricks and Cognizant, match exactly. Next, Junyisun will show the warehouse.
+The clean data goes into Cloud SQL, our operational database. It has eight MySQL tables with primary and foreign keys, and it uses the same company id as the warehouse. Job postings sync in from the stream. Snowflake is built from the same files with the same rules, so the two match: 1,137,178 LCA cases in both, and the three companies we traced, Stripe, Databricks and Cognizant, match exactly. Next, Joey will show the warehouse.
 
-## Junyisun Cai
+## Joey Sun
 
 **Slide 10: Three layers: staging, a star schema, serving views** (starts at 5:57, about 35 s)
 
-Thanks, Tingting. The warehouse has three layers. Staging loads every file as text and counts the rows. MART is a star schema: three fact tables, for LCA cases, USCIS results and posting events, and five dimensions, like employer, occupation and location. On top are three views. The app and Claude read only these views, with a read-only user. One command builds and checks everything.
+Thanks, Teresa. The warehouse has three layers. Staging loads every file as text and counts the rows. MART is a star schema: three fact tables, for LCA cases, USCIS results and posting events, and five dimensions, like employer, occupation and location. On top are three views. The app and Claude read only these views, with a read-only user. One command builds and checks everything.
 
 **Slide 11: FY2026 matches DOL exactly; 0 of 109 checks fail** (starts at 6:32, about 45 s)
 
@@ -68,7 +68,7 @@ Everything runs on the smallest Snowflake warehouse, which turns off after 60 se
 
 **Slide 13: The app: open roles ranked by sponsorship history** (starts at 8:02, about 55 s)
 
-Thanks, Junyisun. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.
+Thanks, Joey. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.
 
 **Slide 14: Claude answers from the warehouse, through MCP** (starts at 8:57, about 45 s)
 

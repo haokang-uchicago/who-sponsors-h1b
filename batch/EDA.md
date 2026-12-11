@@ -1,6 +1,6 @@
 # Stage 2: EDA of the raw data, and the operational store
 
-Tingting Wang, batch stage. This page covers what the raw DOL LCA and USCIS files look like, what we found in them, and what the cleaning in `batch/clean.py` does about each finding. The last section shows the Cloud SQL schema that the cleaned data is loaded into, and how it relates to the Snowflake star schema.
+Teresa Wang, batch stage. This page covers what the raw DOL LCA and USCIS files look like, what we found in them, and what the cleaning in `batch/clean.py` does about each finding. The last section shows the Cloud SQL schema that the cleaned data is loaded into, and how it relates to the Snowflake star schema.
 
 All numbers come from the bronze files in `gs://who-sponsors-raw/bronze/`, which hold every column as a string, exactly as published. Unless a line says otherwise, cases are counted once per `CASE_NUMBER`, keeping the row from the latest quarterly file. "Certified" means `Certified` or `Certified - Withdrawn`.
 

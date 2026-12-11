@@ -10,12 +10,12 @@
 
 | Member | GitHub | Stage | Responsibilities | Deliverables |
 |---|---|---|---|---|
-| **Xinyao Huang** | `xh8866-art` | 1. Ingestion & streaming | GCP project and GCS bucket; download DOL / USCIS / OFLC files and convert to parquet in GCS; run `check_coverage.py` to pick the employers we poll; Greenhouse/Lever poller every 15 minutes; Spark Structured Streaming that emits OPENED / CLOSED / CHANGED events; README runbook | `ingestion/`, `databricks/streaming_*`, `ref/target_employers.csv` |
-| **Tingting Wang** | `TeresaWww` | 2. Operational store & batch processing | Cloud SQL (MySQL) schema; Databricks PySpark batch cleaning of LCA / USCIS / wage data (annualized wages, wage level, SOC, location normalization); **employer name crosswalk** (the hardest part of the project); load into Cloud SQL | `databricks/batch_*`, `sql/cloudsql/`, `ref/employer_crosswalk.csv` |
-| **Junyisun Cai** | `Joey-Suncai` | 3. Warehouse & data quality | Snowflake database, STAGING → MART star schema (3 facts + 5 dimensions); loads from GCS/Databricks; data quality checks (nulls, duplicates, row counts, reconciliation with DOL Selected Statistics); three serving views | `snowflake/`, `MART.V_*` views, DQ report |
+| **Kevin Huang** | `xh8866-art` | 1. Ingestion & streaming | GCP project and GCS bucket; download DOL / USCIS / OFLC files and convert to parquet in GCS; run `check_coverage.py` to pick the employers we poll; Greenhouse/Lever poller every 15 minutes; Spark Structured Streaming that emits OPENED / CLOSED / CHANGED events; README runbook | `ingestion/`, `databricks/streaming_*`, `ref/target_employers.csv` |
+| **Teresa Wang** | `TeresaWww` | 2. Operational store & batch processing | Cloud SQL (MySQL) schema; Databricks PySpark batch cleaning of LCA / USCIS / wage data (annualized wages, wage level, SOC, location normalization); **employer name crosswalk** (the hardest part of the project); load into Cloud SQL | `databricks/batch_*`, `sql/cloudsql/`, `ref/employer_crosswalk.csv` |
+| **Joey Sun** | `Joey-Suncai` | 3. Warehouse & data quality | Snowflake database, STAGING → MART star schema (3 facts + 5 dimensions); loads from GCS/Databricks; data quality checks (nulls, duplicates, row counts, reconciliation with DOL Selected Statistics); three serving views | `snowflake/`, `MART.V_*` views, DQ report |
 | **Hao Kang** | `haokang-uchicago` | 4. Analytics & serving + coordination | Streamlit app (employer profile, open roles with sponsorship history, wage level / lottery weight); MCP server (3–4 tools for Claude); insight charts; **lead editor of the final slides and report**; repo admin, PR merges, daily stand-up | `app/`, `mcp_server/`, slides, report |
 
-> Ingestion gets lighter after Phase 2; Xinyao then helps whichever stage is furthest behind.
+> Ingestion gets lighter after Phase 2; Kevin then helps whichever stage is furthest behind.
 
 ### Why this split
 - Stages hand off only through the **table schemas and file paths** in [`data_contracts.md`](data_contracts.md). Downstream does not wait for upstream: **Phases 1–2 are built against sample/mock data**, and Phase 3 switches to real data.
@@ -53,9 +53,9 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 | Who | Task |
 |---|---|
 | All | Kickoff: walk through this plan and `data_contracts.md` and settle disagreements; accept the GitHub invite; clone the repo, install `requirements.txt` |
-| Xinyao | Create the GCP project and bucket and grant access; start downloading the DOL LCA files (large, so start early) |
-| Tingting | Spin up the Cloud SQL instance; confirm Databricks can read from GCS |
-| Junyisun | Set up the Snowflake account and warehouse, create `WHO_SPONSORS` with `STAGING` / `MART` schemas; share connection info privately (never in git) |
+| Kevin | Create the GCP project and bucket and grant access; start downloading the DOL LCA files (large, so start early) |
+| Teresa | Spin up the Cloud SQL instance; confirm Databricks can read from GCS |
+| Joey | Set up the Snowflake account and warehouse, create `WHO_SPONSORS` with `STAGING` / `MART` schemas; share connection info privately (never in git) |
 | Hao | Streamlit skeleton (3 empty pages) with mock-data layouts; draft the 3 core questions the demo will answer |
 
 **Exit:** every account works; data contracts frozen.
@@ -63,9 +63,9 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 ### Phase 2: Raw data landed (M1)
 | Who | Task |
 |---|---|
-| Xinyao | All three historical sources in GCS `raw/`, converted to parquet in `bronze/`; produce `ref/target_employers.csv` from the coverage check |
-| Tingting | Cloud SQL DDL; cleaning logic on a bronze sample; **start the employer crosswalk** |
-| Junyisun | Star schema DDL (all tables plus shells of the 3 views); load a small sample so the app can connect |
+| Kevin | All three historical sources in GCS `raw/`, converted to parquet in `bronze/`; produce `ref/target_employers.csv` from the coverage check |
+| Teresa | Cloud SQL DDL; cleaning logic on a bronze sample; **start the employer crosswalk** |
+| Joey | Star schema DDL (all tables plus shells of the 3 views); load a small sample so the app can connect |
 | Hao | Connect the app to the sample views; MCP server skeleton with one working tool |
 
 **Exit:** all raw data in GCS; every stage can read its input.
@@ -73,9 +73,9 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 ### Phase 3: Each stage on real data (M2)
 | Who | Task |
 |---|---|
-| Xinyao | Poller writing to `raw/jobs/` every 15 minutes (VM cron); Structured Streaming emits `job_posting_event`, written to Snowflake and Cloud SQL `job_posting` |
-| Tingting | Full batch cleaning; crosswalk v1 with the top 100 checked by hand; cleaned data and crosswalk loaded into Cloud SQL |
-| Junyisun | Load STAGING from GCS; DQ checks (row counts, nulls, PK duplicates, year distribution); full MART load; serving views return real numbers; reconcile against DOL Selected Statistics |
+| Kevin | Poller writing to `raw/jobs/` every 15 minutes (VM cron); Structured Streaming emits `job_posting_event`, written to Snowflake and Cloud SQL `job_posting` |
+| Teresa | Full batch cleaning; crosswalk v1 with the top 100 checked by hand; cleaned data and crosswalk loaded into Cloud SQL |
+| Joey | Load STAGING from GCS; DQ checks (row counts, nulls, PK duplicates, year distribution); full MART load; serving views return real numbers; reconcile against DOL Selected Statistics |
 | Hao | Query logic for all app pages and MCP tools against the real views; flag any data issue to the owning stage |
 
 **Exit:** every stage runs on the full data.
@@ -84,8 +84,8 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 | Who | Task |
 |---|---|
 | All | Trace 3 employers (Stripe, Databricks, a large consulting firm) from raw files to the app; numbers must match at every step |
-| Xinyao | README runbook (how to run everything); tidy the Databricks job schedule |
-| Tingting / Junyisun | Fix matching and data quality issues found during integration |
+| Kevin | README runbook (how to run everything); tidy the Databricks job schedule |
+| Teresa / Joey | Fix matching and data quality issues found during integration |
 | Hao | Test the MCP server in Claude Desktop; start the slide deck skeleton |
 
 **Exit:** the full demo runs from raw files to Claude.
@@ -94,7 +94,7 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 | Who | Task |
 |---|---|
 | Everyone | EDA for your stage; 2–3 slides on your stage (what you built, what was hard, how you solved it, data volume) and the matching report section |
-| Junyisun | One-page DQ summary (reconciliation table and issues found) |
+| Joey | One-page DQ summary (reconciliation table and issues found) |
 | Hao | 3 insight charts; assemble the report; code review, repo cleanup, secrets check |
 | All | Record the presentation; code freeze; tag `v1.0`; submit |
 
@@ -112,9 +112,9 @@ Each phase ends at a milestone (M1–M4), tracked as GitHub milestones. The date
 ## 5. Risks & mitigations
 | Risk | Mitigation |
 |---|---|
-| LCA Excel files are huge and slow to read | Xinyao reads them once, converts to parquet in GCS; everyone else reads parquet |
+| LCA Excel files are huge and slow to read | Kevin reads them once, converts to parquet in GCS; everyone else reads parquet |
 | Employer matching is inaccurate | MVP guarantees only the top 100 are hand-verified; the rest are tagged with `match_method` and disclosed |
 | Many large sponsors don't use Greenhouse/Lever | Run the coverage check in Phase 0 and report the real coverage as a finding, not a defect |
 | Cloud credits / permission issues | Get every account working in Phase 1; keep a small local sample per service so the demo can run offline |
 | Databricks free tier can't run long streaming jobs | `trigger(availableNow=True)` + scheduled job, one micro-batch every 15 min, still Structured Streaming |
-| Someone becomes unavailable | Each stage has a backup: Xinyao ↔ Tingting (Spark), Junyisun ↔ Hao (SQL / serving) |
+| Someone becomes unavailable | Each stage has a backup: Kevin ↔ Teresa (Spark), Joey ↔ Hao (SQL / serving) |

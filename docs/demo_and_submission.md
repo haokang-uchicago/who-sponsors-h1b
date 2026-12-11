@@ -10,9 +10,9 @@ The course asks for one recording of at most 15 minutes in which every member sp
 
 | Slides | Who | Time | Content |
 |---|---|---|---|
-| 1–6 | Xinyao | 3:47 | Opening: problem, architecture, sources; Stage 1 ingestion and streaming; posting EDA |
-| 7–9 | Tingting | 2:10 | Stage 2: cleaning, employer crosswalk, raw LCA EDA, Cloud SQL |
-| 10–12 | Junyisun | 2:05 | Stage 3: star schema, DOL reconciliation and 109 checks, performance and repeatability |
+| 1–6 | Kevin | 3:47 | Opening: problem, architecture, sources; Stage 1 ingestion and streaming; posting EDA |
+| 7–9 | Teresa | 2:10 | Stage 2: cleaning, employer crosswalk, raw LCA EDA, Cloud SQL |
+| 10–12 | Joey | 2:05 | Stage 3: star schema, DOL reconciliation and 109 checks, performance and repeatability |
 | 13–16 | Hao | 3:05 | Stage 4: query layer and the app (slide 13), Claude through MCP (slide 14), three findings (slide 15), validation, limits and thank you (slide 16) |
 
 The script gives a start time for every slide. Read it in your own words; keep the numbers as they are on the slides.

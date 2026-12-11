@@ -4,9 +4,9 @@ We use **one personal branch per person** and a shared, always-working `main`.
 
 | Person | Branch | Owns |
 |---|---|---|
-| Xinyao Huang | `xinyao` | `ingestion/`, `databricks/streaming_*` |
-| Tingting Wang | `tingting` | `sql/cloudsql/`, `databricks/batch_*` |
-| Junyisun Cai | `junyisun` | `snowflake/` |
+| Kevin Huang | `xinyao` | `ingestion/`, `databricks/streaming_*` |
+| Teresa Wang | `tingting` | `sql/cloudsql/`, `databricks/batch_*` |
+| Joey Sun | `junyisun` | `snowflake/` |
 | Hao Kang | `hao` | `app/`, `mcp_server/`, repo admin |
 
 Your own docs (e.g. `snowflake/README.md`, `docs/dq_summary.md`) and the `ref/` files your stage produces count as your folder.

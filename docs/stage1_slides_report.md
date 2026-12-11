@@ -1,4 +1,4 @@
-# Stage 1: Ingestion and streaming (Xinyao Huang)
+# Stage 1: Ingestion and streaming (Kevin Huang)
 
 Draft text for the slides (3 slides) and the report section. Numbers come from `docs/ingestion_log.md`.
 

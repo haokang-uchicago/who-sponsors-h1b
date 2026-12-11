@@ -12,7 +12,7 @@ source .venv/bin/activate          # pip install -r requirements.txt
 streamlit run app/Home.py
 ```
 
-`.env` needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PRIVATE_KEY_FILE` (or `SNOWFLAKE_PASSWORD`), `SNOWFLAKE_ROLE=WHO_SPONSORS_RO`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE`. Ask Junyisun for a read-only user.
+`.env` needs `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PRIVATE_KEY_FILE` (or `SNOWFLAKE_PASSWORD`), `SNOWFLAKE_ROLE=WHO_SPONSORS_RO`, `SNOWFLAKE_WAREHOUSE`, `SNOWFLAKE_DATABASE`. Ask Joey for a read-only user.
 Query results are cached for 15 minutes (the streaming job's interval). **Refresh data** in the sidebar clears the cache.
 
 ## Performance

@@ -1,6 +1,6 @@
 # Ingestion: data sources and job-posting EDA (Stage 1)
 
-Author: Xinyao Huang (`xh8866-art`). Numbers come from the pipeline's own outputs (`docs/ingestion_log.md`, `docs/dq_summary.md`) and from
+Author: Kevin Huang (`xh8866-art`). Numbers come from the pipeline's own outputs (`docs/ingestion_log.md`, `docs/dq_summary.md`) and from
 `python3 -m ingestion.eda_job_postings`, run on the posting state and events as of the last event in the data (2026-12-08 00:45 UTC, all
 timestamps below are UTC). The posting data keeps growing, so counts will move if the script is rerun.
 

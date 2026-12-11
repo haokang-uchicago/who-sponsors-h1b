@@ -7,7 +7,7 @@ Employers: **Stripe**, **Databricks** (both have a polled job board), **Cognizan
 Name pattern used everywhere (on upper-cased `EMPLOYER_NAME`): `^STRIPE\b`, `^DATABRICKS\b`, `^COGNIZANT TECHNOLOGY SOLUTIONS\b`.
 
 ## LCA filings, FY2025 Q1 - FY2026 Q4 (8 quarters)
-| Employer | Raw xlsx (Stage 1) | Bronze (Stage 1) | Cloud SQL (Tingting) | Snowflake FACT_LCA (Sun) | App (Hao) | Match? |
+| Employer | Raw xlsx (Stage 1) | Bronze (Stage 1) | Cloud SQL (Teresa) | Snowflake FACT_LCA (Joey) | App (Hao) | Match? |
 |---|---|---|---|---|---|---|
 | Stripe | not run | 624 | 619 | 619 | 569 certified H-1B | ✅ |
 | Databricks | not run | 1,056 | 1,051 | 1,051 | 1,028 certified H-1B | ✅ |

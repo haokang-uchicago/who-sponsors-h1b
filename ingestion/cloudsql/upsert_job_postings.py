@@ -5,7 +5,7 @@ currently open postings, so the target is made to equal it: rows are upserted, a
 employer_id comes from ref/target_employers.csv (slug -> employer_id).
 
     python -m ingestion.cloudsql.upsert_job_postings --dry-run          # reads state, prints what it would do
-    python -m ingestion.cloudsql.upsert_job_postings --create-table     # first run, if Tingting's DDL is not there yet
+    python -m ingestion.cloudsql.upsert_job_postings --create-table     # first run, if Teresa's DDL is not there yet
     python -m ingestion.cloudsql.upsert_job_postings                    # normal run
 
 Connection comes from CLOUDSQL_HOST / CLOUDSQL_USER / CLOUDSQL_PASSWORD / CLOUDSQL_DB (see .env.example).

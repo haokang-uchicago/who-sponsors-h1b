@@ -10,7 +10,7 @@ Connection: CLOUDSQL_HOST / CLOUDSQL_PORT / CLOUDSQL_USER / CLOUDSQL_PASSWORD / 
 CLOUDSQL_SSL_CA (server CA file) for a public-IP connection with SSL. Apply the schema once before the first load.
 
 How each table is written (so a re-run gives the same result and never breaks job_posting):
-- occupation, employer, job_board: upsert. job_posting (Xinyao's 15-minute sync) references employer and job_board,
+- occupation, employer, job_board: upsert. job_posting (Kevin's 15-minute sync) references employer and job_board,
   so these are never emptied. Rows missing from silver are deleted at the end, except the ones a posting still uses.
 - employer_alias, lca_filing, uscis_outcome, prevailing_wage: replaced. Nothing references them, so each is emptied
   and refilled in one transaction; readers see the old rows until it commits, and a failure rolls back.

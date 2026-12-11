@@ -10,7 +10,7 @@ Contract: [docs/data_contracts.md](../../docs/data_contracts.md) section 4. Sche
 | `employer` | one `employer_id` (our key, same as Snowflake `DIM_EMPLOYER.employer_id`) | batch, from the crosswalk |
 | `employer_alias` | one normalized spelling per source (`dol` / `uscis`) → one employer | batch, from the crosswalk |
 | `job_board` | one polled board (`platform`, `slug`) | batch, from `ref/target_employers.csv` |
-| `job_posting` | one currently open posting (`source`, `slug`, `job_id`); closed ones are deleted | **`ingestion/cloudsql/upsert_job_postings.py` (Xinyao)**, every 15 min |
+| `job_posting` | one currently open posting (`source`, `slug`, `job_id`); closed ones are deleted | **`ingestion/cloudsql/upsert_job_postings.py` (Kevin)**, every 15 min |
 | `lca_filing` | one DOL LCA case | batch |
 | `uscis_outcome` | employer × fiscal year × state (same grain as Snowflake `FACT_USCIS_OUTCOME`) | batch |
 | `prevailing_wage` | OFLC area × SOC × wage year, annualized | batch |

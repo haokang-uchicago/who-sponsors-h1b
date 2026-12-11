@@ -9,7 +9,7 @@
 Job postings rarely say whether an employer sponsors. The government data that does (every Labor Condition Application an employer files) is public, but it is spread over quarterly spreadsheets, filed under hundreds of thousands of employer name spellings, and never linked to job postings. This project links them.
 
 Final project for Cloud-Native Data Engineering (ADSP 31011), University of Chicago, Autumn 2026.
-**Team:** Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang
+**Team:** Kevin Huang · Teresa Wang · Joey Sun · Hao Kang
 
 **Deliverables:** [final report (PDF)](docs/report/final_report.pdf) · [slides](docs/slides/who_sponsors_final.pptx) · [insight charts](docs/figures/README.md)
 
@@ -74,9 +74,9 @@ Each stage profiled its data before designing around it: [ingestion EDA](ingesti
 
 | Stage | Owner | Folder | What it does |
 |---|---|---|---|
-| 1 · Ingest + stream | Xinyao Huang | [`ingestion/`](ingestion/), [`databricks/`](databricks/) | Download the government files to GCS and convert them to parquet; poll the job boards; Spark Structured Streaming turns each poll into OPENED / CHANGED / CLOSED events |
-| 2 · Clean + match | Tingting Wang | [`batch/`](batch/), [`sql/cloudsql/`](sql/cloudsql/) | PySpark cleaning (annual wage, wage level, SOC, worksite); the employer crosswalk; an 8-table Cloud SQL (MySQL) operational store |
-| 3 · Warehouse + DQ | Junyisun Cai | [`snowflake/`](snowflake/) | Snowflake staging and a star schema (3 facts, 5 dimensions), serving views, 109 data quality checks and the DOL reconciliation |
+| 1 · Ingest + stream | Kevin Huang | [`ingestion/`](ingestion/), [`databricks/`](databricks/) | Download the government files to GCS and convert them to parquet; poll the job boards; Spark Structured Streaming turns each poll into OPENED / CHANGED / CLOSED events |
+| 2 · Clean + match | Teresa Wang | [`batch/`](batch/), [`sql/cloudsql/`](sql/cloudsql/) | PySpark cleaning (annual wage, wage level, SOC, worksite); the employer crosswalk; an 8-table Cloud SQL (MySQL) operational store |
+| 3 · Warehouse + DQ | Joey Sun | [`snowflake/`](snowflake/) | Snowflake staging and a star schema (3 facts, 5 dimensions), serving views, 109 data quality checks and the DOL reconciliation |
 | 4 · Serve | Hao Kang | [`app/`](app/), [`mcp_server/`](mcp_server/) | The shared query layer, the Streamlit app, the MCP server, the insight charts, the report and slides |
 | Docs | everyone | [`docs/`](docs/) | [Report](docs/report/final_report.pdf), [work plan](docs/PLAN.md), [decision log](docs/DECISIONS.md), [data contracts](docs/data_contracts.md), [DQ summary](docs/dq_summary.md), [three-employer trace](docs/trace_3_employers.md) |
 

@@ -1,4 +1,4 @@
-# Stage 3: Warehouse and data quality (Junyisun Cai)
+# Stage 3: Warehouse and data quality (Joey Sun)
 
 Draft text for the slides (3 slides) and the report section. Numbers come from `docs/dq_summary.md` and the Snowflake run of 2026-12-08
 (DQ: 109 checks, 105 pass, 4 warn, 0 fail).
@@ -18,7 +18,7 @@ Speaker notes: the warehouse is where three sources (DOL, USCIS, live postings) 
 | Problem | Fix |
 |---|---|
 | Our certified/withdrawn counts were off from DOL's by thousands in every quarter | Worked out DOL's rule for `Certified - Withdrawn` from the data (same fiscal year = certified, earlier year = withdrawn); now all 8 quarters match DOL exactly except one |
-| The same company appears under many names (146,045 employer ids, 39,972 with more than one spelling) | A bridge table maps every raw name to one `employer_id` (crosswalk > target list > normalized name). Tingting's 613-row crosswalk puts the top 100 sponsors at brand level (16 Amazon entities become one) |
+| The same company appears under many names (146,045 employer ids, 39,972 with more than one spelling) | A bridge table maps every raw name to one `employer_id` (crosswalk > target list > normalized name). Teresa's 613-row crosswalk puts the top 100 sponsors at brand level (16 Amazon entities become one) |
 | 13 job boards had no H-1B history because the company files under a legal name (Instacart = Maplebear Inc.) | Crosswalk maps 12 of them. GitLab really has no filings |
 | One USCIS name, two companies (Lucid Motors vs Lucid Holdings, New Orleans) | Small override on the USCIS tax ID; a strict tax-ID join was rejected because typos would split 7 real employers |
 | Job postings have no occupation code | Whole-word keyword rules map 71% of titles to a SOC code ("Sweden" no longer matches `swe`) |

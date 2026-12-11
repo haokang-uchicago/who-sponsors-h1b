@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS job_board (
 
 -- ---------------------------------------------------------------- live postings (written by ingestion)
 
--- Currently open postings only. Written by ingestion/cloudsql/upsert_job_postings.py (Xinyao), which makes this
+-- Currently open postings only. Written by ingestion/cloudsql/upsert_job_postings.py (Kevin), which makes this
 -- table equal to gs://.../silver/job_posting_state/ every 15 minutes: upsert every open posting, then delete
 -- the ones that closed, in one transaction. Closed postings are not kept here; their history is the
 -- OPENED / CHANGED / CLOSED events in Snowflake FACT_JOB_POSTING_EVENT.
