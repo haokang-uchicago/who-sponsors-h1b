@@ -68,7 +68,7 @@ Everything runs on the smallest Snowflake warehouse, which turns off after 60 se
 
 **Slide 13: The app: open roles ranked by sponsorship history** (starts at 8:02, about 55 s)
 
-Thanks, Joey. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.
+Thanks, Joey. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. Here is a quick demo of what we built. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.
 
 **Slide 14: Claude answers from the warehouse, through MCP** (starts at 8:57, about 45 s)
 
