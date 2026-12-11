@@ -66,7 +66,7 @@ def architecture_png(path: Path) -> None:
         "(Databricks, every 15 min)\nOPENED / CLOSED / CHANGED\n→ silver/job_posting_event", 1)
     # stage 2
     box(7.6, 3.95, 3.6, 2.85, "2  Batch + operational store",
-        "PySpark cleaning → silver/\nEmployer crosswalk (613 rows)\nCloud SQL (MySQL 8.0)\n8 tables, live job_posting", 2)
+        "PySpark cleaning → silver/\nEmployer crosswalk (613 rows)\nCloud SQL (MySQL 8.0)\n8 tables, job_posting from the stream", 2)
     # stage 3
     box(7.6, 0.7, 3.6, 2.85, "3  Warehouse + data quality",
         "Snowflake STAGING → MART\nStar schema: 3 facts, 5 dims\n3 serving views\n109 DQ checks, DOL reconciliation", 3)

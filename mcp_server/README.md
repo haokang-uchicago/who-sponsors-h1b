@@ -10,7 +10,7 @@ Lets Claude answer H-1B sponsorship questions from our Snowflake warehouse. Read
 |---|---|---|
 | `find_employer` | `name`, `limit` | Matching employers with `employer_id`, certified LCAs, approval rate, whether we poll their board |
 | `employer_profile` | `employer_id` | LCAs by fiscal year, top occupations, wages vs prevailing, wage-level mix, USCIS approvals, open roles by signal |
-| `list_open_roles` | `keyword`, `employer_id`, `state`, `min_signal`, `limit`, `include_outside_us` | Live postings ranked by the employer's H-1B history for that occupation. Postings only outside the US are left out unless `include_outside_us` is true |
+| `list_open_roles` | `keyword`, `employer_id`, `state`, `min_signal`, `limit`, `include_outside_us` | Open postings as of the last poll, ranked by the employer's H-1B history for that occupation. Postings only outside the US are left out unless `include_outside_us` is true |
 | `who_sponsors_role` | `role`, `state`, `city`, `limit` | Matched SOC, market totals and wage percentiles, top sponsoring employers |
 | `data_status` | none | Data coverage, posting freshness, DQ results |
 

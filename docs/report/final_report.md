@@ -22,7 +22,7 @@ The pipeline joins three government sources (DOL LCA disclosures, the USCIS H-1B
 - 99% of open US postings on the boards we poll are at employers with certified H-1B LCAs, but only 39% are at employers with ten or more certified LCAs for the same occupation.
 - Among the 15 largest sponsors, the average lottery weight ranges from 2.16 entries (Amazon) to 3.44 (NVIDIA).
 - For the same occupation, Software Developers, the median certified H-1B wage is 72% higher in San Francisco ($197,101) than in Irving, Texas ($114,754).
-- Only 9 of the top 100 H-1B sponsors have a public Greenhouse or Lever board, so live-job coverage of the biggest sponsors is low. We measured this and report it as a finding.
+- Only 9 of the top 100 H-1B sponsors have a public Greenhouse or Lever board, so job-board coverage of the biggest sponsors is low. We measured this and report it as a finding.
 
 ## 2. Data sources
 
@@ -95,7 +95,7 @@ Each team member owned one stage and presents it. Stages hand off only through t
 
 The ingestion stage lands all source data in a single Google Cloud Storage bucket using a raw / bronze / silver layout. Static sources (DOL LCA disclosures for FY2025–FY2026, the USCIS Employer Data Hub for FY2021–FY2023, and the OFLC wage file) are stored exactly as published and then converted to parquet with every column kept as a string, deferring type decisions to the batch stage. dol.gov and uscis.gov return HTTP 403 to scripts, so those files were downloaded in a browser and uploaded with a script that validates names and paths. Conversion reads from and writes to the bucket, so nothing large touches a laptop.
 
-Live postings are collected by a poller on a GCE e2-micro VM that queries the public Greenhouse and Lever APIs for 55 employers every 15 minutes and stores each response as JSON in `raw/jobs/`. The employer list came from a coverage check of the top 300 H-1B sponsors: only 9 of the top 100 (31 of the top 300) have a findable board, covering 3.6% of the top 100's filings. Hand-picked boards were added, and 7 slug matches that pointed to the wrong company were removed.
+Job postings are collected by a poller on a GCE e2-micro VM that queries the public Greenhouse and Lever APIs for 55 employers every 15 minutes and stores each response as JSON in `raw/jobs/`. The employer list came from a coverage check of the top 300 H-1B sponsors: only 9 of the top 100 (31 of the top 300) have a findable board, covering 3.6% of the top 100's filings. Hand-picked boards were added, and 7 slug matches that pointed to the wrong company were removed.
 
 A Spark Structured Streaming job, run every 15 minutes as a scheduled Databricks job on serverless compute (about one minute per run), compares each new snapshot with the previous state of the same board and appends OPENED, CLOSED and CHANGED events while keeping a state table of currently open postings. Because snapshots are immutable and event ids are deterministic (`sha1(source, job_id, event_type, polled_at)`), the job can be replayed from its checkpoint without creating duplicates. A pure-Python diff with unit tests prevents false CHANGED events (a NaN-versus-None comparison inside pandas had flagged unchanged jobs). Serverless limits (no cache or RDD, lazy paths, memory) required an explicit schema, one poll round per batch, and a probe-then-fallback for the first run. The first full run produced 12,629 OPENED, 2 CLOSED and 3 CHANGED events; by 2026-12-08 the stream had produced 18,714 events. After the run at 00:45 Pacific time on December 8, Databricks Free Edition stopped allowing new job runs in the workspace, so the events, the warehouse and the app hold the postings as of that time. Restarting the stream needs a workspace that allows job runs; the steps are in `ingestion/README.md`. A separate script upserts the open postings into Cloud SQL `job_posting` (12,601 rows on 2026-12-09).
 
@@ -180,7 +180,7 @@ Every gap has a rule: other legal entities caught by the name pattern (Stripe), 
 ## 11. Limitations and future work
 
 - **A snapshot for now, not a live feed.** The posting stream stopped on 2026-12-08 when Databricks Free Edition disabled job runs in the workspace, so open postings are as of 00:45 Pacific time that day. 1.9 days of events show churn but are too short for trends.
-- **Live coverage of big sponsors is low.** Only 9 of the top 100 sponsors use a public Greenhouse or Lever board; Amazon, Google, Microsoft and the outsourcing firms do not. Adding Workday and company career sites would raise coverage most.
+- **Job-board coverage of big sponsors is low.** Only 9 of the top 100 sponsors use a public Greenhouse or Lever board; Amazon, Google, Microsoft and the outsourcing firms do not. Adding Workday and company career sites would raise coverage most.
 - **USCIS data lags.** The Data Hub publishes only up to FY2023, two years behind the LCA data.
 - **Approximate mappings.** Title-to-SOC rules cover 71% of postings, and the location classifier leaves 694 postings unclear ("Hybrid", "Distributed").
 - **Smaller employers** outside the hand-checked top 100 rely on normalized names, so some spellings remain separate.

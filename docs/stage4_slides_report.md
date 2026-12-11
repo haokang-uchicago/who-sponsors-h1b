@@ -8,7 +8,7 @@ Draft text for the slides (3 slides) and the report section. Numbers come from t
 - **One query layer, two front ends:** `app/queries.py` holds every SQL query. The Streamlit app and the MCP server both import it, so they can never disagree.
 - **Streamlit app, 4 pages:**
   - *Employer Profile*: filings by year and quarter, wage-level mix and lottery weight, top occupations, USCIS approvals, open roles.
-  - *Open Roles*: every live US posting, ranked by the employer's H-1B record for that occupation.
+  - *Open Roles*: every open US posting from the last poll, ranked by the employer's H-1B record for that occupation.
   - *Who Sponsors This Role*: pick an occupation and a city, and see who files for it and at what wage.
   - *Data Quality*: our counts against DOL's, and all 109 pipeline checks.
 - **MCP server, 5 tools for Claude:** `find_employer`, `employer_profile`, `list_open_roles`, `who_sponsors_role`, `data_status`. Read-only role, key-pair auth, JSON-safe output.
@@ -24,7 +24,7 @@ Speaker notes: show the Open Roles page, then ask Claude the Chicago data scient
 | The app and Claude must give the same answer | Shared query module; the trace numbers (Stripe 569, Databricks 1,028, Cognizant 18,113) are identical in both |
 | Snowflake returns VARIANT as JSON text and NUMBER as Decimal | Parse in the query layer; `_clean()` turns every value into JSON-safe types for MCP |
 | The MCP SDK renamed FastMCP to MCPServer in version 2 | Import with a fallback, so the server runs on mcp 1.x and 2.x |
-| First Snowflake login can take up to 2 minutes | One kept-alive connection per process and a 15-minute cache (the streaming interval); open the app before the demo |
+| First Snowflake login can take up to 2 minutes | One kept-alive connection per process and a 15-minute cache (the polling interval); open the app before the demo |
 
 ## Slide 3: Results
 - **The app answers the question:** 8,214 open US postings (or with no stated place) from 54 employers; 99% (8,099) are at employers with certified H-1B LCAs, but only 39% (3,208) at employers with 10+ certified LCAs for the same occupation.
@@ -39,7 +39,7 @@ read-only service user with key-pair authentication and keeps one connection ope
 both import this module, so a number shown in the app and a number Claude quotes come from the same query. The app has four pages.
 The employer profile shows certified H-1B LCAs by fiscal year and quarter, the Level I–IV wage mix and the resulting average lottery
 weight, the top occupations, the median offered wage against the prevailing wage, USCIS approvals, and the employer's open roles.
-The open-roles page lists every live posting with its employer's record for the same occupation and a sponsorship signal from
+The open-roles page lists every open posting with its employer's record for the same occupation and a sponsorship signal from
 `STRONG` to `NONE`. A third page starts from an occupation and a place and lists who sponsors it and at what wage. The data quality
 page shows the reconciliation with DOL and every automated check. Results are cached for 15 minutes, the same interval as the
 streaming job.

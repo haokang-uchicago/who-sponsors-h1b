@@ -121,12 +121,13 @@ else:
             + ". Signal = how often this employer filed H-1B LCAs for the same occupation."
         )
         st.dataframe(
-            roles[["signal", "title", "location_raw", "mapped_soc_title", "employer_lca_same_soc", "median_wage_same_soc", "first_seen_at"]],
+            c.tidy(roles[["signal", "title", "location_raw", "mapped_soc_title", "employer_lca_same_soc", "median_wage_same_soc",
+                          "first_seen_at"]], money=["median_wage_same_soc"]),
             hide_index=True, use_container_width=True,
             column_config={
                 "signal": "Signal", "title": "Title", "location_raw": "Location", "mapped_soc_title": "Matched occupation",
                 "employer_lca_same_soc": st.column_config.NumberColumn("LCAs, same SOC", format="localized"),
-                "median_wage_same_soc": st.column_config.NumberColumn("Median H-1B wage, same SOC", format="dollar"),
+                "median_wage_same_soc": c.money_col("Median H-1B wage, same SOC"),
                 "first_seen_at": st.column_config.DatetimeColumn("First seen", format="MMM D"),
             },
         )
