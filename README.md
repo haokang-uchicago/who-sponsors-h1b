@@ -116,3 +116,4 @@ python scripts/make_submission_zip.py --check-only   # secrets check; without th
 - One personal branch per person; owners merge their own folders, and shared files need one review ([CONTRIBUTING.md](CONTRIBUTING.md)).
 - No data or credentials in git: data lives in GCS, secrets in `.env`, and the secrets check runs in CI.
 - Changes to [docs/data_contracts.md](docs/data_contracts.md) are announced to the team first.
+- We used Claude Code throughout; [docs/AI_USE.md](docs/AI_USE.md) says what it did, how we checked it, and where it was wrong.
