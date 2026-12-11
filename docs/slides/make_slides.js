@@ -1,4 +1,5 @@
-// Build the final presentation: docs/slides/who_sponsors_final.pptx
+// Build the final presentation, docs/slides/who_sponsors_final.pptx, and the speakers' script, docs/slides/script.md.
+// Each slide's speaker notes are its script, so the deck and the script never disagree.
 //
 //   npm install pptxgenjs          (anywhere; then set NODE_PATH to that node_modules folder)
 //   node docs/slides/make_slides.js
@@ -12,7 +13,10 @@ const JSZip = require(require.resolve("jszip", { paths: [require.resolve("pptxge
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const OUT = path.join(__dirname, "who_sponsors_final.pptx");
+const SCRIPT_OUT = path.join(__dirname, "script.md");
 const FIG = path.join(ROOT, "docs", "figures");
+const READMEFIG = path.join(ROOT, "docs", "readme");
+const BATCHFIG = path.join(ROOT, "batch", "figures");
 
 const THEME = {
   name: "Who Sponsors",
@@ -83,16 +87,21 @@ pres.defineSlideMaster({
   background: { color: C.background1 },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.35, w: 8.3, h: 0.7, fontSize: 24, bold: true, color: C.text2, fontFace: THEME.headFontFace, valign: "middle", align: "left", margin: 0 }, text: "" } },
-    { text: { text: "Who Sponsors? · Data Engineering final project · University of Chicago", options: FOOTER } },
+    { text: { text: "Who Sponsors? · Cloud-Native Data Engineering (ADSP 31011) · University of Chicago", options: FOOTER } },
   ],
   slideNumber: { x: 9.0, y: 5.2, w: 0.5, h: 0.3, fontSize: 9, color: C.accent6, align: "right" },
 });
 
 let section = "";
-function slide(master, title, notes) {
+const SCRIPT = []; // one entry per slide: who says what, and for how long
+function slide(master, title, speaker, secs, notes) {
   const s = pres.addSlide({ masterName: master, sectionTitle: section });
   s.addText(title, { placeholder: "title" });
-  if (notes) s.addNotes(notes);
+  SCRIPT.push({ n: SCRIPT.length + 1, title, speaker, secs, notes });
+  s.addNotes(`${speaker} · about ${secs} s\n\n${notes}`);
+  if (master === "CONTENT") {
+    s.addText(speaker, { x: 6.6, y: 5.2, w: 2.3, h: 0.3, fontSize: 9, color: C.accent6, align: "right", margin: 0, isTextBox: true, objectName: "speaker" });
+  }
   return s;
 }
 function newSection(title) {
@@ -149,21 +158,35 @@ function chartText() {
   };
 }
 
-// ------------------------------------------------------------------ 1. opening
+function pngSize(file) {
+  const png = fs.readFileSync(file);
+  return [png.readUInt32BE(16), png.readUInt32BE(20)]; // PNG header: width, height
+}
+// place a PNG inside a box, keeping its aspect ratio, centered
+function picture(s, file, x, y, w, h, altText, name) {
+  const [pw, ph] = pngSize(file);
+  let iw = w, ih = (w * ph) / pw;
+  if (ih > h) { ih = h; iw = (h * pw) / ph; }
+  s.addImage({ path: file, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih, altText, objectName: name });
+}
+
+const X = "Xinyao Huang", TW = "Tingting Wang", J = "Junyisun Cai", H = "Hao Kang";
+
+// ------------------------------------------------------------------ 1. opening (Xinyao)
 
 newSection("Opening");
 {
-  const s = slide("TITLE_DARK", "Who Sponsors?",
-    "Hi, we are Xinyao, Tingting, Junyisun and Hao. Each of us built and will present one stage of the pipeline.");
+  const s = slide("TITLE_DARK", "Who Sponsors?", X, 12,
+    "Hi, we're Xinyao, Tingting, Junyisun and Hao. This is Who Sponsors?, our final project. I'll start with the problem, and then each of us shows the part we built.");
   s.addText([
     { text: "H-1B sponsorship intelligence for international job seekers", options: { breakLine: true, paraSpaceAfter: 18 } },
     { text: "Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang", options: { fontSize: 15, color: C.background1, breakLine: true, paraSpaceAfter: 4 } },
-    { text: "Data Engineering final project · University of Chicago · December 2026", options: { fontSize: 13, color: C.accent2 } },
+    { text: "Cloud-Native Data Engineering (ADSP 31011) · University of Chicago · December 2026", options: { fontSize: 13, color: C.accent2 } },
   ], { placeholder: "body" });
 }
 {
-  const s = slide("CONTENT", "Job postings rarely say who sponsors H-1B",
-    "The problem: most international students who want to stay need an H-1B sponsor, the lottery now rewards higher wage levels, and job postings rarely say whether the employer sponsors. Our question is in the box on the right.");
+  const s = slide("CONTENT", "Job postings rarely say who sponsors H-1B", X, 40,
+    "Most international students who want to work here after school need an H-1B visa, so an employer has to sponsor them. But job postings almost never say if the company sponsors. And the lottery now depends on wage level: a Level IV wage gets four entries, a Level I wage gets one. So our question is on the right: which open jobs are at companies that really sponsored this kind of job, at what wage level, and how often were they approved?");
   stat(s, 0.5, 1.25, 4.1, 1.1, "1.18M", "international students in the US in 2024/25, about 300,000 on OPT", "students", { bigH: 0.42, bigSize: 24, labelSize: 13 });
   stat(s, 0.5, 2.45, 4.1, 1.1, "4 vs 1", "lottery entries for a Level IV wage vs Level I, since the FY2027 lottery", "lottery", { bigH: 0.42, bigSize: 24, labelSize: 13 });
   stat(s, 0.5, 3.65, 4.1, 1.1, "$100K", "fee on certain new petitions, while litigation continues", "fee", { bigH: 0.42, bigSize: 24, labelSize: 13 });
@@ -174,354 +197,265 @@ newSection("Opening");
   ], { x: 5.2, y: 1.5, w: 4.0, h: 3.05, valign: "top", margin: 0, isTextBox: true, objectName: "question text" });
 }
 {
-  const s = slide("CONTENT", "Four stages from raw filings to an answer",
-    "Two kinds of input: government files in batch, and job boards every 15 minutes. Four stages, one owner each. They hand off only through the schemas and paths in docs/data_contracts.md, so we built all four in parallel from day one.");
-  const png = fs.readFileSync(path.join(FIG, "architecture.png"));
-  const w = 8.8, h = (w * png.readUInt32BE(20)) / png.readUInt32BE(16); // PNG header: width, height
-  s.addImage({ path: path.join(FIG, "architecture.png"), x: (10 - w) / 2, y: 1.15, w, h, altText: "Pipeline: government data and job boards feed stage 1 ingestion and streaming on GCS and Databricks, then stage 2 batch cleaning and Cloud SQL, stage 3 Snowflake warehouse and data quality, and stage 4 the Streamlit app and MCP server.", objectName: "architecture diagram" });
+  const s = slide("CONTENT", "Four stages from raw filings to an answer", X, 45,
+    "Here is the whole pipeline. On the left are our inputs: government files, and job boards we checked every 15 minutes. Then four stages, one person each. Stage 1 puts everything in Google Cloud Storage and turns the job boards into a stream. Stage 2 cleans the data and gives each company one id. Stage 3 builds the warehouse in Snowflake and checks it. Stage 4 serves it to an app and to Claude. We agreed on the data format first, so all four of us could work at the same time.");
+  const srcs = [["DOL LCA", "1.15M rows, FY2025–26"], ["USCIS Data Hub", "154K rows, FY2021–23"], ["OFLC wages", "449K rows, 2025–26"], ["Job boards", "55 boards, every 15 min"]];
+  srcs.forEach(([t, b], i) => card(s, 0.35, 1.2 + i * 0.92, 1.55, 0.8, t, b, `source ${i + 1}`, { titleSize: 11, bodySize: 9 }));
+  arrow(s, 1.92, 2.95, 2.1, 2.95, "sources to stage 1");
+  const stages = [
+    ["1 Ingest + stream", "Xinyao", ["GCS raw → bronze", "Poller on GCE", "Structured Streaming → events"]],
+    ["2 Clean + match", "Tingting", ["PySpark on Databricks", "Crosswalk: 200K names → 146K ids", "Cloud SQL, 8 tables"]],
+    ["3 Warehouse + DQ", "Junyisun", ["Snowflake star schema", "3 serving views", "109 checks, DOL match"]],
+    ["4 Serve", "Hao", ["One read-only query layer", "Streamlit app", "MCP server, 5 tools"]],
+  ];
+  const fills = [HEX.lt2, "DBE9FB", "B6D5F8", HEX.accent1];
+  stages.forEach(([t, who, b], i) => {
+    const x = 2.12 + i * 1.55;
+    card(s, x, 1.2, 1.42, 3.55, t, [who, ...b], `stage ${i + 1}`, {
+      titleSize: 11, bodySize: 9.5, fill: fills[i], titleColor: i === 3 ? C.background1 : C.text2, bodyColor: i === 3 ? C.background1 : C.text1,
+    });
+    if (i < 3) arrow(s, x + 1.43, 2.95, x + 1.54, 2.95, `stage arrow ${i + 1}`);
+  });
+  arrow(s, 8.21, 2.95, 8.4, 2.95, "stage 4 to answers");
+  card(s, 8.42, 1.2, 1.25, 1.7, "Streamlit app", "5 pages, read-only", "answer app", { titleSize: 11, bodySize: 8.5 });
+  card(s, 8.42, 3.05, 1.25, 1.7, "Claude", "through the MCP server", "answer claude", { titleSize: 11, bodySize: 8.5 });
+  caption(s, "Stages hand off only through the schemas and paths in docs/data_contracts.md", 4.85);
 }
 {
-  const s = slide("CONTENT", "What the warehouse holds today",
-    "Headline volumes. The key point is the last card: every build runs 109 checks and none fail, and FY2026 matches DOL's own published statistics exactly.");
-  const cards = [
-    ["1,137,178", "LCA cases, FY2025–FY2026 (1,085,171 certified H-1B)"],
-    ["146,045", "employers, each resolved to one id across DOL, USCIS and job boards"],
-    ["18,714", "posting events from 55 job boards, polled every 15 minutes"],
-    ["109", "automated data quality checks: 105 pass, 4 warn, 0 fail"],
-  ];
-  cards.forEach(([big, label], i) => stat(s, 0.5 + i * 2.3, 1.4, 2.1, 2.2, big, label, `volume ${i + 1}`, { bigSize: 26, bigH: 0.6 }));
-  card(s, 0.5, 3.9, 9.0, 0.75, null, "Our FY2026 counts match DOL's published LCA statistics exactly, in every quarter.", "dol match", { bodySize: 15, fill: C.background2 });
+  const s = slide("CONTENT", "Four public sources, one of them a stream", X, 40,
+    "We use four public sources. Three come from the government: DOL's LCA files, which list every H-1B wage filing; USCIS approvals and denials; and prevailing wages. The government sites block scripts, so we download these files by hand and upload them with a script that checks every file. The fourth source is job postings from the Greenhouse and Lever APIs. They are free and need no key. This stream is our big data: 55 boards every 15 minutes, over 5,000 requests a day, processed with Spark Structured Streaming.");
+  table(s, [
+    ["Source", "What it gives us", "How we get it, and may we use it", "Volume"],
+    ["DOL LCA disclosures", "Every H-1B wage filing: employer, job, worksite, wage, wage level", "Quarterly Excel, browser download; public domain", "1,150,411 rows, FY2025–26"],
+    ["USCIS Employer Data Hub", "Approvals and denials per employer", "Annual CSV, browser download; public domain", "154,121 rows, FY2021–23"],
+    ["OFLC prevailing wages", "Wage level thresholds per job and area", "Annual CSV; public domain", "449,440 rows, 2025–26"],
+    ["Greenhouse + Lever boards", "Open postings at 55 employers", "Public APIs, no key; polled every 15 minutes", "18,714 events"],
+  ], { x: 0.5, y: 1.25, w: 9.0, colW: [1.9, 2.9, 2.6, 1.6], fontSize: 11, name: "sources table" });
+  caption(s, "Big data: a continuous stream (about 5,280 API requests a day) processed with Spark Structured Streaming on Databricks.", 4.55);
 }
 
-// ------------------------------------------------------------------ 2. stage 1
+// ------------------------------------------------------------------ 2. stage 1 (Xinyao)
 
 newSection("Stage 1: Ingestion and streaming");
 {
-  const s = slide("SECTION", "Ingestion and streaming", "Xinyao presents stage 1.");
-  s.addText("Xinyao Huang · GCS, job-board poller, Spark Structured Streaming", { placeholder: "body" });
-  badge(s, 1, 0.6, 1.95, 1.2);
-}
-{
-  const s = slide("CONTENT", "Every source lands in one bucket",
-    "Raw keeps files exactly as published. Bronze converts to parquet with every column as a string, so nothing is lost before cleaning. The streaming job compares each poll with the last state of the same board.");
+  const s = slide("CONTENT", "Every source lands in one bucket", X, 40,
+    "Everything lands in one bucket. Raw keeps each file exactly as we got it. Bronze turns it into parquet and keeps every column as text, so nothing is lost. For the job boards, a small VM saves each board every 15 minutes. A streaming job on Databricks compares each new copy with the last one and writes three kinds of events: opened, changed and closed. Running it twice never makes duplicates. The stream ran from December 6 to December 8, when Databricks Free Edition stopped our jobs, so the app shows that snapshot.");
   badge(s, 1);
   const steps = [
-    ["raw/", ["DOL LCA, 8 quarters", "USCIS Hub FY2021–23", "OFLC wages 2025–26", "Job-board JSON, one file per poll"]],
-    ["bronze/", ["Parquet, every column a string", "Nothing lost before cleaning", "Read by batch and Snowflake"]],
-    ["silver/", ["Structured Streaming diff per board", "OPENED / CLOSED / CHANGED events", "State table of open postings"]],
+    ["raw/", ["DOL LCA, 8 quarterly files", "USCIS Hub, OFLC wages", "Job-board JSON, one file per poll"]],
+    ["bronze/", ["Parquet, every column a string", "Nothing lost before cleaning", "Read by batch and by Snowflake"]],
+    ["silver/", ["Structured Streaming diff per board", "OPENED / CHANGED / CLOSED events", "Deterministic ids: replay-safe"]],
   ];
   steps.forEach(([t, b], i) => {
-    card(s, 0.5 + i * 3.1, 1.3, 2.7, 3.0, t, b, `layer ${t}`, { bullets: true, titleSize: 18 });
-    if (i < 2) arrow(s, 3.22 + i * 3.1, 2.8, 3.58 + i * 3.1, 2.8, `arrow ${i + 1}`);
+    card(s, 0.5 + i * 3.1, 1.3, 2.7, 2.9, t, b, `layer ${t}`, { bullets: true, titleSize: 18 });
+    if (i < 2) arrow(s, 3.22 + i * 3.1, 2.75, 3.58 + i * 3.1, 2.75, `arrow ${i + 1}`);
   });
-  caption(s, "Poller: GCE e2-micro cron · Streaming: Databricks serverless job, about 1 minute per run · Contract: docs/data_contracts.md", 4.5);
+  caption(s, "Poller: GCE e2-micro, cron every 15 minutes · Stream: scheduled Databricks job, 2026-12-06 to 2026-12-08, then a snapshot", 4.4);
 }
 {
-  const s = slide("CONTENT", "What was hard, and how it was solved",
-    "Pick one or two rows to talk about. The coverage finding matters most for the story: big sponsors mostly do not use Greenhouse or Lever.");
+  const s = slide("CONTENT", "What the postings looked like, and what it changed", X, 50,
+    "Before building on the postings, I looked at the data, and four things changed our design. One: a third of the 12,601 open jobs are only outside the US, like London. H-1B doesn't apply there, so the app hides them. Two: 98% have no salary, so we take wages from the LCA filings instead. Three: about 29% of job titles don't match an occupation code, so those use the company's overall record. Four: three boards make most of the changed events, so we only use opened and closed to decide if a job is open. Now Tingting will show how we cleaned the government data.");
   badge(s, 1);
   table(s, [
-    ["Problem", "Fix"],
-    ["dol.gov and uscis.gov return 403 to scripts", "Download in a browser, upload with a script that validates names and paths"],
-    ["Only 9 of the top 100 sponsors have a Greenhouse or Lever board", "Measured it (3.6% of their filings), added hand-picked boards, removed 7 wrong-company matches"],
-    ["False CHANGED events between identical polls", "Pure-Python diff with unit tests; fixed NaN vs None inside pandas"],
-    ["Databricks serverless limits (no cache or RDD, memory)", "Explicit schema, one poll round per batch, probe-then-fallback on the first run"],
-    ["FY2025 Q1 file has 97 columns, the others 98", "Loads align columns by name, not position"],
-  ], { x: 0.5, y: 1.3, w: 9.0, colW: [3.7, 5.3], name: "stage 1 problems" });
-}
-{
-  const s = slide("CONTENT", "All sources landed; the stream runs unattended",
-    "Volumes from docs/ingestion_log.md. Event ids are deterministic, so the job can be replayed from its checkpoint without duplicates.");
-  badge(s, 1);
-  const cards = [
-    ["1,150,411", "LCA rows landed, matching DOL's quarterly totals"],
-    ["55", "job boards polled every 15 minutes"],
-    ["18,714", "events by Dec 8 (12,629 OPENED in the first run)"],
-    ["9 of 100", "top sponsors have a public board: a coverage finding"],
-  ];
-  cards.forEach(([big, label], i) => stat(s, 0.5 + i * 2.3, 1.4, 2.1, 2.2, big, label, `stage 1 result ${i + 1}`, { bigSize: 26, bigH: 0.6 }));
-  caption(s, "Replay-safe: snapshots are immutable and event ids are sha1(source, job_id, event_type, polled_at). 9 unit tests pass.", 4.0);
+    ["What we found in 12,601 open postings", "What it changed"],
+    ["4,387 (35%) are only outside the US", "Location filter: US / outside / unclear; outside hidden by default"],
+    ["98% have no salary range", "Never rank on posted pay; wages come from the LCA filings"],
+    ["29% of titles map to no occupation (SOC)", "Fall back to the employer's overall H-1B record"],
+    ["3 boards make 87% of CHANGED events", "Open or closed depends only on OPENED and CLOSED"],
+    ["Top 10 of 55 boards hold 43% of postings", "Rank by H-1B record, never by board size"],
+  ], { x: 0.5, y: 1.25, w: 9.0, colW: [4.0, 5.0], fontSize: 12, name: "posting eda" });
+  caption(s, "Full profile: ingestion/EDA.md", 4.55);
 }
 
-// ------------------------------------------------------------------ 3. stage 2
+// ------------------------------------------------------------------ 3. stage 2 (Tingting)
 
 newSection("Stage 2: Batch and operational store");
 {
-  const s = slide("SECTION", "Batch processing and operational store", "Tingting presents stage 2.");
-  s.addText("Tingting Wang · PySpark cleaning, employer crosswalk, Cloud SQL", { placeholder: "body" });
-  badge(s, 2, 0.6, 1.95, 1.2);
-}
-{
-  const s = slide("CONTENT", "Clean once, store it, one id per employer",
-    "The cleaning rules mirror the Snowflake build, so Cloud SQL and the warehouse reconcile. The run fails on bad counts or keys instead of loading bad data.");
+  const s = slide("CONTENT", "Clean once, and one id per employer", TW, 45,
+    "Thanks, Xinyao. My part cleans the data. PySpark turns every wage into a yearly amount and keeps one row per case. If counts or keys look wrong, the run stops instead of loading bad data. The hardest problem in the project was company names. The government files and the job boards have no shared id, and one company uses many names: Amazon alone has 55. So we built a crosswalk. Names are grouped by rules first, and then we checked the top sponsors by hand. Now every company has one id.");
   badge(s, 2);
-  card(s, 0.5, 1.3, 2.9, 3.2, "PySpark cleaning", ["bronze → 7 silver tables", "Wages annualized (hour ×2080)", "One row per case, latest file wins", "Fails the run on bad counts or keys"], "cleaning", { bullets: true });
-  card(s, 3.55, 1.3, 2.9, 3.2, "Employer crosswalk", ["744 hand-checked spellings → 613 rows", "Brand level: 16 Amazon entities → amazon", "Boards → legal filing names"], "crosswalk", { bullets: true });
-  card(s, 6.6, 1.3, 2.9, 3.2, "Cloud SQL (MySQL 8.0)", ["8 tables on the same employer_id as Snowflake", "job_posting table synced from the stream", "Safe reloads in one transaction per table"], "cloud sql", { bullets: true });
-}
-{
-  const s = slide("CONTENT", "The crosswalk was the hardest part of the project",
-    "DOL, USCIS and the job boards share no key. Spellings are grouped automatically by normalized name or FEIN, then every group is checked by hand.");
-  badge(s, 2);
+  card(s, 0.5, 1.3, 3.6, 3.2, "PySpark cleaning", ["bronze → 7 silver tables", "Wages annualized (hour × 2080)", "One row per case, latest file wins", "Fails the run on bad counts or keys"], "cleaning", { bullets: true });
   table(s, [
     ["Raw names", "Our employer_id"],
-    ["Amazon.com Services, AWS, … (16 entities)", "amazon"],
+    ["Amazon.com Services, AWS, … (55 names)", "amazon"],
     ["Stripe, Inc. + Stripe, LLC (same FEIN)", "stripe"],
     ["Instacart board + Maplebear Inc. filings", "instacart"],
     ["SoFi board + Social Finance, LLC filings", "sofi"],
-  ], { x: 0.5, y: 1.3, w: 4.7, colW: [3.0, 1.7], name: "crosswalk examples" });
-  card(s, 5.5, 1.3, 4.0, 3.2, "Also hard", [
-    "Databricks Free Edition can't read GCS → run on a Volume copy; identical output locally",
-    "ANSI mode fails on bad casts → guarded casts, bad values become null",
-    "Reload without breaking current postings → upsert parent tables, refill the rest per transaction",
-  ], "stage 2 also hard", { bullets: true });
+  ], { x: 4.4, y: 1.3, w: 5.1, colW: [3.5, 1.6], fontSize: 12, name: "crosswalk examples" });
+  caption(s, "200,373 raw names → 146,045 employer ids · crosswalk checked by hand for the top 100 sponsors", 4.55);
 }
 {
-  const s = slide("CONTENT", "Cloud SQL tables match the warehouse",
-    "Full run on 2026-12-08, Databricks Free Edition and locally, identical row for row. The trace counts equal Snowflake.");
+  const s = slide("CONTENT", "What the raw LCA files looked like", TW, 45,
+    "This is what the raw LCA data looked like. The chart shows offered wages by level, on a log scale, and Level II is the most common. The files are mostly complete. The main gap is the wage level: 9.2% of cases don't have one, so we leave it empty and never guess. About 1,800 wages are over a million dollars. Most are typing mistakes, a yearly salary in an hourly box. We keep them, because they barely change the medians. And 13,233 cases show up in two files, so we keep the newest one.");
   badge(s, 2);
-  const cards = [
-    ["1,137,178", "LCA cases, the same as Snowflake"],
-    ["146,041", "employers and 182,061 name aliases"],
-    ["449,440", "prevailing wages, annualized"],
-    ["12 of 13", "boards filed under a legal name now matched"],
-  ];
-  cards.forEach(([big, label], i) => stat(s, 0.5 + i * 2.3, 1.4, 2.1, 2.2, big, label, `stage 2 result ${i + 1}`, { bigSize: 26, bigH: 0.6 }));
-  caption(s, "Trace in Cloud SQL: Stripe 619, Databricks 1,051, Cognizant 18,203 LCA cases, equal to Snowflake.", 4.0);
+  picture(s, path.join(BATCHFIG, "eda_wage_by_level.png"), 0.4, 1.2, 5.6, 3.3,
+    "Histogram of annualized offered wage by wage level on a log scale: Level I median $84K, II $110K, III $138K, IV $167K.", "wage by level chart");
+  card(s, 6.2, 1.25, 3.3, 3.3, "Found → what the cleaning does", [
+    "9.2% have no wage level → kept empty, never guessed",
+    "1,792 offers above $1M, mostly unit errors → kept and flagged",
+    "13,233 cases in two files → latest file wins",
+    "A column renamed between files → both names accepted",
+  ], "lca eda", { bullets: true, bodySize: 12, titleSize: 14 });
+  caption(s, "Full profile: batch/EDA.md", 4.75);
+}
+{
+  const s = slide("CONTENT", "Cloud SQL: a normalized operational store", TW, 40,
+    "The clean data goes into Cloud SQL, our operational database. It has eight MySQL tables with primary and foreign keys, and it uses the same company id as the warehouse. Job postings sync in from the stream. Snowflake is built from the same files with the same rules, so the two match: 1,137,178 LCA cases in both, and the three companies we traced, Stripe, Databricks and Cognizant, match exactly. Next, Junyisun will show the warehouse.");
+  badge(s, 2);
+  picture(s, path.join(BATCHFIG, "cloudsql_er.png"), 0.4, 1.2, 6.2, 3.4,
+    "Entity-relationship diagram of the 8 Cloud SQL tables with primary keys, foreign keys and row counts.", "cloud sql er diagram");
+  stat(s, 6.8, 1.25, 2.7, 1.55, "1,137,178", "LCA cases, the same in Cloud SQL and Snowflake", "lca match", { bigSize: 22, bigH: 0.5, labelSize: 12 });
+  stat(s, 6.8, 2.95, 2.7, 1.6, "619 · 1,051 · 18,203", "Stripe, Databricks, Cognizant: equal in both", "trace match", { bigSize: 16, bigH: 0.5, labelSize: 12 });
 }
 
-// ------------------------------------------------------------------ 4. stage 3
+// ------------------------------------------------------------------ 4. stage 3 (Junyisun)
 
 newSection("Stage 3: Warehouse and data quality");
 {
-  const s = slide("SECTION", "Warehouse and data quality", "Junyisun presents stage 3.");
-  s.addText("Junyisun Cai · Snowflake star schema, serving views, 109 checks", { placeholder: "body" });
-  badge(s, 3, 0.6, 1.95, 1.2);
-}
-{
-  const s = slide("CONTENT", "Three layers: STAGING, a star schema, serving views",
-    "Three layers. STAGING keeps everything as strings with a row-count audit per file. MART is the star schema. The views are what the app and Claude read. One command builds and checks it all.");
+  const s = slide("CONTENT", "Three layers: staging, a star schema, serving views", J, 35,
+    "Thanks, Tingting. The warehouse has three layers. Staging loads every file as text and counts the rows. MART is a star schema: three fact tables, for LCA cases, USCIS results and posting events, and five dimensions, like employer, occupation and location. On top are three views. The app and Claude read only these views, with a read-only user. One command builds and checks everything.");
   badge(s, 3);
   const layers = [
     ["STAGING", ["Files loaded as strings", "LOAD_AUDIT: row count per file", "Posting events load incrementally"]],
     ["MART", ["3 facts: LCA case, USCIS outcome, posting event", "5 dimensions: employer, occupation, geography, date, wage level"]],
-    ["Serving views", ["Employer sponsor profile", "Open roles with history and a sponsorship signal", "DQ reconciliation with DOL"]],
+    ["Serving views", ["Employer sponsor profile", "Open roles with history and a signal", "DQ reconciliation with DOL"]],
   ];
   layers.forEach(([t, b], i) => {
     card(s, 0.5 + i * 3.1, 1.3, 2.7, 3.0, t, b, `layer ${t}`, { bullets: true, titleSize: 18 });
     if (i < 2) arrow(s, 3.22 + i * 3.1, 2.8, 3.58 + i * 3.1, 2.8, `layer arrow ${i + 1}`);
   });
-  caption(s, "One command: python snowflake/warehouse.py all · the app reads as a separate read-only user with key-pair auth", 4.5);
+  caption(s, "One command: python snowflake/warehouse.py all · the app and Claude read as a separate read-only user", 4.5);
 }
 {
-  const s = slide("CONTENT", "Matching DOL took an undocumented rule",
-    "Our first reconciliation was off by thousands every quarter: certified too high, withdrawn too low by the same amount. The rule is not in DOL's documentation; it was found in the data.");
+  const s = slide("CONTENT", "FY2026 matches DOL exactly; 0 of 109 checks fail", J, 45,
+    "To trust our numbers, we compare them with DOL's own published totals. At first we were off by thousands every quarter. The reason was a rule DOL doesn't write down: a case that was certified and later withdrawn only counts if both happened in the same fiscal year. With that rule, FY2026 matches DOL exactly, every quarter. FY2025 Q1 is off by less than 2%, so we flag it as a warning and don't change the data. Every build runs 109 checks: 105 pass, 4 are warnings, and none fail.");
   badge(s, 3);
-  s.addShape(S.roundRect, { x: 0.5, y: 1.3, w: 4.4, h: 3.2, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: "rule card" });
+  s.addShape(S.roundRect, { x: 0.5, y: 1.3, w: 3.7, h: 3.2, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: "rule card" });
   s.addText([
-    { text: "A \"Certified - Withdrawn\" case counts as…", options: { bold: true, fontSize: 15, color: C.accent2, breakLine: true, paraSpaceAfter: 8 } },
-    { text: "certified, if certified in the same fiscal year it was withdrawn", options: { fontSize: 15, color: C.background1, bullet: { indent: 12 }, breakLine: true, paraSpaceAfter: 4 } },
-    { text: "withdrawn, if it was certified in an earlier year", options: { fontSize: 15, color: C.background1, bullet: { indent: 12 }, breakLine: true, paraSpaceAfter: 12 } },
-    { text: "Before: off by thousands every quarter. After: FY2026 exact in every quarter.", options: { fontSize: 14, italic: true, color: C.accent2 } },
-  ], { x: 0.75, y: 1.5, w: 3.9, h: 2.8, valign: "top", margin: 0, isTextBox: true, objectName: "rule text" });
-  card(s, 5.2, 1.3, 4.3, 3.2, "Identity and mapping", [
-    "39,972 employer ids have 2+ spellings → one bridge table",
-    "Lucid Motors vs Lucid Holdings share a name → tax-ID override",
-    "Postings have no SOC → whole-word title rules, 71% mapped",
-    "13,233 cases in two files → keep the latest row",
-  ], "stage 3 identity", { bullets: true });
+    { text: "The undocumented rule", options: { bold: true, fontSize: 15, color: C.accent2, breakLine: true, paraSpaceAfter: 8 } },
+    { text: "\"Certified - Withdrawn\" counts as certified only if both happened in the same fiscal year", options: { fontSize: 14, color: C.background1, breakLine: true, paraSpaceAfter: 12 } },
+    { text: "Before: off by thousands every quarter. After: FY2026 exact in every quarter.", options: { fontSize: 13, italic: true, color: C.accent2 } },
+  ], { x: 0.75, y: 1.5, w: 3.2, h: 2.8, valign: "top", margin: 0, isTextBox: true, objectName: "rule text" });
+  table(s, [
+    ["Period", "Certified, DOL / ours", "Status"],
+    ["FY2026, full year", "517,856 / 517,856", "Exact"],
+    ["FY2025 Q2–Q4", "463,464 / 463,464", "Exact"],
+    ["FY2025 Q1", "98,041 / 99,774", "+1.8%, warn"],
+  ], { x: 4.5, y: 1.3, w: 5.0, colW: [1.6, 2.1, 1.3], fontSize: 12, name: "reconciliation" });
+  stat(s, 4.5, 3.05, 5.0, 1.45, "105 pass · 4 warn · 0 fail", "109 data quality checks after every build", "dq result", { bigSize: 22, bigH: 0.5, labelSize: 12 });
 }
 {
-  const s = slide("CONTENT", "FY2026 matches DOL exactly; 0 checks fail",
-    "The only gap is FY2025 Q1: the file has 1,733 more certified cases than DOL's report, all decided inside the quarter, most likely a DOL timing issue. It stays a warning; we do not adjust the data.");
+  const s = slide("CONTENT", "Fast on the smallest warehouse, and repeatable", J, 45,
+    "Everything runs on the smallest Snowflake warehouse, which turns off after 60 seconds idle. A full rebuild takes about five minutes, mostly loading files. Every app query finishes in under two and a half seconds. The main table is small enough that clustering wouldn't help. Rebuilds are repeatable: two builds give the same result, after we fixed a tie that renamed about 1,700 companies. For history, we keep every posting change as an event, which does the job of an SCD Type 2 table. Now Hao will show how people use it.");
   badge(s, 3);
-  table(s, [
-    ["Period", "Determinations, DOL / ours", "Certified, DOL / ours", "Status"],
-    ["FY2026, full year", "553,859 / 553,859", "517,856 / 517,856", "Exact"],
-    ["FY2025 Q2–Q4", "489,138 / 489,138", "463,464 / 463,464", "Exact"],
-    ["FY2025 Q1", "105,681 / 107,414", "98,041 / 99,774", "+1.6%, warn"],
-  ], { x: 0.5, y: 1.3, w: 6.2, colW: [1.5, 1.85, 1.75, 1.1], name: "reconciliation" });
-  stat(s, 7.0, 1.3, 2.5, 1.5, "105 / 4 / 0", "checks pass / warn / fail after every build", "dq result", { bigSize: 24, bigH: 0.55 });
-  stat(s, 7.0, 3.0, 2.5, 1.5, "18,253", "Apple FY2026 positions: equal to DOL's employer table", "apple check", { bigSize: 24, bigH: 0.55 });
+  const cards = [
+    ["~5 min", "full rebuild on X-Small (275–293 s); SQL under 1 minute"],
+    ["< 2.5 s", "every serving query, result cache off"],
+    ["8", "micro-partitions in FACT_LCA: no clustering key needed"],
+    ["Identical", "hashes for two builds, after fixing a MODE() tie"],
+  ];
+  cards.forEach(([big, label], i) => stat(s, 0.5 + i * 2.3, 1.3, 2.1, 2.2, big, label, `perf ${i + 1}`, { bigSize: 24, bigH: 0.6, labelSize: 12 }));
+  card(s, 0.5, 3.7, 9.0, 0.85, null, "History: every posting change is a row in FACT_JOB_POSTING_EVENT (what SCD Type 2 would give); DIM_EMPLOYER is Type 1, with old spellings kept in the alias bridge.", "history", { bodySize: 12 });
 }
 
-// ------------------------------------------------------------------ 5. stage 4
+// ------------------------------------------------------------------ 5. stage 4 (Hao)
 
 newSection("Stage 4: Analytics and serving");
 {
-  const s = slide("SECTION", "Analytics and serving", "Hao presents stage 4.");
-  s.addText("Hao Kang · Streamlit app, MCP server for Claude, insight charts", { placeholder: "body" });
-  badge(s, 4, 0.6, 1.95, 1.2);
-}
-{
-  const s = slide("CONTENT", "One query layer serves both the app and Claude",
-    "All SQL is in app/queries.py. The app and the MCP server import it, so a number in the app and a number Claude quotes come from the same query. Read-only user, key-pair auth, 15-minute cache.");
+  const s = slide("CONTENT", "The app: open roles ranked by sponsorship history", H, 60,
+    "Thanks, Junyisun. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. [Switch to the app.] On Open Roles, I search for data scientist in the US. Each job is ranked by how often this company sponsored this kind of job, with the median wage. Let's click on Stripe. It has 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.");
   badge(s, 4);
-  card(s, 0.5, 2.0, 2.3, 1.6, "Snowflake MART", ["3 serving views + facts", "read-only role"], "mart", { bullets: false, bodySize: 13 });
-  card(s, 3.3, 2.0, 2.4, 1.6, "app/queries.py", ["one shared query layer", "location + SOC matching"], "queries", { fill: C.text2, titleColor: C.background1, bodyColor: C.accent2 });
-  card(s, 6.2, 1.3, 3.3, 1.5, "Streamlit app, 4 pages", ["Employer profile · Open roles", "Who sponsors this role · Data quality"], "app", { bodySize: 13 });
-  card(s, 6.2, 3.0, 3.3, 1.5, "MCP server, 5 tools", ["find_employer · employer_profile", "list_open_roles · who_sponsors_role · data_status"], "mcp", { bodySize: 12 });
-  arrow(s, 2.82, 2.8, 3.28, 2.8, "mart to queries");
-  arrow(s, 5.72, 2.6, 6.18, 2.05, "queries to app");
-  arrow(s, 5.72, 3.0, 6.18, 3.75, "queries to mcp");
-  caption(s, "Also from the same queries: 3 insight charts (app/make_insight_charts.py).", 4.75);
-}
-{
-  const s = slide("CONTENT", "A third of the open roles were not in the US",
-    "This only showed up when we read real answers: Stripe backend roles in Dublin and São Paulo. The boards are global, and H-1B applies only to US jobs. The view's state column was filled for few postings and misread some foreign ones.");
-  badge(s, 4);
-  stat(s, 0.5, 1.3, 3.6, 3.2, "4,387 of 12,601", "open postings list only places outside the US: London, Bengaluru, Toronto… and \"Pune, IN\" had been read as Indiana", "outside us", { bigSize: 26, bigH: 0.9, labelSize: 14 });
-  card(s, 4.4, 1.3, 5.1, 3.2, "Fix: classify the location text", [
-    "1. US city, state or country names → US",
-    "2. Foreign place names → outside the US",
-    "3. Bare state codes (\", CA\") → US",
-    "Outside-US hidden by default in app and MCP",
-    "State parsed for 6,319 US postings, up from 3,349",
-  ], "location fix", { bodySize: 14 });
-}
-{
-  const s = slide("CONTENT", "Claude answers with numbers from the warehouse",
-    "Two real answers from Claude Desktop with our MCP server. Left: the Chicago data-scientist question. Right: for Stripe, Claude chains three tools: find the employer, read its profile, list its open roles. Every number on screen matches the app and Snowflake.");
-  badge(s, 4);
-  const shots = [
-    ["mcp_demo_1.png", 1530, 1398, "Claude Desktop answering which employers sponsor data scientists in Chicago: 1,656 certified LCAs from 635 employers, median wage $119,558, and a table of top sponsors led by TheMathCompany, PayPal and Deloitte."],
-    ["mcp_demo_2.png", 1530, 1285, "Claude Desktop answering whether Stripe is a good bet for a backend engineer, after calling find_employer, employer_profile and list_open_roles: 569 certified LCAs, 349 for Software Developers, 96 initial petitions approved and 0 denied."],
+  const flow = [
+    ["Snowflake views", C.background2, C.text1],
+    ["app/queries.py: one query layer", C.text2, C.background1],
+    ["Streamlit app, 5 pages", C.background2, C.text1],
+    ["MCP server, 5 tools", C.background2, C.text1],
   ];
-  const h = 3.35, gap = 0.3;
-  const widths = shots.map(([, w, hh]) => h * w / hh);
-  let x = (10 - widths.reduce((a, b) => a + b, 0) - gap) / 2;
-  shots.forEach(([file, , , alt], i) => {
-    s.addImage({ path: path.join(FIG, file), x, y: 1.25, w: widths[i], h, altText: alt, objectName: `mcp screenshot ${i + 1}` });
-    x += widths[i] + gap;
+  const fx = [0.5, 2.55, 5.25, 7.45], fw = [1.75, 2.4, 1.9, 2.05];
+  flow.forEach(([t, fill, color], i) => {
+    s.addShape(S.roundRect, { x: fx[i], y: 1.15, w: fw[i], h: 0.42, rectRadius: 0.06, fill: { color: fill }, line: { type: "none" }, objectName: `flow ${i + 1} box` });
+    s.addText(t, { x: fx[i], y: 1.15, w: fw[i], h: 0.42, align: "center", valign: "middle", fontSize: 12, bold: i === 1, color, margin: 0, isTextBox: true, objectName: `flow ${i + 1} text` });
   });
-  caption(s, "Claude Desktop with the who-sponsors MCP server, December 9, 2026. Numbers match the app and Snowflake.", 4.75);
+  arrow(s, 2.27, 1.36, 2.53, 1.36, "views to queries");
+  arrow(s, 4.97, 1.36, 5.23, 1.36, "queries to app");
+  s.addText("+", { x: 7.15, y: 1.15, w: 0.3, h: 0.42, align: "center", valign: "middle", fontSize: 16, bold: true, color: C.accent6, margin: 0, isTextBox: true, objectName: "app and mcp" });
+  picture(s, path.join(READMEFIG, "app-open-roles.png"), 0.4, 1.75, 4.5, 2.8,
+    "Open Roles page: matching US roles, each with a sponsorship signal, the employer's certified LCAs for the same occupation and the median H-1B wage.", "open roles screenshot");
+  picture(s, path.join(READMEFIG, "app-employer-profile.png"), 5.1, 1.75, 4.5, 2.8,
+    "Employer Profile for Stripe: 569 certified H-1B LCAs, median offered wage $163,550, 2.86 average lottery entries, 100% USCIS initial approval rate.", "employer profile screenshot");
+  caption(s, "Left: Open Roles · Right: Employer Profile for Stripe · run with: streamlit run app/Home.py", 4.62);
 }
 {
-  const s = slide("CONTENT", "Demo: from a question to an answer",
-    "Open the app 5 minutes early: the first Snowflake login can take up to 2 minutes. If anything fails, play the backup video.");
+  const s = slide("CONTENT", "Claude answers from the warehouse, through MCP", H, 50,
+    "[Switch to Claude Desktop.] Claude can use the same data. I'll ask: is Stripe a good bet for H-1B sponsorship for a backend engineer? Claude calls three of our read-only tools: it finds Stripe, reads its record, and lists its open backend jobs. The answer uses real numbers from our warehouse: filings went up from 271 to 298 a year, most are at senior wage levels, and there are four open US backend jobs. It also says which years each number covers.");
   badge(s, 4);
-  const steps = [
-    ["1", "Open Roles", "Title \"data scientist\", signal Strong, US only → ranked open postings"],
-    ["2", "Employer Profile: Stripe", "569 certified H-1B LCAs, 2.86 average lottery entries, 372 open US roles"],
-    ["3", "Ask Claude (MCP)", "\"Which employers sponsor data scientists in Chicago, and what do they pay?\" → 1,656 LCAs, median $119,558"],
+  picture(s, path.join(READMEFIG, "answer-light.png"), 0.4, 1.2, 9.2, 2.2,
+    "Claude calls find_employer, employer_profile and list_open_roles for the Stripe question; each runs one parameterized query on the Snowflake serving views.", "claude answer flow");
+  const notes = [
+    ["5 tools, read-only", "bounded queries, never free-form SQL"],
+    ["Fiscal years on every number", "the server tells Claude an LCA is a filing, not a hire"],
+    ["Same SQL as the app", "the app and Claude cannot disagree"],
   ];
-  steps.forEach(([n, t, b], i) => {
-    const y = 1.3 + i * 1.1;
-    s.addShape(S.ellipse, { x: 0.5, y: y + 0.12, w: 0.6, h: 0.6, fill: { color: C.accent1 }, line: { type: "none" }, objectName: `demo step ${n} circle` });
-    s.addText(n, { x: 0.5, y: y + 0.12, w: 0.6, h: 0.6, align: "center", valign: "middle", fontSize: 20, bold: true, color: C.background1, fontFace: THEME.headFontFace, margin: 0, isTextBox: true, objectName: `demo step ${n} number` });
-    s.addText([
-      { text: t, options: { bold: true, fontSize: 16, color: C.text2, fontFace: THEME.headFontFace, breakLine: true } },
-      { text: b, options: { fontSize: 14, color: C.text1 } },
-    ], { x: 1.35, y, w: 8.15, h: 0.9, valign: "middle", margin: 0, isTextBox: true, objectName: `demo step ${n} text` });
-  });
-  caption(s, "Backup: recorded demo video. Expected answers for every prompt: mcp_server/README.md.", 4.75);
+  notes.forEach(([t, b], i) => card(s, 0.5 + i * 3.05, 3.6, 2.9, 0.95, t, b, `mcp point ${i + 1}`, { titleSize: 13, bodySize: 11 }));
 }
 
-// ------------------------------------------------------------------ 6. findings
+// ------------------------------------------------------------------ 6. findings (Hao)
 
 newSection("Findings");
-{
-  const s = slide("SECTION", "What we found", "Three findings, each from the same queries the app uses.");
-  s.addText("Three charts from the warehouse, data as of December 8, 2026", { placeholder: "body" });
-}
-{
-  const s = slide("CONTENT", "Top sponsors' lottery weight: 2.2 to 3.4 entries",
-    "Wage-level mix of certified H-1B LCAs for the 15 largest sponsors, sorted by average lottery entries. Under wage-weighted selection, Level I gets 1 entry and Level IV gets 4. Average over LCAs with a reported level.");
-  const levels = ["Level I", "Level II", "Level III", "Level IV", "Not reported"];
-  const labels = T1.map((r) => `${r.Employer.replace("Tata Consultancy Services (TCS)", "TCS").replace("EY (Ernst & Young)", "EY")}  ${Number(r["Avg lottery entries"]).toFixed(2)}`);
-  s.addChart(pres.ChartType.bar, levels.map((l) => ({ name: l, labels, values: T1.map((r) => num(r[l])) })), {
-    x: 0.4, y: 1.15, w: 6.4, h: 3.95, barDir: "bar", barGrouping: "percentStacked", barGapWidthPct: 45,
-    chartColors: [...RAMP, NOT_REPORTED], catAxisOrientation: "maxMin", valAxisLabelFormatCode: "0%",
-    showLegend: true, legendPos: "t", ...chartText(), catAxisLabelFontSize: 10, objectName: "wage level chart",
-    showTitle: false, altText: "100% stacked bars of Level I to IV and not reported shares for the 15 largest H-1B sponsors.",
-  });
-  const top = T1[0], low = T1[T1.length - 1];
-  card(s, 7.0, 1.3, 2.5, 3.4, "Takeaways", [
-    `${top.Employer} ${top["Avg lottery entries"]}: mostly Level III–IV`,
-    "Infosys and TCS: 70–84% at Level II",
-    `${low.Employer} ${low["Avg lottery entries"]}: most Level I (${low["Level I"]})`,
-    "Number after each name = average entries",
-  ], "chart 1 takeaways", { bullets: true, bodySize: 13 });
-}
-{
-  const s = slide("CONTENT", "99% of US roles at sponsors, 39% for that job",
-    "8,214 open postings in the US or with no stated place. 99% are at employers with certified H-1B LCAs, partly because many boards came from a list of top sponsors. Only 39% are at employers with 10+ certified LCAs for that occupation.");
-  const short = { STRONG: "Strong: 10+ LCAs, same job", SOME: "Some: same job, or 10+ overall", WEAK: "Weak: other jobs only", NONE: "None in FY2025–26", SAYS_NO_SPONSORSHIP: "Says it won't sponsor" };
-  s.addChart(pres.ChartType.bar, [{ name: "Open roles", labels: T2.map((r) => short[r.Signal]), values: T2.map((r) => num(r["Open roles"])) }], {
-    x: 0.4, y: 1.15, w: 6.4, h: 3.95, barDir: "bar", barGapWidthPct: 50, chartColors: [HEX.accent1, HEX.accent1, HEX.accent2, HEX.accent2, HEX.accent5],
-    catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0",
-    showLegend: false, showTitle: false, ...chartText(), valAxisHidden: true, valGridLine: { style: "none" }, objectName: "open roles chart",
-    altText: "Open US roles by sponsorship signal: strong, some, weak, none, says no sponsorship.",
-  });
-  const total = T2.reduce((a, r) => a + num(r["Open roles"]), 0);
-  const share = (sig) => T2.find((r) => r.Signal === sig).Share;
-  card(s, 7.0, 1.3, 2.5, 3.4, "Takeaways", [
-    `${total.toLocaleString("en-US")} US postings; outside-US ones left out`,
-    `Strong ${share("STRONG")}, some ${share("SOME")}`,
-    `${T2.find((r) => r.Signal === "SAYS_NO_SPONSORSHIP")["Open roles"]} say they won't sponsor`,
-    "Half of Stripe's postings are abroad",
-  ], "chart 2 takeaways", { bullets: true, bodySize: 13 });
-}
 {
   const sf = T3.find((r) => r.City.startsWith("San Francisco"));
   const irv = T3.find((r) => r.City.startsWith("Irving"));
   const pct = Math.round((num(sf["Median wage"]) / num(irv["Median wage"]) - 1) * 100);
-  const s = slide("CONTENT", `San Francisco pays ${pct}% more than Irving, same job`,
-    "Software Developers, SOC 15-1252, the occupation with the most H-1B filings. Median certified H-1B wage in the 12 worksite cities with the most filings.");
-  const colors = T3.map((r) => (r === sf || r === irv ? HEX.accent3 : HEX.accent2));
-  s.addChart(pres.ChartType.bar, [{ name: "Median wage", labels: T3.map((r) => r.City), values: T3.map((r) => num(r["Median wage"])) }], {
-    x: 0.4, y: 1.15, w: 6.4, h: 3.95, barDir: "bar", barGapWidthPct: 40, chartColors: colors,
-    catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "$#,##0",
-    valAxisMinVal: 0, showLegend: false, showTitle: false, ...chartText(), valAxisHidden: true, valGridLine: { style: "none" }, objectName: "city wage chart",
-    altText: "Median certified H-1B wage for Software Developers in 12 cities, San Francisco highest and Irving lowest.",
+  const share = (sig) => `${Math.round(parseFloat(T2.find((r) => r.Signal === sig).Share))}%`;
+  const top = T1[0], low = T1[T1.length - 1];
+  const s = slide("CONTENT", "The job, the employer and the city all matter", H, 55,
+    `Now three findings. First: 99% of open US jobs are at companies that sponsor H-1B, but only ${share("STRONG")} are at companies with a strong record for that same job. A company that sponsors is not the same as a company that sponsors your job. Second: the company matters for the lottery. Among the 15 biggest sponsors, ${top.Employer} averages ${Number(top["Avg lottery entries"]).toFixed(1)} entries per filing and ${low.Employer} ${Number(low["Avg lottery entries"]).toFixed(1)}, because they pay at different levels. Third: for the same job, software developer, the median H-1B wage is ${pct}% higher in San Francisco than in Irving, Texas.`);
+  const colX = [0.4, 3.5, 6.6], colW = 3.0;
+  const heads = [
+    ["99% vs " + share("STRONG"), "of US roles at H-1B filers, vs at employers with a strong record for that job"],
+    [`${Number(top["Avg lottery entries"]).toFixed(1)} vs ${Number(low["Avg lottery entries"]).toFixed(1)}`, `average lottery entries per filing, ${top.Employer} vs ${low.Employer}`],
+    [`+${pct}%`, "median Software Developer wage, San Francisco vs Irving, TX"],
+  ];
+  heads.forEach(([big, label], i) => stat(s, colX[i], 1.15, colW, 1.05, big, label, `finding ${i + 1}`, { bigH: 0.42, bigSize: 24, labelSize: 11 }));
+  const small = { ...chartText(), catAxisLabelFontSize: 8, dataLabelFontSize: 8, valAxisHidden: true, valGridLine: { style: "none" }, showLegend: false, showTitle: false };
+  const shortSig = { STRONG: "Strong", SOME: "Some", WEAK: "Weak", NONE: "None", SAYS_NO_SPONSORSHIP: "Says no" };
+  s.addChart(pres.ChartType.bar, [{ name: "Open roles", labels: T2.map((r) => shortSig[r.Signal]), values: T2.map((r) => num(r["Open roles"])) }], {
+    x: colX[0], y: 2.3, w: colW, h: 2.75, barDir: "bar", barGapWidthPct: 45, chartColors: [HEX.accent1, HEX.accent1, HEX.accent2, HEX.accent2, HEX.accent5],
+    catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0", ...small, catAxisLabelFontSize: 10, dataLabelFontSize: 10,
+    objectName: "open roles chart", altText: "Open US roles by sponsorship signal: strong, some, weak, none, says no sponsorship.",
   });
-  card(s, 7.0, 1.3, 2.5, 3.4, "Takeaways", [
-    `${sf.City} ${sf["Median wage"]}`,
-    `${irv.City} ${irv["Median wage"]}`,
-    "Wage levels are set against local prevailing wages",
-    "So one offer can earn more lottery entries in a lower-wage area",
-  ], "chart 3 takeaways", { bullets: true, bodySize: 13 });
+  const shortName = (e) => e.replace("Tata Consultancy Services (TCS)", "TCS").replace("EY (Ernst & Young)", "EY");
+  s.addChart(pres.ChartType.bar, [{ name: "Avg lottery entries", labels: T1.map((r) => shortName(r.Employer)), values: T1.map((r) => Number(r["Avg lottery entries"])) }], {
+    x: colX[1], y: 2.3, w: colW, h: 2.75, barDir: "bar", barGapWidthPct: 35, chartColors: [HEX.accent1],
+    catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", valAxisMinVal: 0, ...small,
+    objectName: "lottery entries chart", altText: "Average lottery entries per filing for the 15 largest H-1B sponsors, from NVIDIA highest to Amazon lowest.",
+  });
+  s.addChart(pres.ChartType.bar, [{ name: "Median wage", labels: T3.map((r) => r.City.replace(/, [A-Z]{2}$/, "")), values: T3.map((r) => num(r["Median wage"]) / 1000) }], {
+    x: colX[2], y: 2.3, w: colW, h: 2.75, barDir: "bar", barGapWidthPct: 35, chartColors: T3.map((r) => (r === sf || r === irv ? HEX.accent3 : HEX.accent2)),
+    catAxisOrientation: "maxMin", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '"$"#,##0"K"', valAxisMinVal: 0, ...small,
+    objectName: "city wage chart", altText: "Median certified H-1B wage for Software Developers in 12 cities, San Francisco highest and Irving lowest.",
+  });
 }
 
-// ------------------------------------------------------------------ 7. close
+// ------------------------------------------------------------------ 7. close (Hao)
 
 newSection("Closing");
 {
-  const s = slide("CONTENT", "The same numbers at every stage",
-    "We traced three employers from raw files to the app. Each gap between columns has a rule: other legal entities caught by the name pattern, repeated cases across files, the crosswalk adding an entity, and the app counting certified H-1B only.");
+  const s = slide("CONTENT", "The same numbers at every stage, and the limits", H, 30,
+    "We traced three companies from the raw files all the way to the app, and every difference between stages has a known reason. 57 tests run on every push. The main limits: only 9 of the top 100 sponsors use a public job board, and the job data stops on December 8. That's Who Sponsors? Thank you. The code, the report and all our analysis are in our GitHub repository.");
   table(s, [
     ["Employer", "Bronze rows", "Cloud SQL", "Snowflake", "App: certified H-1B", "Open postings"],
     ["Stripe", "624", "619", "619", "569", "742 (372 in the US)"],
     ["Databricks", "1,056", "1,051", "1,051", "1,028", "838 (430 in the US)"],
     ["Cognizant", "18,190", "18,203", "18,203", "18,113", "no polled board"],
-  ], { x: 0.5, y: 1.3, w: 9.0, colW: [1.4, 1.2, 1.2, 1.2, 1.8, 2.2], name: "trace table" });
-  caption(s, "Team-wide: 12,601 open postings in Snowflake = 12,601 rows in Cloud SQL job_posting. Details: docs/trace_3_employers.md", 3.2);
-  stat(s, 0.5, 3.65, 4.3, 1.0, "57", "unit tests run in CI on every push (ingestion, crosswalk, loaders, MCP)", "tests", { bigSize: 22, bigH: 0.4, labelSize: 12 });
-  stat(s, 5.2, 3.65, 4.3, 1.0, "0 failed", "of 109 data quality checks on the last build", "dq", { bigSize: 22, bigH: 0.4, labelSize: 12 });
-}
-{
-  const s = slide("CONTENT", "Limitations and next steps",
-    "Be upfront: job-board coverage of big sponsors is the main limit, and it is a finding in itself.");
-  card(s, 0.5, 1.3, 4.35, 3.4, "Limitations", [
-    "9 of the top 100 sponsors post on Greenhouse or Lever",
-    "USCIS data ends in FY2023",
-    "Title → SOC rules cover 71% of postings",
-    "An LCA is a filing, not a hire",
-  ], "limitations", { bullets: true, bodySize: 14 });
-  card(s, 5.15, 1.3, 4.35, 3.4, "Next steps", [
-    "Lottery calculator: offered wage + SOC + area → wage level → entries",
-    "Add Workday and company career sites",
-    "FY2020–FY2024 LCA history",
-    "Fuzzy matching beyond the top 100 employers",
-  ], "next steps", { bullets: true, bodySize: 14 });
-}
-{
-  const s = slide("TITLE_DARK", "Thank you", "Questions.");
+  ], { x: 0.5, y: 1.15, w: 9.0, colW: [1.4, 1.2, 1.2, 1.2, 1.8, 2.2], fontSize: 11, name: "trace table" });
+  card(s, 0.5, 2.6, 4.35, 1.55, "Checks", ["57 unit tests in CI on every push", "109 data quality checks, 0 fail", "Trace: docs/trace_3_employers.md"], "checks", { bullets: true, bodySize: 12, titleSize: 14 });
+  card(s, 5.15, 2.6, 4.35, 1.55, "Limits", ["9 of the top 100 sponsors post on Greenhouse or Lever", "Postings: a snapshot from Dec 8; USCIS ends FY2023", "An LCA is a filing, not a hire"], "limits", { bullets: true, bodySize: 12, titleSize: 14 });
+  s.addShape(S.roundRect, { x: 0.5, y: 4.3, w: 9.0, h: 0.6, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: "thank you band" });
   s.addText([
-    { text: "Questions?", options: { fontSize: 24, color: C.background1, breakLine: true, paraSpaceAfter: 16 } },
-    { text: "github.com/haokang-uchicago/who-sponsors-h1b", options: { fontSize: 15, color: C.accent2, breakLine: true, paraSpaceAfter: 4 } },
-    { text: "Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang", options: { fontSize: 15, color: C.accent2 } },
-  ], { placeholder: "body" });
+    { text: "Thank you   ", options: { bold: true, fontSize: 18, color: C.background1, fontFace: THEME.headFontFace } },
+    { text: "github.com/haokang-uchicago/who-sponsors-h1b · report, slides, EDA and runbooks in the repository", options: { fontSize: 12, color: C.accent2 } },
+  ], { x: 0.7, y: 4.3, w: 8.6, h: 0.6, valign: "middle", margin: 0, isTextBox: true, objectName: "thank you text" });
 }
 
 // ------------------------------------------------------------------ write, then put our colors in the theme
@@ -547,7 +481,38 @@ async function applyTheme(file) {
   fs.writeFileSync(file, await flat.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
 }
 
+// ------------------------------------------------------------------ the speakers' script
+
+function writeScript() {
+  const mmss = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  const total = SCRIPT.reduce((a, x) => a + x.secs, 0);
+  const speakers = [...new Set(SCRIPT.map((x) => x.speaker))];
+  const out = [
+    "# Presentation script",
+    "",
+    `Generated by \`docs/slides/make_slides.js\` together with the deck; edit the notes there, not here. ${SCRIPT.length} slides, about ${mmss(total)} in total (the recording may run up to 15:00).`,
+    "Each speaker's part is below, with the slides it covers. Read it in your own words; the numbers are the ones on the slides.",
+    "",
+    "| Speaker | Slides | Time |",
+    "|---|---|---|",
+  ];
+  for (const who of speakers) {
+    const mine = SCRIPT.filter((x) => x.speaker === who);
+    out.push(`| ${who} | ${mine[0].n}–${mine[mine.length - 1].n} | ${mmss(mine.reduce((a, x) => a + x.secs, 0))} |`);
+  }
+  let clock = 0;
+  for (const who of speakers) {
+    out.push("", `## ${who}`, "");
+    for (const x of SCRIPT.filter((y) => y.speaker === who)) {
+      clock = SCRIPT.filter((y) => y.n < x.n).reduce((a, y) => a + y.secs, 0);
+      out.push(`**Slide ${x.n}: ${x.title}** (starts at ${mmss(clock)}, about ${x.secs} s)`, "", x.notes, "");
+    }
+  }
+  fs.writeFileSync(SCRIPT_OUT, out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n");
+}
+
 pres.writeFile({ fileName: OUT }).then(async () => {
   await applyTheme(OUT);
-  console.log(`Wrote ${OUT}`);
+  writeScript();
+  console.log(`Wrote ${OUT} and ${SCRIPT_OUT}`);
 });
