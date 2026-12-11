@@ -5,7 +5,7 @@
 Running record of what the ingestion stage has actually loaded, so progress can be checked without access to GCP.
 Counts are from the scripts' own output. Update this file as steps complete.
 
-## 2026-12-06 (Day 2)
+## 2026-12-06
 
 **GCP**
 - Project and bucket `gs://who-sponsors-raw` created; service account with Storage Object Admin; write test to `raw/` passed.
