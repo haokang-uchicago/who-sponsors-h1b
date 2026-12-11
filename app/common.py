@@ -6,7 +6,7 @@ import streamlit as st
 
 import queries as q
 
-TTL = 900  # seconds; the streaming job refreshes postings every 15 minutes
+TTL = 900  # seconds; matches the 15-minute polling interval, so a running stream shows up within one poll
 
 
 def cached(fn):
@@ -82,6 +82,28 @@ def fmt_time(v) -> str:
     if v is None or pd.isna(v):
         return "–"
     return pd.Timestamp(v).tz_convert("America/Chicago").strftime("%b %d, %H:%M CT")
+
+
+def money_col(label: str, **kw):
+    """Whole dollars with thousands separators (Streamlit's "dollar" format always shows cents)."""
+    return st.column_config.NumberColumn(f"{label} ($)", format="localized", **kw)
+
+
+def pct_col(label: str, bar: bool = False, **kw):
+    """A share stored as 0..1, shown as a whole percent. Pair with as_pct() on the column."""
+    if bar:
+        return st.column_config.ProgressColumn(label, format="%d%%", min_value=0, max_value=100, **kw)
+    return st.column_config.NumberColumn(label, format="%d%%", **kw)
+
+
+def tidy(df: pd.DataFrame, money=(), pct=()) -> pd.DataFrame:
+    """Round money to whole dollars and turn 0..1 shares into percents, for display only."""
+    df = df.copy()
+    for col in money:
+        df[col] = df[col].round(0)
+    for col in pct:
+        df[col] = (df[col] * 100).round(0)
+    return df
 
 
 def signal_column(df: pd.DataFrame) -> pd.DataFrame:

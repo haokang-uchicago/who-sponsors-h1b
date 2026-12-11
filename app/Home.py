@@ -18,7 +18,7 @@ st.markdown(
 
 k = st.columns(4)
 k[0].metric("Open roles tracked", c.fmt_int(o["open_roles"]),
-            help=f"Live postings from the polled Greenhouse/Lever boards, in the US or with no stated place. "
+            help=f"Open postings as of the last poll of the Greenhouse/Lever boards, in the US or with no stated place. "
                  f"{c.fmt_int(o['open_roles_outside_us'])} more are only outside the US and are left out.")
 k[1].metric("Share with H-1B history", c.fmt_pct(o["roles_with_history"] / o["open_roles"]),
             help="Signal STRONG or SOME: the employer filed certified H-1B LCAs for the same occupation, or 10+ overall")
@@ -50,13 +50,14 @@ with right:
     emp = c.open_roles_by_employer()
     emp["share_with_history"] = emp["roles_with_history"] / emp["open_roles"].where(emp["open_roles"] > 0)
     st.dataframe(
-        emp[["employer_name", "open_roles", "share_with_history", "employer_lca_total", "says_no_sponsorship"]],
+        c.tidy(emp[["employer_name", "open_roles", "share_with_history", "employer_lca_total", "says_no_sponsorship"]],
+               pct=["share_with_history"]),
         hide_index=True, use_container_width=True, height=380,
         column_config={
             "employer_name": "Employer",
             "open_roles": st.column_config.NumberColumn("Open roles (US)", format="localized",
                                                         help="In the US or with no stated place"),
-            "share_with_history": st.column_config.ProgressColumn("With H-1B history", format="percent", min_value=0, max_value=1),
+            "share_with_history": c.pct_col("With H-1B history", bar=True),
             "employer_lca_total": st.column_config.NumberColumn("Certified LCAs", format="localized"),
             "says_no_sponsorship": st.column_config.NumberColumn("Says no sponsorship", format="localized"),
         },
@@ -67,7 +68,7 @@ st.markdown(
     """
 #### Pages
 - **Employer Profile**: one employer's H-1B record: filings by year, wage levels (lottery weight), top occupations, USCIS approvals, open roles.
-- **Open Roles**: every live posting, ranked by how often the employer sponsored that kind of job.
+- **Open Roles**: every open posting from the last poll, ranked by how often the employer sponsored that kind of job.
 - **Who Sponsors This Role**: pick an occupation and a city; see who files for it, at what wage.
 - **Data Quality**: our numbers against DOL's published statistics, and every pipeline check.
 """

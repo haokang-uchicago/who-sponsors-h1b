@@ -28,7 +28,7 @@ Each owner may cut or reword their own slides; edit `docs/slides/make_slides.js`
 
 ## 3. Live demo (slide 21, about 2 minutes)
 
-1. **Open Roles page.** Type `data scientist` in *Title contains*, keep signal Strong + Some and location US + Unclear. Point at the signal column and the "LCAs, same SOC" column. Say: "Every live posting, ranked by whether this employer has actually filed H-1B for this kind of job."
+1. **Open Roles page.** Type `data scientist` in *Title contains*, keep signal Strong + Some and location US + Unclear. Point at the signal column and the "LCAs, same SOC" column. Say: "Every open posting, ranked by whether this employer has actually filed H-1B for this kind of job."
 2. **Employer Profile.** Go to `?employer=stripe`. Point at 569 certified H-1B LCAs, the wage-level chart, 2.86 average lottery entries, USCIS initial approval 100%, and "372 open postings in the US, plus 370 only outside the US".
 3. **Claude Desktop.** Ask: *"Which employers sponsor data scientists in Chicago, and what do they pay?"* Expected: SOC 15-2051, 1,656 certified LCAs from 635 employers, median $119,558; TheMathCompany, PayPal, Deloitte, Google, Capital One. Other tested prompts and their answers: [`mcp_server/README.md`](../mcp_server/README.md).
 

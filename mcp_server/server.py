@@ -3,7 +3,7 @@
 Tools (all read-only, role WHO_SPONSORS_RO):
   find_employer           - look up employers by name
   employer_profile        - one employer's H-1B record (LCAs, wage levels, USCIS approvals, open roles)
-  list_open_roles         - live postings ranked by the employer's H-1B history for that kind of role
+  list_open_roles         - open postings (as of the last poll) ranked by the employer's H-1B history for that kind of role
   who_sponsors_role       - which employers sponsor an occupation in a state/city, and at what wage
   data_status             - data coverage, freshness and data-quality results
 
@@ -28,8 +28,8 @@ except ImportError:  # mcp 1.x
 mcp = _Server(
     "who-sponsors",
     instructions=(
-        "H-1B sponsorship data: DOL LCA filings FY2025-FY2026, USCIS approvals FY2021-FY2023, and live job postings "
-        "from ~55 polled Greenhouse/Lever boards. An LCA is a filing, not a hire. Start with find_employer to get an "
+        "H-1B sponsorship data: DOL LCA filings FY2025-FY2026, USCIS approvals FY2021-FY2023, and open job postings "
+        "from ~55 Greenhouse/Lever boards as of the last poll (a snapshot; data_status gives its date). An LCA is a filing, not a hire. Start with find_employer to get an "
         "employer_id, or who_sponsors_role for an occupation in a place. Always say which fiscal years a number covers."
     ),
 )

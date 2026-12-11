@@ -48,13 +48,14 @@ st.subheader(f"Top sponsors in {where}")
 left, right = st.columns([3, 2])
 with left:
     st.dataframe(
-        top[["employer_name", "certified_lcas", "median_wage", "share_level_3_4", "open_roles_same_soc"]],
+        c.tidy(top[["employer_name", "certified_lcas", "median_wage", "share_level_3_4", "open_roles_same_soc"]],
+               money=["median_wage"], pct=["share_level_3_4"]),
         hide_index=True, use_container_width=True, height=600,
         column_config={
             "employer_name": "Employer",
             "certified_lcas": st.column_config.NumberColumn("Certified LCAs", format="localized"),
-            "median_wage": st.column_config.NumberColumn("Median wage", format="dollar"),
-            "share_level_3_4": st.column_config.ProgressColumn("Level III–IV", format="percent", min_value=0, max_value=1),
+            "median_wage": c.money_col("Median wage"),
+            "share_level_3_4": c.pct_col("Level III–IV", bar=True),
             "open_roles_same_soc": st.column_config.NumberColumn("Open roles now (this SOC)", format="localized",
                                                                  help="Only for employers whose job board we poll"),
         },
@@ -65,7 +66,7 @@ with right:
     st.markdown("**Wage level mix (all employers)**")
     st.altair_chart(
         alt.Chart(mix).mark_bar().encode(
-            x=alt.X("level:N", title="Wage level", sort=None),
+            x=alt.X("level:N", title="Wage level", sort=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("share:Q", axis=alt.Axis(format="%"), title=None),
             tooltip=["level", alt.Tooltip("share:Q", format=".1%")],
         ),

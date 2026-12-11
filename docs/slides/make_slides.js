@@ -156,7 +156,7 @@ newSection("Opening");
   const s = slide("TITLE_DARK", "Who Sponsors?",
     "Hi, we are Xinyao, Tingting, Junyisun and Hao. Each of us built and will present one stage of the pipeline.");
   s.addText([
-    { text: "Live H-1B sponsorship intelligence for international job seekers", options: { breakLine: true, paraSpaceAfter: 18 } },
+    { text: "H-1B sponsorship intelligence for international job seekers", options: { breakLine: true, paraSpaceAfter: 18 } },
     { text: "Xinyao Huang · Tingting Wang · Junyisun Cai · Hao Kang", options: { fontSize: 15, color: C.background1, breakLine: true, paraSpaceAfter: 4 } },
     { text: "Data Engineering final project · University of Chicago · December 2026", options: { fontSize: 13, color: C.accent2 } },
   ], { placeholder: "body" });
@@ -257,7 +257,7 @@ newSection("Stage 2: Batch and operational store");
   badge(s, 2);
   card(s, 0.5, 1.3, 2.9, 3.2, "PySpark cleaning", ["bronze → 7 silver tables", "Wages annualized (hour ×2080)", "One row per case, latest file wins", "Fails the run on bad counts or keys"], "cleaning", { bullets: true });
   card(s, 3.55, 1.3, 2.9, 3.2, "Employer crosswalk", ["744 hand-checked spellings → 613 rows", "Brand level: 16 Amazon entities → amazon", "Boards → legal filing names"], "crosswalk", { bullets: true });
-  card(s, 6.6, 1.3, 2.9, 3.2, "Cloud SQL (MySQL 8.0)", ["8 tables on the same employer_id as Snowflake", "Live job_posting table", "Safe reloads in one transaction per table"], "cloud sql", { bullets: true });
+  card(s, 6.6, 1.3, 2.9, 3.2, "Cloud SQL (MySQL 8.0)", ["8 tables on the same employer_id as Snowflake", "job_posting table synced from the stream", "Safe reloads in one transaction per table"], "cloud sql", { bullets: true });
 }
 {
   const s = slide("CONTENT", "The crosswalk was the hardest part of the project",
@@ -273,7 +273,7 @@ newSection("Stage 2: Batch and operational store");
   card(s, 5.5, 1.3, 4.0, 3.2, "Also hard", [
     "Databricks Free Edition can't read GCS → run on a Volume copy; identical output locally",
     "ANSI mode fails on bad casts → guarded casts, bad values become null",
-    "Reload without breaking live postings → upsert parent tables, refill the rest per transaction",
+    "Reload without breaking current postings → upsert parent tables, refill the rest per transaction",
   ], "stage 2 also hard", { bullets: true });
 }
 {
@@ -397,11 +397,11 @@ newSection("Stage 4: Analytics and serving");
   caption(s, "Claude Desktop with the who-sponsors MCP server, December 9, 2026. Numbers match the app and Snowflake.", 4.75);
 }
 {
-  const s = slide("CONTENT", "Live demo: from a question to an answer",
+  const s = slide("CONTENT", "Demo: from a question to an answer",
     "Open the app 5 minutes early: the first Snowflake login can take up to 2 minutes. If anything fails, play the backup video.");
   badge(s, 4);
   const steps = [
-    ["1", "Open Roles", "Title \"data scientist\", signal Strong, US only → ranked live postings"],
+    ["1", "Open Roles", "Title \"data scientist\", signal Strong, US only → ranked open postings"],
     ["2", "Employer Profile: Stripe", "569 certified H-1B LCAs, 2.86 average lottery entries, 372 open US roles"],
     ["3", "Ask Claude (MCP)", "\"Which employers sponsor data scientists in Chicago, and what do they pay?\" → 1,656 LCAs, median $119,558"],
   ];
@@ -501,7 +501,7 @@ newSection("Closing");
 }
 {
   const s = slide("CONTENT", "Limitations and next steps",
-    "Be upfront: live coverage of big sponsors is the main limit, and it is a finding in itself.");
+    "Be upfront: job-board coverage of big sponsors is the main limit, and it is a finding in itself.");
   card(s, 0.5, 1.3, 4.35, 3.4, "Limitations", [
     "9 of the top 100 sponsors post on Greenhouse or Lever",
     "USCIS data ends in FY2023",

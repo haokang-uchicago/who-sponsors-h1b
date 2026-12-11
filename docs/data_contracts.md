@@ -1,4 +1,4 @@
-# Data Contracts (freeze by end of Day 1)
+# Data Contracts (frozen at the end of Phase 1)
 
 These are the hand-off points between stages. If you need to change one, post in the group chat and update this file in the same PR. Everyone builds against these, using sample data until the upstream stage delivers real data.
 
