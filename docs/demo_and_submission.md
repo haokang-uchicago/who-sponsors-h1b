@@ -13,24 +13,20 @@ The course asks for one recording of at most 15 minutes in which every member sp
 | 1–6 | Xinyao | 3:47 | Opening: problem, architecture, sources; Stage 1 ingestion and streaming; posting EDA |
 | 7–9 | Tingting | 2:10 | Stage 2: cleaning, employer crosswalk, raw LCA EDA, Cloud SQL |
 | 10–12 | Junyisun | 2:05 | Stage 3: star schema, DOL reconciliation and 109 checks, performance and repeatability |
-| 13–16 | Hao | 3:15 | Stage 4: query layer and app demo (slide 13), Claude demo (slide 14), three findings (slide 15), validation, limits and thank you (slide 16) |
+| 13–16 | Hao | 3:05 | Stage 4: query layer and the app (slide 13), Claude through MCP (slide 14), three findings (slide 15), validation, limits and thank you (slide 16) |
 
 The script gives a start time for every slide. Read it in your own words; keep the numbers as they are on the slides.
 
 ## 2. Before recording
 
-- [ ] **Do not rebuild Snowflake.** The job-board stream stopped on 2026-12-08, so a rebuild adds nothing, and it empties the MART tables for about a minute. The app and Claude show the snapshot from the last poll (12,601 postings, DQ 105 pass / 4 warn / 0 fail).
-- [ ] Start the app: `streamlit run app/Home.py`, open Home, and wait for the first Snowflake login (up to 2 minutes).
-- [ ] Start Claude Desktop with the `who-sponsors` MCP server and ask "How fresh is this data?" once, so the connection is warm. Use the English interface.
-- [ ] Never show `.env`, `~/.snowflake/`, a terminal with credentials, or Snowflake account settings on screen. Close other tabs and windows, turn on Do Not Disturb, and set browser zoom to 125%.
+- [ ] **Do not rebuild Snowflake.** The job-board stream stopped on 2026-12-08, so a rebuild adds nothing, and it empties the MART tables for about a minute.
+- [ ] Hao opens the deck in PowerPoint (or Keynote) in presenter view, so the notes are on his screen. There is no live demo: slides 13 and 14 show the app and Claude as screenshots.
+- [ ] Close other tabs and windows and turn on Do Not Disturb. Never show `.env`, `~/.snowflake/` or a terminal with credentials on screen.
 
 ## 3. Recording
 
-- One Zoom meeting with all four of us. Record to the cloud or to the computer; the presenter shares the screen.
-- Hao shares the deck in presenter view; each speaker talks over their slides, and Hao advances on their cue ("next slide").
-- **Slide 13, app demo (about 50 s).** Switch to the browser. On Open Roles, type `data scientist` in *Title contains*, keep signal Strong + Some and location US. Point at the signal column and "LCAs, same SOC". Then open Employer Profile for Stripe: 569 certified LCAs, the wage-level chart, 2.86 average lottery entries.
-- **Slide 14, Claude demo (about 50 s).** Switch to Claude Desktop and ask: *"Is Stripe a good bet for H-1B sponsorship for a backend engineer?"* Expand the tool calls so the viewer sees `find_employer`, `employer_profile` and `list_open_roles`. Expected answer and other tested prompts: [`mcp_server/README.md`](../mcp_server/README.md).
-- If a demo hangs for more than 20 seconds, go back to the slide (it has a screenshot of the same page) and keep talking.
+- One Zoom meeting with all four of us. Record to the cloud or to the computer.
+- Hao shares the PowerPoint window; each speaker talks over their slides, and Hao advances on their cue ("next slide").
 - Watch the recording once end to end. It must be under 15:00 and every member must be heard. Re-record a section rather than editing numbers out.
 - Export as MP4 (or share the Zoom cloud link). Keep it out of git.
 

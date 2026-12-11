@@ -362,8 +362,8 @@ newSection("Stage 3: Warehouse and data quality");
 
 newSection("Stage 4: Analytics and serving");
 {
-  const s = slide("CONTENT", "The app: open roles ranked by sponsorship history", H, 60,
-    "Thanks, Junyisun. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. [Switch to the app.] On Open Roles, I search for data scientist in the US. Each job is ranked by how often this company sponsored this kind of job, with the median wage. Let's click on Stripe. It has 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.");
+  const s = slide("CONTENT", "The app: open roles ranked by sponsorship history", H, 55,
+    "Thanks, Junyisun. My part turns the warehouse into answers. All our SQL is in one module, and both the app and Claude use it, so they always show the same numbers. On the left is our app's Open Roles page: 7,873 open roles at companies with a strong or some sponsorship record. Each job is ranked by how often this company sponsored this kind of job, with the median wage. You can search by title, state or employer. On the right is Stripe's profile in the app: 569 certified H-1B filings in two years, 2.86 lottery entries on average, and every first-time petition was approved from 2021 to 2023.");
   badge(s, 4);
   const flow = [
     ["Snowflake views", C.background2, C.text1],
@@ -379,15 +379,16 @@ newSection("Stage 4: Analytics and serving");
   arrow(s, 2.27, 1.36, 2.53, 1.36, "views to queries");
   arrow(s, 4.97, 1.36, 5.23, 1.36, "queries to app");
   s.addText("+", { x: 7.15, y: 1.15, w: 0.3, h: 0.42, align: "center", valign: "middle", fontSize: 16, bold: true, color: C.accent6, margin: 0, isTextBox: true, objectName: "app and mcp" });
-  picture(s, path.join(READMEFIG, "app-open-roles.png"), 0.4, 1.75, 4.5, 2.8,
+  picture(s, path.join(READMEFIG, "app-open-roles.png"), 0.4, 1.75, 5.2, 2.9,
     "Open Roles page: matching US roles, each with a sponsorship signal, the employer's certified LCAs for the same occupation and the median H-1B wage.", "open roles screenshot");
-  picture(s, path.join(READMEFIG, "app-employer-profile.png"), 5.1, 1.75, 4.5, 2.8,
-    "Employer Profile for Stripe: 569 certified H-1B LCAs, median offered wage $163,550, 2.86 average lottery entries, 100% USCIS initial approval rate.", "employer profile screenshot");
-  caption(s, "Left: Open Roles · Right: Employer Profile for Stripe · run with: streamlit run app/Home.py", 4.62);
+  s.addText("Employer Profile: Stripe", { x: 5.85, y: 1.75, w: 3.7, h: 0.3, fontSize: 13, bold: true, color: C.text2, fontFace: THEME.headFontFace, margin: 0, isTextBox: true, objectName: "stripe heading" });
+  [["569", "certified H-1B LCAs, FY2025–FY2026"], ["2.86", "average lottery entries per filing"], ["100%", "USCIS initial approvals, FY2021–FY2023"]]
+    .forEach(([big, label], i) => stat(s, 5.85, 2.1 + i * 0.86, 3.7, 0.78, big, label, `stripe stat ${i + 1}`, { bigH: 0.34, bigSize: 20, labelSize: 11 }));
+  caption(s, "Left: the Open Roles page, roles at employers with a strong or some record · Right: numbers from Stripe's Employer Profile page", 4.75);
 }
 {
-  const s = slide("CONTENT", "Claude answers from the warehouse, through MCP", H, 50,
-    "[Switch to Claude Desktop.] Claude can use the same data. I'll ask: is Stripe a good bet for H-1B sponsorship for a backend engineer? Claude calls three of our read-only tools: it finds Stripe, reads its record, and lists its open backend jobs. The answer uses real numbers from our warehouse: filings went up from 271 to 298 a year, most are at senior wage levels, and there are four open US backend jobs. It also says which years each number covers.");
+  const s = slide("CONTENT", "Claude answers from the warehouse, through MCP", H, 45,
+    "Claude can use the same data through our MCP server. Here we asked: is Stripe a good bet for H-1B sponsorship for a backend engineer? Claude called three of our read-only tools: it found Stripe, read its record, and listed its open backend jobs. The answer uses real numbers from our warehouse: filings went up from 271 to 298 a year, most are at senior wage levels, and there are four open US backend jobs. It also says which years each number covers.");
   badge(s, 4);
   picture(s, path.join(READMEFIG, "answer-light.png"), 0.4, 1.2, 9.2, 2.2,
     "Claude calls find_employer, employer_profile and list_open_roles for the Stripe question; each runs one parameterized query on the Snowflake serving views.", "claude answer flow");
